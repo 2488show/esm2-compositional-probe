@@ -87,7 +87,7 @@ MAX_SEQ_LEN = 1022
 MAX_TOKEN_LEN = 1024
 
 LAYER_SCAN_LAYERS = [0, 8, 16, 25, 33]
-FROZEN_LAYER = None  # 待阶段 5 在训练/验证集选定后冻结（可为 int 或 {"A": L_A, "B": L_B}）
+FROZEN_LAYER = {"A": 8, "B": 8}  # 阶段 5 层扫描选定（A CV=0.97954, B CV=0.98629）并冻结
 
 POOLING = "mean"
 ALT_POOLINGS = ["n_term_70", "max", "oracle_span"]

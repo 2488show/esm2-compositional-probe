@@ -1,0 +1,18 @@
+{
+  "timestamp": "2026-12-22T23:56:07.679835+01:00",
+  "thresholds": {
+    "v1_real_ci_lo": 0.2,
+    "v1_sham_abs": 0.05,
+    "v2_real_ci_lo": 0.2,
+    "v2_sham_abs": 0.05,
+    "v3_ci_lo": 0.05,
+    "v4_ci_lo": 0.75
+  },
+  "surg_cosine_checks": {
+    "V1_A_real_vs_orig_cos": 0.9713,
+    "V2_A_real_vs_orig_cos": 0.994,
+    "V1_B_real_vs_orig_cos": 0.9881,
+    "V2_B_real_vs_orig_cos": 0.9938
+  },
+  "all_passed": false
+}

@@ -1,0 +1,18 @@
+{
+  "timestamp": "2026-12-22T23:55:44.598207+01:00",
+  "git_commit": "1f087c1b0b0f2218007514b343ae139c7a48697b",
+  "frozen_layer": {
+    "A": 8,
+    "B": 8
+  },
+  "cos_wA_wB": {
+    "layer_8": 0.361679,
+    "layer_33": 0.380769
+  },
+  "b3_cosine_vs_orig": {
+    "probe_A_layer_8": 0.9621990919113159,
+    "probe_B_layer_8": 0.9621990919113159
+  },
+  "n_bootstrap": 2000,
+  "n_permutations": 200
+}

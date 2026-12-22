@@ -1,0 +1,13 @@
+probe,comparison,mean_diff,ci_low,ci_high,ci_excludes_zero
+A,MAIN_minus_B1_length,0.437531,0.400755,0.472714,True
+A,MAIN_minus_B2_composition,0.117887,0.096738,0.140105,True
+A,MAIN_minus_B3_shuffle_esm2,0.103077,0.084055,0.12316,True
+A,MAIN_minus_B4_3mer,0.111333,0.090269,0.131631,True
+A,MAIN_minus_B5_random_init_esm2,0.090489,0.072679,0.108618,True
+A,MAIN_minus_B7_confounders,-0.01066,-0.01835,-0.003796,True
+B,MAIN_minus_B1_length,0.440816,0.405425,0.477636,True
+B,MAIN_minus_B2_composition,0.194471,0.167018,0.223419,True
+B,MAIN_minus_B3_shuffle_esm2,0.139621,0.115621,0.162427,True
+B,MAIN_minus_B4_3mer,0.178474,0.15393,0.204271,True
+B,MAIN_minus_B5_random_init_esm2,0.105113,0.083778,0.125578,True
+B,MAIN_minus_B7_confounders,0.030091,0.016831,0.044026,True

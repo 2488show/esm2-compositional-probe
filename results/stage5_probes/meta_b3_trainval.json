@@ -1,0 +1,20 @@
+{
+  "input_tsv": "/content/b3_shuffled_trainval.tsv",
+  "out_h5": "/content/b3_trainval.h5",
+  "repo": "biohub/esm2_t33_650M_UR50D",
+  "revision": "08e4846e537177426273712802403f7ba8261b6c",
+  "actual_sha": "08e4846e537177426273712802403f7ba8261b6c",
+  "layers": [
+    8,
+    33
+  ],
+  "pooling": "mean",
+  "random_init": false,
+  "n_sequences": 7500,
+  "hidden_size": 1280,
+  "device": "cuda",
+  "dtype": "float32",
+  "max_tokens_per_batch": 8192,
+  "peak_mem_gb": 4.499,
+  "elapsed_sec": 1120.4
+}
