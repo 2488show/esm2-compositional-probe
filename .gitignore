@@ -6,6 +6,8 @@ cache/*
 !cache/.gitkeep
 data/*.tsv.gz
 data/*.fasta
+data/mmseqs_clu30*
+data/uniprot_headers.txt
 tmp/
 *.log
 ref/

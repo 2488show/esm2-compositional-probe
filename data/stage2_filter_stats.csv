@@ -1,0 +1,5 @@
+step,n_before,n_dropped,n_after,note
+raw_stream_download,538507,0,538507,release=2026_04
+length_50_to_1022,538507,0,538507,"seq len in [50,1022]"
+standard_20_aa_only,538507,1538,536969,"{""X"": 1178, ""B"": 84, ""Z"": 72, ""U"": 247, ""O"": 26}"
+dedup_seq_md5,536969,84469,452500,keep first

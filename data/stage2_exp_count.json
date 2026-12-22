@@ -1,0 +1,5 @@
+{
+  "release": "2026_04",
+  "query": "(reviewed:true) AND (ft_transmem_exp:*) AND (ft_signal_exp:*) AND (fragment:false) AND (length:[50 TO 1022])",
+  "total_results": 25
+}
