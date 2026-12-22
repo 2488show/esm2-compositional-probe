@@ -36,7 +36,7 @@ def print_config_summary() -> None:
         "MODEL_KEY",
         "MIN_SEQ_LEN",
         "MAX_SEQ_LEN",
-        "LAYER_SCAN_FRACTIONS",
+        "LAYER_SCAN_LAYERS",
         "FROZEN_LAYER",
         "POOLING",
         "ALT_POOLINGS",

@@ -1,9 +1,9 @@
 """项目唯一配置入口（冻结参数与待定占位符）。
 
 规则：
-- 本文件只放 `CLAUDE.md` 第 3 节已冻结的参数，以及已核实的只读参考表。
-- 所有标“待用户确认”的项保持 `None`，不得由 AI 自行决定。
+- 本文件只放 `CLAUDE.md` 第 3 节与 `预注册.md` 已冻结的参数，以及已核实的只读参考表。
 - 其他脚本只允许读取本文件，不得在脚本内硬编码冻结参数。
+- 2026-12-22 用户“全部授权”并完成阶段 3 预注册后冻结；仅 `FROZEN_LAYER` 留待阶段 5 层扫描在训练/验证集选定后写入。
 """
 
 from pathlib import Path
@@ -20,7 +20,7 @@ RESULTS_DIR = PROJECT_ROOT / "results"
 FINAL_RESULTS_DIR = RESULTS_DIR / "final"
 
 # ---------------------------------------------------------------------------
-# 已冻结参数（依据 CLAUDE.md 第 3 节、第 6 节 F）
+# 已冻结参数（依据 CLAUDE.md 第 3 节、第 6 节 F 与 预注册.md）
 # ---------------------------------------------------------------------------
 MAIN_SEED = 42
 SEEDS = [0, 1, 2, 3, 4]
@@ -31,8 +31,10 @@ PROBE_ALPHA = 1.0
 PROBE_L1_RATIO = 0.0
 PROBE_MAX_ITER = 2000
 PROBE_CLASS_WEIGHT = "balanced"
+ALPHA_GRID = [0.01, 0.1, 1.0, 10.0, 100.0]
 
 MIN_GROUP_PROTEINS = 200
+MIN_GROUP_CLUSTERS = 50
 
 # ---------------------------------------------------------------------------
 # 只读参考表：已核实的 ESM-2 仓库与 commit hash（2026-12-22，见 CLAUDE.md 9.1）
@@ -71,22 +73,48 @@ ESM2_MODELS = {
 }
 
 # ---------------------------------------------------------------------------
-# 待定冻结项（待用户确认；不得自行填写默认值）
+# 阶段 3 预注册已冻结项（对应 预注册.md v1，2026-12-22）
 # ---------------------------------------------------------------------------
-EVAL_DESIGN = None  # 待用户确认（调研建议：四象限）
-FEATURE_PAIR = None  # 待用户确认（候选：ft_transmem x ft_signal 或结构域对）
-EVIDENCE_LEVEL = None  # 待用户确认（全量 vs _exp）
-MODEL_KEY = None  # 待用户确认（ESM2_MODELS 的键，调研建议主模型 "650M"）
-MIN_SEQ_LEN = None  # 待用户确认（建议 50，需用户给出理由）
-MAX_SEQ_LEN = None  # 待用户确认（建议 1022，来自 fair-esm extract.py）
-LAYER_SCAN_FRACTIONS = None  # 待用户确认（调研建议 [0, 0.25, 0.5, 0.75, 1.0]）
-FROZEN_LAYER = None  # 待阶段 5 在训练/验证集选定后冻结
-POOLING = None  # 待用户确认（调研建议 "mean"，排除 cls/eos/pad）
-ALT_POOLINGS = None  # 待用户确认（情况一预注册备选池化）
-CLUSTER_TOOL = None  # 待用户确认（调研建议 "mmseqs2"）
-CLUSTER_MIN_SEQ_ID = None  # 待用户确认（调研建议 0.3 或 0.4）
-CLUSTER_COV = None  # 待用户确认（调研建议 0.8）
-CLUSTER_COV_MODE = None  # 待用户确认（调研建议 0）
-COS_FAILURE_THRESHOLD = None  # 待用户确认（调研建议 0.8）
-MIN_GROUP_CLUSTERS = None  # 待用户确认
-N_BOOTSTRAP = None  # 待用户确认（调研建议 2000）
+EVAL_DESIGN = "four_quadrant"
+FEATURE_PAIR = ("ft_transmem", "ft_signal")
+FEATURE_PAIR_NAME = "TM_x_SP"
+EVIDENCE_LEVEL = "full_swissprot"
+UNIPROT_RELEASE = "2026_04"
+
+MODEL_KEY = "650M"
+MIN_SEQ_LEN = 50
+MAX_SEQ_LEN = 1022
+MAX_TOKEN_LEN = 1024
+
+LAYER_SCAN_LAYERS = [0, 8, 16, 25, 33]
+FROZEN_LAYER = None  # 待阶段 5 在训练/验证集选定后冻结（可为 int 或 {"A": L_A, "B": L_B}）
+
+POOLING = "mean"
+ALT_POOLINGS = ["n_term_70", "max", "oracle_span"]
+
+CLUSTER_TOOL = "mmseqs2"
+CLUSTER_MIN_SEQ_ID = 0.3
+CLUSTER_COV = 0.8
+CLUSTER_COV_MODE = 0
+
+GROUP_SAMPLE_SIZES = {
+    "A_only": 2500,
+    "B_only": 2500,
+    "Neither": 3000,
+    "AB": None,  # 取全部纯簇代表（1658）
+}
+NEITHER_FINAL_NEG_N = 500
+VAL_HOLDOUT_FRAC = 0.2
+
+COS_FAILURE_THRESHOLD = 0.8
+N_BOOTSTRAP = 2000
+N_PERMUTATIONS = 200
+
+SURGERY_THRESHOLDS = {
+    "v1_real_ci_lo": 0.20,
+    "v1_sham_abs": 0.05,
+    "v2_real_ci_lo": 0.20,
+    "v2_sham_abs": 0.05,
+    "v3_ci_lo": 0.05,
+    "v4_ci_lo": 0.75,
+}
