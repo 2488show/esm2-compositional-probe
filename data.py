@@ -457,6 +457,321 @@ def run_stage2_feature_pairs(smoke: bool = False) -> None:
     evaluate_feature_pairs(df)
 
 
+def _stratified_sample_n(df_sub: pd.DataFrame, n_target: int, rng: np.random.Generator, len_edges: np.ndarray) -> pd.DataFrame:
+    """按 (len_bin, tax_domain) 比例分层无放回抽样恰好 n_target 条。"""
+    assert n_target <= len(df_sub), f"目标抽样数 ({n_target}) 超过可用数 ({len(df_sub)})"
+    tmp = df_sub.copy()
+    tmp["_len_bin"] = pd.cut(tmp["length"], bins=len_edges, include_lowest=True, labels=False)
+    grouped = {k: g.index.to_numpy() for k, g in tmp.groupby(["_len_bin", "tax_domain"], observed=True)}
+    counts = {k: len(v) for k, v in grouped.items()}
+    total = sum(counts.values())
+    exact = {k: (v / total) * n_target for k, v in counts.items()}
+    alloc = {k: min(counts[k], int(np.floor(exact[k]))) for k in counts}
+    rem = n_target - sum(alloc.values())
+    if rem > 0:
+        order = sorted(counts.keys(), key=lambda k: (exact[k] - np.floor(exact[k]), counts[k] - alloc[k]), reverse=True)
+        while rem > 0:
+            progressed = False
+            for k in order:
+                if rem == 0:
+                    break
+                if alloc[k] < counts[k]:
+                    alloc[k] += 1
+                    rem -= 1
+                    progressed = True
+            if not progressed:
+                break
+    picked = [rng.choice(grouped[k], size=alloc[k], replace=False) for k in sorted(alloc.keys()) if alloc[k] > 0]
+    chosen_idx = np.concatenate(picked)
+    assert len(chosen_idx) == n_target, f"实际抽样数 ({len(chosen_idx)}) != 目标 ({n_target})"
+    return df_sub.loc[chosen_idx].copy()
+
+
+def _match_neither_exact(
+    neither_df: pd.DataFrame, target_df: pd.DataFrame, n_target: int, rng: np.random.Generator, len_edges: np.ndarray
+) -> pd.DataFrame:
+    """按 target_df 的 (len_bin, tax_domain) 分布匹配抽样恰好 n_target 条 Neither。"""
+    t = target_df.copy()
+    n = neither_df.copy()
+    t["_len_bin"] = pd.cut(t["length"], bins=len_edges, include_lowest=True, labels=False)
+    n["_len_bin"] = pd.cut(n["length"], bins=len_edges, include_lowest=True, labels=False)
+    t_counts = t.groupby(["_len_bin", "tax_domain"], observed=True).size().to_dict()
+    n_groups = {k: g.index.to_numpy() for k, g in n.groupby(["_len_bin", "tax_domain"], observed=True)}
+    t_total = sum(t_counts.values())
+    exact = {k: (v / t_total) * n_target for k, v in t_counts.items()}
+    alloc = {k: min(len(n_groups.get(k, [])), int(np.floor(exact[k]))) for k in t_counts}
+    rem = n_target - sum(alloc.values())
+    if rem > 0:
+        order = sorted(
+            t_counts.keys(),
+            key=lambda k: (exact[k] - np.floor(exact[k]), len(n_groups.get(k, [])) - alloc[k]),
+            reverse=True,
+        )
+        while rem > 0:
+            progressed = False
+            for k in order:
+                if rem == 0:
+                    break
+                if alloc[k] < len(n_groups.get(k, [])):
+                    alloc[k] += 1
+                    rem -= 1
+                    progressed = True
+            if not progressed:
+                break
+    picked = [rng.choice(n_groups[k], size=alloc[k], replace=False) for k in sorted(alloc.keys()) if alloc[k] > 0]
+    chosen_idx = np.concatenate(picked)
+    assert len(chosen_idx) == n_target, f"Neither 匹配数 ({len(chosen_idx)}) != 目标 ({n_target})"
+    return neither_df.loc[chosen_idx].copy()
+
+
+def _sha256_file(path: Path) -> str:
+    h = hashlib.sha256()
+    with path.open("rb") as f:
+        for chunk in iter(lambda: f.read(1024 * 1024), b""):
+            h.update(chunk)
+    return h.hexdigest()
+
+
+def _compute_nn_identity(train_df: pd.DataFrame, test_df: pd.DataFrame) -> dict[str, object]:
+    """用 MMseqs2 easy-search 计算 test_AB 对 main trainval 的最高序列一致性分布（只用序列，不碰 embedding）。"""
+    q_fa = config.DATA_DIR / "nn_search_query.fasta"
+    t_fa = config.DATA_DIR / "nn_search_target.fasta"
+    out_tsv = config.DATA_DIR / "nn_search_hits.tsv"
+    tmp_dir = config.PROJECT_ROOT / "tmp" / "mmseqs_nn_tmp"
+    tmp_dir.mkdir(parents=True, exist_ok=True)
+
+    with q_fa.open("w", encoding="utf-8") as f:
+        for acc, seq in zip(test_df["accession"], test_df["sequence"]):
+            f.write(f">{acc}\n{seq}\n")
+    with t_fa.open("w", encoding="utf-8") as f:
+        for acc, seq in zip(train_df["accession"], train_df["sequence"]):
+            f.write(f">{acc}\n{seq}\n")
+
+    cmd = [
+        MMSEQS_BIN,
+        "easy-search",
+        str(q_fa),
+        str(t_fa),
+        str(out_tsv),
+        str(tmp_dir),
+        "--format-output",
+        "query,target,fident,alnlen,qcov,tcov",
+        "--min-seq-id",
+        "0.0",
+        "--threads",
+        "8",
+        "-e",
+        "10",
+    ]
+    print("[INFO] 计算 test_AB 对 main trainval 最近邻一致性:", " ".join(cmd))
+    subprocess.run(cmd, check=True, stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+
+    max_id = {acc: 0.0 for acc in test_df["accession"]}
+    n_hits = 0
+    if out_tsv.is_file() and out_tsv.stat().st_size > 0:
+        hits = pd.read_csv(out_tsv, sep="\t", header=None, names=["query", "target", "fident", "alnlen", "qcov", "tcov"])
+        n_hits = len(hits)
+        for q, val in hits.groupby("query")["fident"].max().items():
+            if q in max_id:
+                max_id[q] = float(val)
+
+    vals = np.array(list(max_id.values()), dtype=float)
+    ab_accs = set(test_df.loc[test_df["group"] == "AB", "accession"])
+    ab_vals = np.array([max_id[a] for a in ab_accs], dtype=float)
+
+    def _summ(arr: np.ndarray) -> dict[str, float]:
+        return {
+            "n": int(len(arr)),
+            "frac_no_hit": round(float((arr == 0.0).mean()), 4),
+            "median": round(float(np.median(arr)), 4),
+            "p90": round(float(np.quantile(arr, 0.90)), 4),
+            "p95": round(float(np.quantile(arr, 0.95)), 4),
+            "max": round(float(arr.max()), 4),
+            "frac_gt_0.30": round(float((arr > 0.30).mean()), 4),
+            "frac_gt_0.40": round(float((arr > 0.40).mean()), 4),
+        }
+
+    stats = {"n_raw_hits": n_hits, "test_AB_all": _summ(vals), "AB_only": _summ(ab_vals)}
+    out_json = config.DATA_DIR / "nn_identity_stats.json"
+    out_json.write_text(json.dumps(stats, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
+    print(f"[OK] 最近邻一致性统计已写出: {out_json} -> {stats['AB_only']}")
+    return stats
+
+
 def run_stage4_data(smoke: bool = False) -> None:
-    """阶段 4：下载、过滤、去重、分四组、聚类、匹配、划分并写出 splits.json。"""
-    raise NotImplementedError("阶段 4 尚未实现（需先完成阶段 3 预注册）。")
+    """阶段 4：构建 TM_x_SP 纯净簇代表集、匹配 Neither、写出 groups.tsv、splits.json、embedding 输入清单与最近邻一致性统计。"""
+    assert config.FEATURE_PAIR_NAME == "TM_x_SP", f"意外的特征对: {config.FEATURE_PAIR_NAME}"
+    assert config.UNIPROT_RELEASE == "2026_04"
+
+    gz_path, release, expected_total = download_swissprot()
+    df, stage2_stats = load_filter_dedup(gz_path, expected_total, release)
+    df = cluster_with_mmseqs(df)
+
+    steps = stage2_stats.to_dict(orient="records")
+    steps.append({"step": "mmseqs2_30pct_cluster", "n_before": len(df), "n_dropped": 0, "n_after": len(df), "note": f"clusters={df['cluster_id'].nunique()}"})
+
+    # 分配四组标签
+    has_a = df["Transmembrane"].notna().to_numpy(dtype=bool)
+    has_b = df["Signal peptide"].notna().to_numpy(dtype=bool)
+    df["group"] = np.where(has_a & has_b, "AB", np.where(has_a & ~has_b, "A_only", np.where(~has_a & has_b, "B_only", "Neither")))
+
+    # 排除跨组混合簇
+    n_before = len(df)
+    clu_ngroups = df.groupby("cluster_id")["group"].nunique()
+    pure_clu_ids = set(clu_ngroups[clu_ngroups == 1].index)
+    n_mixed_clu = int((clu_ngroups > 1).sum())
+    df = df[df["cluster_id"].isin(pure_clu_ids)].copy()
+    steps.append({
+        "step": "drop_mixed_clusters",
+        "n_before": n_before,
+        "n_dropped": n_before - len(df),
+        "n_after": len(df),
+        "note": f"dropped_mixed_clusters={n_mixed_clu}, kept_pure_clusters={len(pure_clu_ids)}",
+    })
+
+    # 每纯簇选 1 条代表（优先 accession == cluster_id，否则字典序首条）
+    n_before = len(df)
+    df["_is_rep"] = (df["accession"] == df["cluster_id"]).astype(int)
+    df = df.sort_values(["cluster_id", "_is_rep", "accession"], ascending=[True, False, True])
+    df = df.drop_duplicates(subset=["cluster_id"], keep="first").drop(columns=["_is_rep"]).reset_index(drop=True)
+    assert len(df) == len(pure_clu_ids), f"代表数 ({len(df)}) != 纯簇数 ({len(pure_clu_ids)})"
+    steps.append({"step": "one_rep_per_pure_cluster", "n_before": n_before, "n_dropped": n_before - len(df), "n_after": len(df), "note": "prefer cluster representative"})
+
+    # 构建抽样（先算 Neither 匹配前的 SMD）
+    rng = np.random.default_rng(config.MAIN_SEED)
+    a_pool = df[df["group"] == "A_only"].copy()
+    b_pool = df[df["group"] == "B_only"].copy()
+    ab_pool = df[df["group"] == "AB"].copy()
+    n_pool = df[df["group"] == "Neither"].copy()
+
+    ab_union_len = pd.concat([a_pool["length"], b_pool["length"]]).to_numpy()
+    len_edges = np.unique(np.quantile(ab_union_len, np.linspace(0, 1, 11)))
+    len_edges[0] = min(len_edges[0], df["length"].min()) - 1
+    len_edges[-1] = max(len_edges[-1], df["length"].max()) + 1
+
+    smd_before_all = _compute_smd(pd.concat([a_pool, b_pool]), n_pool)
+
+    a_sel = _stratified_sample_n(a_pool, config.GROUP_SAMPLE_SIZES["A_only"], rng, len_edges)
+    b_sel = _stratified_sample_n(b_pool, config.GROUP_SAMPLE_SIZES["B_only"], rng, len_edges)
+    ab_sel = ab_pool.copy()  # 全量 1,658
+    target_sel = pd.concat([a_sel, b_sel], ignore_index=True)
+    n_sel = _match_neither_exact(n_pool, target_sel, config.GROUP_SAMPLE_SIZES["Neither"], rng, len_edges)
+
+    smd_after_all = _compute_smd(target_sel, n_sel)
+    smd_after_a = _compute_smd(a_sel, n_sel)
+    smd_after_b = _compute_smd(b_sel, n_sel)
+    max_smd_after = max(abs(v) for v in smd_after_all.values())
+    assert max_smd_after < 0.10, f"匹配后 max|SMD|={max_smd_after:.4f} >= 0.10！"
+
+    smd_rows = []
+    for k in smd_before_all:
+        smd_rows.append({
+            "covariate": k,
+            "smd_before_union": round(smd_before_all[k], 4),
+            "smd_after_union": round(smd_after_all[k], 4),
+            "smd_after_vs_A_only": round(smd_after_a[k], 4),
+            "smd_after_vs_B_only": round(smd_after_b[k], 4),
+        })
+    pd.DataFrame(smd_rows).to_csv(config.DATA_DIR / "smd_table.csv", index=False)
+
+    final_df = pd.concat([a_sel, b_sel, n_sel, ab_sel], ignore_index=True)
+    steps.append({
+        "step": "stratified_sample_and_match",
+        "n_before": len(df),
+        "n_dropped": len(df) - len(final_df),
+        "n_after": len(final_df),
+        "note": f"A={len(a_sel)},B={len(b_sel)},N={len(n_sel)},AB={len(ab_sel)},max_abs_smd={max_smd_after:.4f}",
+    })
+    pd.DataFrame(steps).to_csv(config.DATA_DIR / "filter_stats.csv", index=False)
+
+    # 硬断言：唯一性、无重叠、样本量门槛
+    assert final_df["accession"].is_unique, "final_df accession 不唯一！"
+    assert final_df["seq_md5"].is_unique, "final_df seq_md5 不唯一！"
+    assert final_df["cluster_id"].is_unique, "final_df cluster_id 不唯一！"
+    for g in ("A_only", "B_only", "AB", "Neither"):
+        cnt = int((final_df["group"] == g).sum())
+        assert cnt >= config.MIN_GROUP_PROTEINS, f"{g} 蛋白数 {cnt} < {config.MIN_GROUP_PROTEINS}"
+        assert cnt >= config.MIN_GROUP_CLUSTERS, f"{g} 簇数 {cnt} < {config.MIN_GROUP_CLUSTERS}"
+
+    # 写出 data/groups.tsv
+    final_df = final_df.rename(columns={"Entry Name": "id", "Organism (ID)": "organism_id", "Protein existence": "protein_existence", "Subcellular location [CC]": "cc_subcellular_location"})
+    keep_cols = [
+        "accession", "id", "length", "sequence", "seq_md5", "cluster_id", "tax_domain", "group",
+        "Transmembrane", "Signal peptide", "cc_subcellular_location", "organism_id", "protein_existence",
+    ]
+    groups_path = config.DATA_DIR / "groups.tsv"
+    final_df[keep_cols].to_csv(groups_path, sep="\t", index=False)
+    groups_sha = _sha256_file(groups_path)
+    print(f"[OK] data/groups.tsv 已写出: {len(final_df)} 行 (sha256={groups_sha[:12]}...)")
+
+    # 划分：固定 test_AB = 全量 AB (1658) + 分层 Neither_final_neg (500)
+    rng_split = np.random.default_rng(config.MAIN_SEED)
+    n_final_neg = _stratified_sample_n(n_sel, config.NEITHER_FINAL_NEG_N, rng_split, len_edges)
+    n_final_neg_set = set(n_final_neg["accession"])
+    n_dev = n_sel[~n_sel["accession"].isin(n_final_neg_set)].copy()
+    assert len(n_dev) == 2500
+
+    test_ab_accs = sorted(ab_sel["accession"].tolist())
+    neither_final_neg_accs = sorted(n_final_neg["accession"].tolist())
+    test_ab_all_accs = sorted(test_ab_accs + neither_final_neg_accs)
+    test_ab_set = set(test_ab_all_accs)
+
+    # 非测试池（7,500）：对 main (42) 和 seed_0..4 做 80/20 分层按簇划分
+    splits_dict: dict[str, dict[str, list[str]]] = {}
+    for split_name, seed in [("main", config.MAIN_SEED)] + [(f"seed_{s}", s) for s in config.SEEDS]:
+        r = np.random.default_rng(seed)
+        tr_list: list[str] = []
+        va_list: list[str] = []
+        for g_df in (a_sel, b_sel, n_dev):
+            n_val = int(round(len(g_df) * config.VAL_HOLDOUT_FRAC))
+            va_g = _stratified_sample_n(g_df, n_val, r, len_edges)
+            va_set_g = set(va_g["accession"])
+            tr_g = g_df[~g_df["accession"].isin(va_set_g)]
+            tr_list.extend(tr_g["accession"].tolist())
+            va_list.extend(va_g["accession"].tolist())
+        tr_list.sort()
+        va_list.sort()
+        assert len(tr_list) == 6000 and len(va_list) == 1500
+        assert not (set(tr_list) & set(va_list))
+        assert not (set(tr_list) & test_ab_set)
+        assert not (set(va_list) & test_ab_set)
+        splits_dict[split_name] = {"trainval": tr_list, "val_holdout": va_list}
+
+    splits_payload: dict[str, object] = {
+        "release": release,
+        "feature_pair": config.FEATURE_PAIR_NAME,
+        "groups_tsv_sha256": groups_sha,
+        "counts": {
+            "A_only": len(a_sel),
+            "B_only": len(b_sel),
+            "Neither_dev": len(n_dev),
+            "Neither_final_neg": len(n_final_neg),
+            "AB": len(ab_sel),
+            "trainval_total": 7500,
+            "test_AB_total": len(test_ab_all_accs),
+        },
+        "test_AB": {
+            "AB": test_ab_accs,
+            "Neither_final_neg": neither_final_neg_accs,
+            "all": test_ab_all_accs,
+        },
+        "splits": splits_dict,
+    }
+    canon = json.dumps(splits_payload, sort_keys=True, separators=(",", ":")).encode("utf-8")
+    splits_payload["splits_sha256"] = hashlib.sha256(canon).hexdigest()
+    splits_path = config.DATA_DIR / "splits.json"
+    splits_path.write_text(json.dumps(splits_payload, indent=2) + "\n", encoding="utf-8")
+    print(f"[OK] data/splits.json 已写出 (splits_sha256={str(splits_payload['splits_sha256'])[:12]}...)")
+
+    # 写出两个物理隔离的 embedding 输入 TSV
+    dev_df = final_df[~final_df["accession"].isin(test_ab_set)][["accession", "sequence", "length", "group"]]
+    test_df = final_df[final_df["accession"].isin(test_ab_set)][["accession", "sequence", "length", "group"]]
+    assert len(dev_df) == 7500 and len(test_df) == 2158
+    dev_df.to_csv(config.DATA_DIR / "embed_input_trainval.tsv", sep="\t", index=False)
+    test_df.to_csv(config.DATA_DIR / "embed_input_test_AB.tsv", sep="\t", index=False)
+    print(f"[OK] 已写出物理隔离输入: trainval={len(dev_df)}, test_AB={len(test_df)}")
+
+    # 计算 test_AB 对 main trainval 的最近邻一致性分布
+    main_tr_set = set(splits_dict["main"]["trainval"])
+    main_tr_df = dev_df[dev_df["accession"].isin(main_tr_set)]
+    _compute_nn_identity(main_tr_df, test_df)

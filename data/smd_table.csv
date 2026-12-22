@@ -1,0 +1,6 @@
+covariate,smd_before_union,smd_after_union,smd_after_vs_A_only,smd_after_vs_B_only
+length,-0.134,-0.0069,0.1042,-0.1168
+domain_Eukaryota,0.0997,-0.0008,-0.1101,0.1115
+domain_Bacteria,0.0768,0.0006,0.0427,-0.0423
+domain_Archaea,-0.0961,-0.0004,0.0911,-0.1228
+domain_Viruses,-0.2415,0.001,0.0752,-0.0884

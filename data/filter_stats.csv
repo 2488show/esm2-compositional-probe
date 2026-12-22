@@ -1,0 +1,9 @@
+step,n_before,n_dropped,n_after,note
+raw_stream_download,538507,0,538507,release=2026_04
+length_50_to_1022,538507,0,538507,"seq len in [50,1022]"
+standard_20_aa_only,538507,1538,536969,"{""X"": 1178, ""B"": 84, ""Z"": 72, ""U"": 247, ""O"": 26}"
+dedup_seq_md5,536969,84469,452500,keep first
+mmseqs2_30pct_cluster,452500,0,452500,clusters=65333
+drop_mixed_clusters,452500,24442,428058,"dropped_mixed_clusters=1240, kept_pure_clusters=64093"
+one_rep_per_pure_cluster,428058,363965,64093,prefer cluster representative
+stratified_sample_and_match,64093,54435,9658,"A=2500,B=2500,N=3000,AB=1658,max_abs_smd=0.0069"

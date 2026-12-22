@@ -1,0 +1,157 @@
+{
+  "timestamp": "2026-12-22T22:06:35.401613+01:00",
+  "git_commit_before_stage4_commit": "a01d15a0c917554f0a19b70424a2a99edf793a21",
+  "prereg_first_commit": "a01d15a 2026-12-22T21:34:47+01:00",
+  "python_local": "3.12.13",
+  "packages_local": {
+    "torch": "2.14.1",
+    "transformers": "5.24.1",
+    "scikit-learn": "1.10.0",
+    "huggingface_hub": "1.33.0",
+    "numpy": "2.4.6",
+    "pandas": "2.2.3",
+    "scipy": "1.16.3",
+    "h5py": "3.14.0",
+    "matplotlib": "3.11.2"
+  },
+  "model_repo": "biohub/esm2_t33_650M_UR50D",
+  "model_revision": "08e4846e537177426273712802403f7ba8261b6c",
+  "model_actual_sha_trainval": "08e4846e537177426273712802403f7ba8261b6c",
+  "model_actual_sha_test_AB": "08e4846e537177426273712802403f7ba8261b6c",
+  "uniprot_release": "2026_04",
+  "main_seed": 42,
+  "seeds": [
+    0,
+    1,
+    2,
+    3,
+    4
+  ],
+  "length_rule": [
+    50,
+    1022
+  ],
+  "layers": [
+    0,
+    8,
+    16,
+    25,
+    33
+  ],
+  "pooling": "mean",
+  "cluster_cmd": "mmseqs easy-cluster data/swissprot_clean.fasta data/mmseqs_clu30 tmp/mmseqs_tmp --min-seq-id 0.3 -c 0.8 --cov-mode 0 --threads 8",
+  "filter_steps": [
+    {
+      "step": "raw_stream_download",
+      "n_before": 538507,
+      "n_dropped": 0,
+      "n_after": 538507,
+      "note": "release=2026_04"
+    },
+    {
+      "step": "length_50_to_1022",
+      "n_before": 538507,
+      "n_dropped": 0,
+      "n_after": 538507,
+      "note": "seq len in [50,1022]"
+    },
+    {
+      "step": "standard_20_aa_only",
+      "n_before": 538507,
+      "n_dropped": 1538,
+      "n_after": 536969,
+      "note": "{\"X\": 1178, \"B\": 84, \"Z\": 72, \"U\": 247, \"O\": 26}"
+    },
+    {
+      "step": "dedup_seq_md5",
+      "n_before": 536969,
+      "n_dropped": 84469,
+      "n_after": 452500,
+      "note": "keep first"
+    },
+    {
+      "step": "mmseqs2_30pct_cluster",
+      "n_before": 452500,
+      "n_dropped": 0,
+      "n_after": 452500,
+      "note": "clusters=65333"
+    },
+    {
+      "step": "drop_mixed_clusters",
+      "n_before": 452500,
+      "n_dropped": 24442,
+      "n_after": 428058,
+      "note": "dropped_mixed_clusters=1240, kept_pure_clusters=64093"
+    },
+    {
+      "step": "one_rep_per_pure_cluster",
+      "n_before": 428058,
+      "n_dropped": 363965,
+      "n_after": 64093,
+      "note": "prefer cluster representative"
+    },
+    {
+      "step": "stratified_sample_and_match",
+      "n_before": 64093,
+      "n_dropped": 54435,
+      "n_after": 9658,
+      "note": "A=2500,B=2500,N=3000,AB=1658,max_abs_smd=0.0069"
+    }
+  ],
+  "nn_identity_AB_only": {
+    "n": 1658,
+    "frac_no_hit": 0.4578,
+    "median": 0.259,
+    "p90": 0.476,
+    "p95": 0.5313,
+    "max": 0.944,
+    "frac_gt_0.30": 0.4138,
+    "frac_gt_0.40": 0.1894
+  },
+  "embed_trainval": {
+    "input_tsv": "/content/embed_input_trainval.tsv",
+    "out_h5": "/content/trainval_650M.h5",
+    "repo": "biohub/esm2_t33_650M_UR50D",
+    "revision": "08e4846e537177426273712802403f7ba8261b6c",
+    "actual_sha": "08e4846e537177426273712802403f7ba8261b6c",
+    "layers": [
+      0,
+      8,
+      16,
+      25,
+      33
+    ],
+    "pooling": "mean",
+    "random_init": false,
+    "n_sequences": 7500,
+    "hidden_size": 1280,
+    "device": "cuda",
+    "dtype": "float32",
+    "max_tokens_per_batch": 8192,
+    "peak_mem_gb": 6.963,
+    "elapsed_sec": 1110.5
+  },
+  "embed_test_AB": {
+    "input_tsv": "/content/embed_input_test_AB.tsv",
+    "out_h5": "/content/test_AB_650M.h5",
+    "repo": "biohub/esm2_t33_650M_UR50D",
+    "revision": "08e4846e537177426273712802403f7ba8261b6c",
+    "actual_sha": "08e4846e537177426273712802403f7ba8261b6c",
+    "layers": [
+      0,
+      8,
+      16,
+      25,
+      33
+    ],
+    "pooling": "mean",
+    "random_init": false,
+    "n_sequences": 2158,
+    "hidden_size": 1280,
+    "device": "cuda",
+    "dtype": "float32",
+    "max_tokens_per_batch": 8192,
+    "peak_mem_gb": 9.394,
+    "elapsed_sec": 450.5
+  }
+}

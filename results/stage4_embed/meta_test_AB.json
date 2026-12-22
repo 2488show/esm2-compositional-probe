@@ -1,0 +1,23 @@
+{
+  "input_tsv": "/content/embed_input_test_AB.tsv",
+  "out_h5": "/content/test_AB_650M.h5",
+  "repo": "biohub/esm2_t33_650M_UR50D",
+  "revision": "08e4846e537177426273712802403f7ba8261b6c",
+  "actual_sha": "08e4846e537177426273712802403f7ba8261b6c",
+  "layers": [
+    0,
+    8,
+    16,
+    25,
+    33
+  ],
+  "pooling": "mean",
+  "random_init": false,
+  "n_sequences": 2158,
+  "hidden_size": 1280,
+  "device": "cuda",
+  "dtype": "float32",
+  "max_tokens_per_batch": 8192,
+  "peak_mem_gb": 9.394,
+  "elapsed_sec": 450.5
+}
