@@ -8,3 +8,4 @@ data/*.tsv.gz
 data/*.fasta
 tmp/
 *.log
+ref/
