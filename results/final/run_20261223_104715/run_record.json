@@ -1,0 +1,15 @@
+{
+  "timestamp": "2026-12-23T10:49:10.607247+01:00",
+  "git_commit": "7fce8471a651037eb12c58fdf7847c8a6cb76419",
+  "git_tag": "final-eval-2026-12-23",
+  "splits_sha256": "6eb0e0cec7881e72f6586d2e885a73c1820edf1093f28c419120f981b473a277",
+  "frozen_layer": {
+    "A": 8,
+    "B": 8
+  },
+  "cos_wA_wB_L8": 0.361679,
+  "n_test_AB": 1658,
+  "n_test_Neither_final_neg": 500,
+  "n_bootstrap": 2000,
+  "output_dir": "/Users/2488mmabd/Downloads/esm2-compositional-probe/results/final/run_20261223_104715"
+}
