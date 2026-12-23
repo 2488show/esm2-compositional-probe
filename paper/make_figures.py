@@ -2,7 +2,9 @@
 
 All values are read directly from results/ — zero hand-entered numbers.
 Outputs both 300 DPI PNG and vector PDF into paper/figures/.
-Revised for Wave 0-4 double-dissociation narrative, Wave 1 diagnostics, and Wave 2 surgery controls.
+Wave 5 update: cross-feature specificity + dual-feature AB causal excision (Fig 1),
+consistent n=438 50/50 re-matching (Fig 2), and honest non-overclaiming Fig 4 title
+marking ZnBind B8=0.331 as inverted (1-AUROC=0.669).
 """
 
 from __future__ import annotations
@@ -22,15 +24,14 @@ FIG_DIR.mkdir(parents=True, exist_ok=True)
 
 FINAL_DIR = ROOT / "results" / "final" / "run_20261223_104715"
 S5_DIR = ROOT / "results" / "stage5_probes"
-S55_DIR = ROOT / "results" / "stage5_5_surgery"
 S7_DIR = ROOT / "results" / "stage7_robustness"
 S8_DIR = ROOT / "results" / "stage8_revision"
 
 # Okabe-Ito colorblind-safe palette
-C_A = "#0072B2"      # Blue (Probe A)
-C_B = "#D55E00"      # Vermillion (Probe B)
+C_A = "#0072B2"      # Blue (Probe A / TM)
+C_B = "#D55E00"      # Vermillion (Probe B / SP)
 C_GRAY = "#6B7280"   # Slate gray (Baselines / sham)
-C_TEAL = "#009E73"   # Bluish green
+C_TEAL = "#009E73"   # Bluish green (B8 / excisions)
 C_PURPLE = "#CC79A7" # Reddish purple
 C_GOLD = "#E69F00"   # Orange-gold
 C_DARK = "#1F2937"
@@ -40,12 +41,12 @@ plt.rcParams.update({
     "font.family": "sans-serif",
     "font.sans-serif": ["DejaVu Sans", "Arial", "Helvetica"],
     "font.size": 9.2,
-    "axes.titlesize": 10.2,
+    "axes.titlesize": 10.0,
     "axes.titleweight": "bold",
-    "axes.labelsize": 9.2,
-    "xtick.labelsize": 8.1,
-    "ytick.labelsize": 8.0,
-    "legend.fontsize": 7.6,
+    "axes.labelsize": 9.0,
+    "xtick.labelsize": 8.0,
+    "ytick.labelsize": 7.8,
+    "legend.fontsize": 7.4,
     "axes.spines.top": False,
     "axes.spines.right": False,
     "axes.linewidth": 0.9,
@@ -66,120 +67,113 @@ def _save(fig: plt.Figure, stem: str) -> None:
 
 def make_fig1() -> None:
     fm = pd.read_csv(FINAL_DIR / "final_metrics.csv")
-    ab_sum = json.loads((FINAL_DIR / "ab_predictions_summary.json").read_text(encoding="utf-8"))
-    b8 = pd.read_csv(S8_DIR / "b8_hydro_window.csv")
-    surg = pd.read_csv(S55_DIR / "surgery.csv")
-    w2 = pd.read_csv(S8_DIR / "wave2_surgery_controls.csv").set_index("control")
+    w5s = pd.read_csv(S8_DIR / "wave5_specificity.csv")
+    w5a = pd.read_csv(S8_DIR / "wave5_ab_ablation.csv")
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.0, 5.7), gridspec_kw={"width_ratios": [1.18, 1.12]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.6, 5.8), gridspec_kw={"width_ratios": [1.14, 1.18]})
 
-    # Panel A: Confirmatory test_AB AUROC across MAIN + B8 (post-hoc) + B7 + B0-B5
-    model_order = [
-        ("MAIN_esm2_650M", "MAIN ESM-2 650M (L8)"),
-        ("B8_hydro_window", "B8 Hydropathy win.\n(post-hoc, 10-D)"),
-        ("B7_confounders", "B7 Confounders\n(incl. location)"),
-        ("B7_no_loc_confounders", "B7_no_loc\n(post-hoc, no loc)"),
-        ("B5_random_init_esm2", "B5 Random-init ESM-2"),
-        ("B3_shuffle_esm2", "B3 Shuffled + ESM-2\n(primary conf.)"),
-        ("B4_3mer", "B4 3-mer frequency"),
-        ("B2_composition", "B2 AA composition"),
-        ("B1_length", "B1 Length only"),
-        ("B0_random", "B0 Random (1 draw)"),
+    # Panel A: Headline AB vs Neither + baselines + cross-feature specificity tests
+    items_a = [
+        ("AB vs Neither\n(MAIN, full)", "main", "MAIN_esm2_650M"),
+        ("AB vs Neither\n(B8 hydro win.)", "w5s", "AB_vs_Nte_full|B8_hydro_window"),
+        ("AB vs Neither\n(MAIN, 1:1 50/50)", "w5s", "AB_vs_Nte_matched50|MAIN_esm2_650M"),
+        ("AB vs Neither\n(B7 incl. location)", "main", "B7_confounders"),
+        ("AB vs Neither\n(B3 shuffled+ESM)", "main", "B3_shuffle_esm2"),
+        ("AB vs other 1-feat\n(MAIN, unmatched)", "w5s", "AB_vs_other_unmatched|MAIN_esm2_650M"),
+        ("AB vs other 1-feat\n(MAIN, 1:1 50/50)", "w5s", "AB_vs_other_matched|MAIN_esm2_650M"),
+        ("AB vs other 1-feat\n(B8, 1:1 50/50)", "w5s", "AB_vs_other_matched|B8_hydro_window"),
+        ("BLEED: other 1-feat\nvs Neither (MAIN)", "w5s", "bleed_other_vs_Nval|MAIN_esm2_650M"),
+        ("BLEED: other 1-feat\nvs Neither (B8)", "w5s", "bleed_other_vs_Nval|B8_hydro_window"),
     ]
-    y_pos = np.arange(len(model_order))[::-1]
+    y_pos = np.arange(len(items_a))[::-1]
     off = 0.17
 
     for probe, color, sign, label in (
-        ("A", C_A, +1, "Probe A: Transmembrane (TM)"),
-        ("B", C_B, -1, "Probe B: Signal peptide (SP)"),
+        ("A", C_A, +1, "Probe A: TM (other = B_only)"),
+        ("B", C_B, -1, "Probe B: SP (other = A_only)"),
     ):
-        sub = fm[fm["probe"] == probe].set_index("model")
-        rb8 = b8[(b8["probe"] == probe) & (b8["split"] == "test_AB")].iloc[0]
+        fm_p = fm[fm["probe"] == probe].set_index("model")
         vals, lo, hi = [], [], []
-        for m, _ in model_order:
-            if m == "B8_hydro_window":
-                v = float(rb8["b8_auroc"])
-                vals.append(v); lo.append(v - float(rb8["b8_ci_low"])); hi.append(float(rb8["b8_ci_high"]) - v)
+        for _, src, key in items_a:
+            if src == "main":
+                r = fm_p.loc[key]
+                v, l, h = float(r["auroc"]), float(r["ci_low"]), float(r["ci_high"])
             else:
-                v = float(sub.loc[m, "auroc"])
-                vals.append(v); lo.append(v - float(sub.loc[m, "ci_low"])); hi.append(float(sub.loc[m, "ci_high"]) - v)
+                cmp_name, m_name = key.split("|")
+                r = w5s[(w5s["comparison"] == cmp_name) & (w5s["probe"] == probe) & (w5s["model"] == m_name)].iloc[0]
+                v, l, h = float(r["auroc"]), float(r["ci_low"]), float(r["ci_high"])
+            vals.append(v); lo.append(v - l); hi.append(h - v)
         ax1.errorbar(
             vals, y_pos + sign * off, xerr=[lo, hi], fmt="o", color=color, ecolor=color,
-            elinewidth=1.35, capsize=2.6, markersize=5.0, label=label, zorder=3,
+            elinewidth=1.35, capsize=2.5, markersize=4.9, label=label, zorder=3,
         )
 
-    ax1.axvline(ab_sum["probes"]["A"]["single_feature_val_auroc"], color=C_A, linestyle="--", linewidth=0.95, alpha=0.65, label="Single-feat. val (A / B)")
-    ax1.axvline(ab_sum["probes"]["B"]["single_feature_val_auroc"], color=C_B, linestyle=":", linewidth=1.05, alpha=0.75)
-    ax1.axvline(0.5, color="#9CA3AF", linestyle="-", linewidth=0.8, alpha=0.6)
+    ax1.axhline(4.5, color="#9CA3AF", linestyle="--", linewidth=0.9, alpha=0.8)
+    ax1.axvline(0.5, color="#9CA3AF", linestyle=":", linewidth=0.9, alpha=0.7)
     ax1.set_yticks(y_pos)
-    ax1.set_yticklabels([lbl for _, lbl in model_order], fontsize=7.6)
-    ax1.set_xlim(0.26, 1.035)
-    ax1.set_xlabel("AUROC on unseen TM x SP test_AB (95% cluster-bootstrap CI)")
-    ax1.set_title("A. Confirmatory TM x SP evaluation + B8 (post-hoc)")
+    ax1.set_yticklabels([x[0] for x in items_a], fontsize=7.5)
+    ax1.set_xlim(0.46, 1.03)
+    ax1.set_xlabel("AUROC (95% cluster-bootstrap CI)")
+    ax1.set_title("A. Headline vs cross-feature specificity (TM x SP)")
     ax1.grid(axis="x", linestyle="-", alpha=0.8)
-    ax1.legend(loc="lower center", bbox_to_anchor=(0.48, -0.27), ncol=2, frameon=True, facecolor="white", edgecolor="#D1D5DB", fontsize=7.3)
+    ax1.legend(loc="lower center", bbox_to_anchor=(0.48, -0.24), ncol=2, frameon=True, facecolor="white", edgecolor="#D1D5DB", fontsize=7.3)
 
-    # Panel B: Stage 5.5 sequence intervention gate + Wave 2 validation-only controls
-    def s55(probe, test, kind):
-        row = surg[(surg["probe"] == probe) & (surg["test"] == test)].iloc[0]
-        if kind == "real":
-            v = float(row["delta_real"])
-            return v, v - float(row["delta_real_ci_low"]), float(row["delta_real_ci_high"]) - v
-        v = float(row["delta_sham"])
-        return v, v - float(row["delta_sham_ci_low"]), float(row["delta_sham_ci_high"]) - v
-
-    def w2row(key, use_artifact=False):
-        r = w2.loc[key]
-        if use_artifact:
-            v = float(r["artifact_auroc_vs_untouched_neither"])
-            return v, v - float(r["artifact_ci_low"]), float(r["artifact_ci_high"]) - v
-        v = float(r["delta_orig_minus_edited"])
-        return v, v - float(r["delta_ci_low"]), float(r["delta_ci_high"]) - v
-
-    panel_b_items = [
-        ("A V1 excision (DEKRQNST, n=413)", s55("A", "V1_excision", "real"), C_A, "o"),
-        ("A V1 GS filler real (W2, n=413)", w2row("A_v1_gs_real"), C_TEAL, "d"),
-        ("A V1 sham (DEKRQNST, n=413)", s55("A", "V1_excision", "sham"), C_GRAY, "^"),
-        ("B V1 excision* (DEKRQNST, n=496)", s55("B", "V1_excision", "real"), C_B, "s"),
-        ("B V1 GS filler real (W2, n=496)", w2row("B_v1_gs_real"), C_TEAL, "d"),
-        ("B V1 Met1 only M->D (W2, n=496)", w2row("B_v1_met1_only"), C_GOLD, "v"),
-        ("B V1 C-term sham (n=496)", s55("B", "V1_excision", "sham"), C_GRAY, "^"),
-        ("B V1 N-term pos-sham (W2, n=500)", w2row("B_v1_pos_sham_neither_vs_Bpos"), C_PURPLE, "P"),
-        ("A V2 intact donor (n=497)", s55("A", "V2_insertion", "real"), C_A, "o"),
-        ("A V2 shuffled donor (W2, vs 0.50)", w2row("A_v2_shuf_donor", use_artifact=True), C_GOLD, "v"),
-        ("A V2 Neither sham (n=497)", s55("A", "V2_insertion", "sham"), C_GRAY, "^"),
-        ("B V2 intact donor (n=497)", s55("B", "V2_insertion", "real"), C_B, "o"),
-        ("B V2 shuffled donor (W2, vs 0.50)", w2row("B_v2_shuf_donor", use_artifact=True), C_GOLD, "v"),
-        ("B V2 Neither sham (n=497)", s55("B", "V2_insertion", "sham"), C_GRAY, "^"),
-        ("A V3 global shuffle (n=500)", s55("A", "V3_shuffle", "real"), C_A, "o"),
-        ("B V3 global shuffle (n=500)", s55("B", "V3_shuffle", "real"), C_B, "o"),
+    # Panel B: Dual-feature AB causal GS excision (n=1,631) — MAIN vs B8
+    arms = [
+        ("orig_AB", "Original AB"),
+        ("sham_ab_gs", "Sham (GS)"),
+        ("excise_SP_gs", "Excise SP (GS)"),
+        ("excise_TM_gs", "Excise TM (GS)"),
+        ("excise_BOTH_gs", "Excise BOTH (GS)"),
     ]
-    sy = np.arange(len(panel_b_items))[::-1]
-    for idx, (lbl, (val, lo, hi), color, mk) in enumerate(panel_b_items):
-        ax2.errorbar(val, sy[idx], xerr=[[max(0.0, lo)], [max(0.0, hi)]], fmt=mk, color=color, ecolor=color,
-                     elinewidth=1.3, capsize=2.5, markersize=4.8, zorder=3)
-        tx = max(val + hi, val) + 0.010
-        ax2.text(tx, sy[idx], f"{val:+.3f}", va="center", ha="left", fontsize=7.0, color=C_DARK)
+    rows_b = []
+    for grp_title, probe, neg_grp in (
+        ("Probe A vs Neither", "A", "Neither_final_neg"),
+        ("Probe A vs B_only", "A", "B_only_val"),
+        ("Probe B vs Neither", "B", "Neither_final_neg"),
+        ("Probe B vs A_only", "B", "A_only_val"),
+    ):
+        for arm_k, arm_lbl in arms:
+            if arm_k == "orig_AB":
+                lbl = f"{grp_title} | {arm_lbl}"
+            else:
+                lbl = f"  {arm_lbl}"
+            rows_b.append((lbl, probe, neg_grp, arm_k))
 
-    ax2.axvline(0.20, color=C_RED, linestyle="--", linewidth=0.95, alpha=0.75, label="V1/V2 real CI-low bar (0.20)")
-    ax2.axvline(0.05, color=C_GRAY, linestyle=":", linewidth=0.95, alpha=0.8, label="Sham |d| / V3 bar (0.05)")
-    ax2.axvline(0.0, color="#9CA3AF", linestyle="-", linewidth=0.8, alpha=0.6)
-    ax2.set_yticks(sy)
-    ax2.set_yticklabels([x[0] for x in panel_b_items], fontsize=7.2)
-    ax2.set_xlim(-0.08, 0.56)
-    ax2.set_xlabel("Paired ΔAUROC or AUROC - 0.50 [95% cluster-bootstrap CI]")
-    ax2.set_title("B. Stage 5.5 gate + Wave 2 controls (val_holdout)")
+    yb = np.arange(len(rows_b))[::-1]
+    for model_k, color, mk, off_b, mlbl in (
+        ("MAIN_esm2_650M", C_A, "o", +0.16, "MAIN ESM-2 650M (L8)"),
+        ("B8_hydro_window", C_TEAL, "v", -0.16, "B8 Hydropathy win. (10-D)"),
+    ):
+        vals, lo, hi = [], [], []
+        for _, probe, neg_grp, arm_k in rows_b:
+            r = w5a[(w5a["probe"] == probe) & (w5a["model"] == model_k) & (w5a["neg_group"] == neg_grp) & (w5a["arm"] == arm_k)].iloc[0]
+            v = float(r["auroc"])
+            vals.append(v); lo.append(v - float(r["ci_low"])); hi.append(float(r["ci_high"]) - v)
+        ax2.errorbar(
+            vals, yb + off_b, xerr=[lo, hi], fmt=mk, color=color, ecolor=color,
+            elinewidth=1.2, capsize=2.2, markersize=4.3, label=mlbl, zorder=3,
+        )
+
+    for sep in (4.5, 9.5, 14.5):
+        ax2.axhline(sep, color="#D1D5DB", linestyle="-", linewidth=0.8)
+    ax2.axvline(0.5, color=C_RED, linestyle="--", linewidth=0.9, alpha=0.65, label="Chance (0.50)")
+    ax2.set_yticks(yb)
+    ax2.set_yticklabels([x[0] for x in rows_b], fontsize=6.9)
+    ax2.set_xlim(0.0, 1.03)
+    ax2.set_xlabel("AUROC on edited AB (n=1,631) vs negative group [95% CI]")
+    ax2.set_title("B. Dual-feature causal excision on AB (Wave 5B, GS filler)")
     ax2.grid(axis="x", linestyle="-", alpha=0.8)
-    ax2.legend(loc="lower center", bbox_to_anchor=(0.45, -0.27), ncol=2, frameon=True, facecolor="white", edgecolor="#D1D5DB", fontsize=7.1)
+    ax2.legend(loc="lower center", bbox_to_anchor=(0.48, -0.24), ncol=3, frameon=True, facecolor="white", edgecolor="#D1D5DB", fontsize=7.0)
 
     fig.tight_layout(w_pad=2.1)
-    fig.subplots_adjust(bottom=0.22)
+    fig.subplots_adjust(bottom=0.20)
     _save(fig, "fig1_main_baselines_surgery")
 
 
 def make_fig2() -> None:
     nn75 = pd.read_csv(S8_DIR / "nn_s75_stratified.csv")
-    rem = pd.read_csv(S8_DIR / "ab_rematched_confounders.csv")
+    w5s = pd.read_csv(S8_DIR / "wave5_specificity.csv")
     fm = pd.read_csv(FINAL_DIR / "final_metrics.csv")
     b8 = pd.read_csv(S8_DIR / "b8_hydro_window.csv")
     sp = pd.read_csv(S7_DIR / "split_comparison.csv")
@@ -212,12 +206,12 @@ def make_fig2() -> None:
     ax1.grid(axis="y", linestyle="-", alpha=0.8)
     ax1.legend(loc="lower left", frameon=True, facecolor="white", edgecolor="#D1D5DB")
 
-    # Panel B: Full unmatched test_AB vs 1:1 re-matched (n=447 pairs)
+    # Panel B: Full unmatched test_AB (prev 0.768) vs 1:1 re-matched 50/50 (n=438 pairs)
     groups = [
         ("A_full", "TM\nFull (1658)"),
-        ("A_rem", "TM\nMatched (447)"),
+        ("A_rem", "TM\n50/50 (438)"),
         ("B_full", "SP\nFull (1658)"),
-        ("B_rem", "SP\nMatched (447)"),
+        ("B_rem", "SP\n50/50 (438)"),
     ]
     x2 = np.arange(len(groups))
     for mkey, color, off, mk, mlbl in (
@@ -239,9 +233,15 @@ def make_fig2() -> None:
                     row = fm[(fm["probe"] == probe) & (fm["model"] == "B1_length")].iloc[0]
                     v, l, h = float(row["auroc"]), float(row["ci_low"]), float(row["ci_high"])
             else:
-                model_name = {"MAIN": "MAIN_esm2_650M", "B8": "B8_hydro_window", "B1": "B1_length"}[mkey]
-                row = rem[(rem["probe"] == probe) & (rem["model"] == model_name)].iloc[0]
-                v, l, h = float(row["auroc"]), float(row["ci_low"]), float(row["ci_high"])
+                if mkey == "B1":
+                    # Pull deterministic 1:1 B1 from Wave 1 rematched (n=447) — label clearly or omit
+                    rem1 = pd.read_csv(S8_DIR / "ab_rematched_confounders.csv")
+                    row = rem1[(rem1["probe"] == probe) & (rem1["model"] == "B1_length")].iloc[0]
+                    v, l, h = float(row["auroc"]), float(row["ci_low"]), float(row["ci_high"])
+                else:
+                    model_name = {"MAIN": "MAIN_esm2_650M", "B8": "B8_hydro_window"}[mkey]
+                    row = w5s[(w5s["comparison"] == "AB_vs_Nte_matched50") & (w5s["probe"] == probe) & (w5s["model"] == model_name)].iloc[0]
+                    v, l, h = float(row["auroc"]), float(row["ci_low"]), float(row["ci_high"])
             vals.append(v); lo.append(v - l); hi.append(h - v)
         ax2.errorbar(x2 + off, vals, yerr=[lo, hi], fmt=mk, color=color, ecolor=color,
                      capsize=2.6, markersize=5.0, label=mlbl)
@@ -249,11 +249,11 @@ def make_fig2() -> None:
     ax2.set_xticks(x2)
     ax2.set_xticklabels([lbl for _, lbl in groups], fontsize=7.5)
     ax2.set_ylim(0.27, 1.03)
-    ax2.set_title("B. Full test_AB vs 1:1 re-matched subset")
+    ax2.set_title("B. Full test_AB vs 1:1 matched 50/50 subset")
     ax2.grid(axis="y", linestyle="-", alpha=0.8)
     ax2.legend(loc="lower left", bbox_to_anchor=(0.02, 0.03), frameon=True, facecolor="white", edgecolor="#D1D5DB", fontsize=7.2)
 
-    # Panel C: Split comparison annotating preregistered < 0.02 gap rule
+    # Panel C: Split comparison annotating < 0.02 gap rule failure
     sorder = [
         ("cluster_30pct_main", "30% cluster\n(main, 0%)"),
         ("split_40pct", "40% cluster\n(0%)"),
@@ -273,7 +273,7 @@ def make_fig2() -> None:
                   sp[(sp["probe"] == "B") & (sp["split_scheme"] == "cluster_30pct_main")]["test_auroc"].iloc[0])
     ax3.text(
         0.5, 0.9585,
-        f"rand - 30% gap:\nA={gap_A:.4f}, B={gap_B:.4f}\n(< 0.02 prereg bar: FAIL)",
+        f"rand - 30% gap:\nA={gap_A:.4f}, B={gap_B:.4f}\n(< 0.02 internal bar: FAIL)",
         ha="center", va="bottom", fontsize=7.1, color=C_RED,
         bbox=dict(boxstyle="round,pad=0.3", facecolor="#FEF2F2", edgecolor="#FCA5A5", linewidth=0.8),
     )
@@ -296,7 +296,6 @@ def make_fig3() -> None:
 
     fig, (ax1, ax2, ax3) = plt.subplots(1, 3, figsize=(13.8, 4.45))
 
-    # Panel A: Model size scaling with TPR@1%FPR annotated
     sizes = ["8M", "35M", "150M", "650M"]
     x1 = np.arange(len(sizes))
     for probe, color, off, lbl in (("A", C_A, -0.11, "Probe A (TM)"), ("B", C_B, +0.11, "Probe B (SP)")):
@@ -323,7 +322,6 @@ def make_fig3() -> None:
     ax1.grid(axis="y", linestyle="-", alpha=0.8)
     ax1.legend(loc="lower left", frameon=True, facecolor="white", edgecolor="#D1D5DB", fontsize=7.4)
 
-    # Panel B: 650M layer profile (noting L33 > L8 for TM on test_AB)
     layers = [0, 8, 16, 25, 33]
     for probe, color, lbl in (("A", C_A, "Probe A (TM)"), ("B", C_B, "Probe B (SP)")):
         sub = lp[lp["probe"] == probe].sort_values("layer")
@@ -340,7 +338,6 @@ def make_fig3() -> None:
     ax2.grid(axis="y", linestyle="-", alpha=0.8)
     ax2.legend(loc="lower right", frameon=True, facecolor="white", edgecolor="#D1D5DB", fontsize=7.1)
 
-    # Panel C: Pooling sensitivity + single untuned MLP-128 reference
     items = [
         ("mean_main", "mean\n(main)"),
         ("n_term_70", "n_term_70\n(alt)"),
@@ -383,9 +380,8 @@ def make_fig4() -> None:
     sel = json.loads((S7_DIR / "stage7b_selected_layers.json").read_text(encoding="utf-8"))["selected"]
     ls5 = pd.read_csv(S5_DIR / "layer_scan.csv")
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.8, 5.4), gridspec_kw={"width_ratios": [1.38, 1.0]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.0, 5.45), gridspec_kw={"width_ratios": [1.40, 1.0]})
 
-    # Panel A: Double-dissociation across all 4 pairs separately (MAIN vs B8 vs B3 vs val)
     records = []
     for p, pname_lbl in (("A", "TM_x_SP* -- A (TM, L8)"), ("B", "TM_x_SP* -- B (SP, L8)")):
         r_m = fm[(fm["probe"] == p) & (fm["model"] == "MAIN_esm2_650M")].iloc[0]
@@ -397,6 +393,7 @@ def make_fig4() -> None:
             float(r_m["auroc"]), float(r_m["ci_low"]), float(r_m["ci_high"]),
             float(r_b8["b8_auroc"]), float(r_b3["auroc"]),
             float(r_m["auroc"] - r_b8["b8_auroc"]),
+            False,
         ))
     pair_pretty = {
         "ActSite_x_SP": ("ActSite", "SP", "OR=1.11, n=1021"),
@@ -410,7 +407,8 @@ def make_fig4() -> None:
             rb8 = s7b_b8[(s7b_b8["pair"] == pname) & (s7b_b8["probe"] == probe)].iloc[0]
             rb3 = epb[(epb["pair"] == pname) & (epb["probe"] == probe) & (epb["baseline"] == "B3_shuffled_esm2")].iloc[0]
             L = int(rm["selected_layer"])
-            tag = " [FAIL]" if (pname == "ZnBind_x_TM" and probe == "A") else ""
+            is_fail = (pname == "ZnBind_x_TM" and probe == "A")
+            tag = " [FAIL]" if is_fail else ""
             lbl_s = f"{pname} -- {probe} ({flbl}, L{L}){tag}\n[{info}]" if probe == "A" else f"{pname} -- {probe} ({flbl}, L{L})"
             records.append((
                 lbl_s,
@@ -418,34 +416,39 @@ def make_fig4() -> None:
                 float(rm["test_auroc"]), float(rm["test_ci_low"]), float(rm["test_ci_high"]),
                 float(rb8["b8_test_auroc"]), float(rb3["auroc"]),
                 float(rm["test_auroc"] - rb8["b8_test_auroc"]),
+                is_fail,
             ))
 
     y = np.arange(len(records))[::-1]
     ax1.scatter([r[1] for r in records], y + 0.16, marker="D", s=30, color=C_GOLD, label="Single-feat. val holdout", zorder=4)
     for i, r in enumerate(records):
-        is_fail = "[FAIL]" in r[0]
+        is_fail = r[8]
         ax1.errorbar(
             r[2], y[i], xerr=[[r[2] - r[3]], [r[4] - r[2]]],
             fmt="s" if is_fail else "o", color=C_RED if is_fail else C_A,
             ecolor=C_RED if is_fail else C_A, elinewidth=1.45, capsize=2.8, markersize=5.4,
             label=("MAIN ESM-2 (Case-2 FAIL)" if is_fail else ("MAIN ESM-2 650M (95% CI)" if i == 0 else None)), zorder=5,
         )
-        # Annotate MAIN - B8 point gap right next to rightmost point
         rx = max(r[4], r[1], r[5]) + 0.014
-        gap_col = C_TEAL if r[7] >= 0.05 else C_GRAY
-        ax1.text(rx, y[i], f"ΔB8={r[7]:+.3f}", va="center", ha="left", fontsize=6.8, color=gap_col, fontweight="bold")
+        if is_fail:
+            inv_b8 = 1.0 - r[5]
+            ax1.scatter([inv_b8], [y[i] - 0.15], marker="v", s=36, facecolors="none", edgecolors=C_TEAL, linewidths=1.3,
+                        label="1 - B8 (inverted sign)", zorder=4)
+            ax1.text(rx, y[i], f"B8=0.331 (inv: 0.669)\nΔinv={r[2]-inv_b8:+.3f}", va="center", ha="left", fontsize=6.4, color=C_RED, fontweight="bold")
+        else:
+            gap_col = C_TEAL if r[7] >= 0.05 else C_GRAY
+            ax1.text(rx, y[i], f"ΔB8={r[7]:+.3f}", va="center", ha="left", fontsize=6.7, color=gap_col, fontweight="bold")
     ax1.scatter([r[5] for r in records], y - 0.15, marker="v", s=36, color=C_TEAL, label="B8 Hydropathy window (10-D)", zorder=4)
     ax1.scatter([r[6] for r in records], y - 0.27, marker="^", s=28, color=C_GRAY, label="B3 Shuffled seq + ESM-2", zorder=3)
     ax1.axvline(0.60, color=C_RED, linestyle="--", linewidth=0.9, alpha=0.65, label="Case-2 AUROC CI-low bar (0.60)")
     ax1.set_yticks(y)
     ax1.set_yticklabels([r[0] for r in records], fontsize=7.2)
-    ax1.set_xlim(0.26, 1.16)
-    ax1.set_xlabel("AUROC (each pair evaluated independently)")
-    ax1.set_title("A. Double dissociation: B8 matches TM/SP, lags structural pairs")
+    ax1.set_xlim(0.26, 1.19)
+    ax1.set_xlabel("AUROC (unpaired across heterogeneous pairs)")
+    ax1.set_title("A. Exploratory B8 comparison across pairs (ZnBind B8=0.33 inverted)")
     ax1.grid(axis="x", linestyle="-", alpha=0.8)
-    ax1.legend(loc="lower center", bbox_to_anchor=(0.47, -0.25), ncol=2, frameon=True, facecolor="white", edgecolor="#D1D5DB", fontsize=7.0)
+    ax1.legend(loc="lower center", bbox_to_anchor=(0.47, -0.26), ncol=3, frameon=True, facecolor="white", edgecolor="#D1D5DB", fontsize=6.8)
 
-    # Panel B: Suggestive CV depth ordering (no CIs / SEs; explicitly labeled exploratory)
     layers = [0, 8, 16, 25, 33]
     curves = [
         ("TM (peak L8, L8-L16=0.0015)", ls5[ls5["probe"] == "A"].sort_values("layer")["cv_mean_auroc"].to_numpy(), C_A, "o", "-"),
@@ -468,7 +471,7 @@ def make_fig4() -> None:
     ax2.legend(loc="lower right", frameon=True, facecolor="white", edgecolor="#D1D5DB", fontsize=7.0)
 
     fig.tight_layout(w_pad=2.1)
-    fig.subplots_adjust(bottom=0.21)
+    fig.subplots_adjust(bottom=0.22)
     _save(fig, "fig4_extra_feature_pairs")
 
 

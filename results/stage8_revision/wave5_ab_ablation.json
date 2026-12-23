@@ -1,0 +1,15 @@
+{
+  "timestamp": "2026-12-23T18:53:53.980883+01:00",
+  "prep_stats": {
+    "n_total_AB": 1658,
+    "n_kept": 1631,
+    "dropped_no_both": 13,
+    "dropped_overlap": 0,
+    "dropped_short_sham": 14,
+    "n_total_edited_seqs": 6524
+  },
+  "device_used": "mps",
+  "trunc_max_abs_diff": 0.0,
+  "h5_path": "/Users/2488mmabd/Downloads/esm2-compositional-probe/cache/stage8_wave5/wave5_ab_ablation_L8.h5",
+  "filler": "uncharged GSGSGS..."
+}

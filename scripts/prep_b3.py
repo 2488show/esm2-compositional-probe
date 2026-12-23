@@ -4,7 +4,7 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-PROJ = Path("/Users/2488mmabd/Downloads/esm2-compositional-probe")
+PROJ = Path(__file__).resolve().parent.parent
 rng = np.random.default_rng(42)
 
 for src_name, dst_name in (

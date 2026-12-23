@@ -1,0 +1,194 @@
+{
+  "timestamp": "2026-12-23T18:40:31.479907+01:00",
+  "matching": {
+    "AB_vs_B_val": {
+      "n_pairs": 414,
+      "n_pos_before": 1658,
+      "n_neg_before": 500,
+      "caliper_abs_dloglen": 0.15,
+      "smd_before": {
+        "length": 0.7199,
+        "log_length": 0.793,
+        "dom_Eukaryota": 0.2658,
+        "dom_Bacteria": -0.548,
+        "dom_Archaea": -0.0505,
+        "dom_Viruses": 0.3729,
+        "dom_Other": 0.0
+      },
+      "smd_after": {
+        "length": -0.1596,
+        "log_length": -0.1353,
+        "dom_Eukaryota": 0.0,
+        "dom_Bacteria": 0.0,
+        "dom_Archaea": 0.0,
+        "dom_Viruses": 0.0,
+        "dom_Other": 0.0
+      },
+      "max_abs_smd_after": 0.1596
+    },
+    "AB_vs_A_val": {
+      "n_pairs": 438,
+      "n_pos_before": 1658,
+      "n_neg_before": 500,
+      "caliper_abs_dloglen": 0.15,
+      "smd_before": {
+        "length": 0.5492,
+        "log_length": 0.5351,
+        "dom_Eukaryota": 0.4868,
+        "dom_Bacteria": -0.6331,
+        "dom_Archaea": -0.2259,
+        "dom_Viruses": 0.2136,
+        "dom_Other": 0.0
+      },
+      "smd_after": {
+        "length": -0.1967,
+        "log_length": -0.1629,
+        "dom_Eukaryota": 0.0,
+        "dom_Bacteria": 0.0,
+        "dom_Archaea": 0.0,
+        "dom_Viruses": 0.0,
+        "dom_Other": 0.0
+      },
+      "max_abs_smd_after": 0.1967
+    },
+    "AB_vs_N_te": {
+      "n_pairs": 438,
+      "n_pos_before": 1658,
+      "n_neg_before": 500,
+      "caliper_abs_dloglen": 0.15,
+      "smd_before": {
+        "length": 0.6222,
+        "log_length": 0.6575,
+        "dom_Eukaryota": 0.3767,
+        "dom_Bacteria": -0.584,
+        "dom_Archaea": -0.162,
+        "dom_Viruses": 0.2836,
+        "dom_Other": 0.0
+      },
+      "smd_after": {
+        "length": -0.1725,
+        "log_length": -0.1432,
+        "dom_Eukaryota": 0.0,
+        "dom_Bacteria": 0.0,
+        "dom_Archaea": 0.0,
+        "dom_Viruses": 0.0,
+        "dom_Other": 0.0
+      },
+      "max_abs_smd_after": 0.1725
+    }
+  },
+  "paired_main_minus_b8": {
+    "bleed_other_vs_Nval__A": {
+      "main_minus_b8": -0.015788,
+      "ci_low": -0.03653,
+      "ci_high": 0.004526
+    },
+    "bleed_other_vs_Nval__B": {
+      "main_minus_b8": 0.097364,
+      "ci_low": 0.064998,
+      "ci_high": 0.128799
+    },
+    "AB_vs_other_unmatched__A": {
+      "main_minus_b8": 0.079216,
+      "ci_low": 0.055308,
+      "ci_high": 0.102057
+    },
+    "AB_vs_other_unmatched__B": {
+      "main_minus_b8": 0.127154,
+      "ci_low": 0.099643,
+      "ci_high": 0.154605
+    },
+    "AB_vs_other_matched__A": {
+      "main_minus_b8": 0.079635,
+      "ci_low": 0.051455,
+      "ci_high": 0.107478
+    },
+    "AB_vs_other_matched__B": {
+      "main_minus_b8": 0.093967,
+      "ci_low": 0.062368,
+      "ci_high": 0.126305
+    },
+    "AB_vs_Nte_matched50__A": {
+      "main_minus_b8": -0.000896,
+      "ci_low": -0.009666,
+      "ci_high": 0.007153
+    },
+    "AB_vs_Nte_matched50__B": {
+      "main_minus_b8": 0.007136,
+      "ci_low": -0.002747,
+      "ci_high": 0.017327
+    },
+    "AB_vs_Nte_full__A": {
+      "main_minus_b8": -0.003885,
+      "ci_low": -0.01124,
+      "ci_high": 0.003161
+    },
+    "AB_vs_Nte_full__B": {
+      "main_minus_b8": 0.010272,
+      "ci_low": 0.003991,
+      "ci_high": 0.017302
+    }
+  },
+  "b3_full_cosine_L8": {
+    "trainval_7500": {
+      "n": 7500,
+      "mean": 0.961687,
+      "std": 0.017002,
+      "min": 0.886059,
+      "p05": 0.930425,
+      "median": 0.96375,
+      "p95": 0.985761,
+      "max": 0.999933,
+      "frac_gt_0.99": 0.013067
+    },
+    "test_AB_2158": {
+      "n": 2158,
+      "mean": 0.958633,
+      "std": 0.016676,
+      "min": 0.869316,
+      "p05": 0.928591,
+      "median": 0.960518,
+      "p95": 0.982846,
+      "max": 0.995311,
+      "frac_gt_0.99": 0.006024
+    }
+  },
+  "seed_val_overlap_with_main_trainval": {
+    "seed_0": {
+      "n_val_holdout": 1500,
+      "n_in_main_trainval": 1201,
+      "frac_in_main_trainval": 0.8007
+    },
+    "seed_1": {
+      "n_val_holdout": 1500,
+      "n_in_main_trainval": 1212,
+      "frac_in_main_trainval": 0.808
+    },
+    "seed_2": {
+      "n_val_holdout": 1500,
+      "n_in_main_trainval": 1184,
+      "frac_in_main_trainval": 0.7893
+    },
+    "seed_3": {
+      "n_val_holdout": 1500,
+      "n_in_main_trainval": 1218,
+      "frac_in_main_trainval": 0.812
+    },
+    "seed_4": {
+      "n_val_holdout": 1500,
+      "n_in_main_trainval": 1203,
+      "frac_in_main_trainval": 0.802
+    }
+  },
+  "znbind_b8_inverted_check": {
+    "b8_auroc": 0.330728,
+    "b8_inverted_auroc": 0.669272,
+    "main_test_auroc": 0.883735,
+    "naive_main_minus_b8": 0.553007,
+    "main_minus_inverted_b8": 0.214463
+  },
+  "b8_frozen_thresholds": {
+    "A": 0.5099999999999999,
+    "B": 0.4599999999999999
+  }
+}
