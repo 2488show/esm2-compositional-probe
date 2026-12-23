@@ -1,0 +1,9 @@
+probe,control,n_pos,n_neg,orig_auroc,edited_auroc,edited_ci_low,edited_ci_high,delta_orig_minus_edited,delta_ci_low,delta_ci_high,mean_prob_orig,mean_prob_edited,artifact_auroc_vs_untouched_neither,artifact_ci_low,artifact_ci_high,note
+B,B_v1_pos_sham_neither_vs_Bpos,500,500,0.985196,0.99256,0.987306,0.996581,-0.007364,-0.012549,-0.00348,0.068719,0.039675,0.463692,0.449391,0.477967,Replace 1..L_sp of Neither_val with DEKRQNST; compares B_only_val vs Neither_orig vs Neither_edited
+B,B_v1_met1_only,496,500,0.985867,0.981181,0.972036,0.989419,0.004685,0.002667,0.007106,0.937061,0.921464,,,,Replace only residue 1 (M -> D) on B_only_val
+A,A_v1_gs_real,413,500,0.981046,0.671487,0.636868,0.706706,0.309559,0.27731,0.342108,0.903126,0.159092,,,,Uncharged GSGSGS... filler at exact Stage 5.5 V1 real spans
+A,A_v1_gs_sham,413,500,0.981046,0.98632,0.980011,0.991665,-0.005274,-0.008323,-0.00272,0.903126,0.928784,,,,Uncharged GSGSGS... filler at exact Stage 5.5 V1 sham spans
+B,B_v1_gs_real,496,500,0.985867,0.876137,0.854553,0.89744,0.10973,0.091549,0.128673,0.937061,0.417936,,,,Uncharged GSGSGS... filler at exact Stage 5.5 V1 real spans
+B,B_v1_gs_sham,496,500,0.985867,0.985274,0.977732,0.991915,0.000593,-0.001078,0.002267,0.937061,0.931673,,,,Uncharged GSGSGS... filler at exact Stage 5.5 V1 sham spans
+A,A_v2_shuf_donor,497,497,0.835848,0.839063,0.819198,0.859254,-0.003214,-0.01656,0.009985,0.435746,0.453065,0.339063,0.319198,0.359254,Composition-preserving shuffled real donor at exact V2 insertion site; orig_auroc=intact_donor_V2
+B,B_v2_shuf_donor,497,497,0.948686,0.814565,0.796646,0.83395,0.134121,0.119619,0.148172,0.698227,0.343147,0.314565,0.296646,0.33395,Composition-preserving shuffled real donor at exact V2 insertion site; orig_auroc=intact_donor_V2

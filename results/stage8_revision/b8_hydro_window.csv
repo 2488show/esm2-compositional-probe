@@ -1,0 +1,5 @@
+probe,split,best_alpha_b8,main_auroc,b8_auroc,b8_ci_low,b8_ci_high,b8_auprc,b8_tpr_1fpr,main_minus_b8,diff_ci_low,diff_ci_high,pass_ci_low_gt_0.05,note
+A,val_holdout,0.01,0.983356,0.974892,0.964964,0.983197,0.964834,0.594,0.008428,0.001683,0.01585,False,post_hoc_hydropathy_window_baseline
+A,test_AB,0.01,0.982156,0.986041,0.98003,0.991003,0.995009,0.735223,-0.003753,-0.01124,0.003161,False,post_hoc_hydropathy_window_baseline
+B,val_holdout,0.01,0.985196,0.96932,0.957158,0.979603,0.96458,0.336,0.015943,0.006619,0.025837,False,post_hoc_hydropathy_window_baseline
+B,test_AB,0.01,0.980981,0.970709,0.961032,0.979012,0.988808,0.436068,0.010377,0.003991,0.017302,False,post_hoc_hydropathy_window_baseline

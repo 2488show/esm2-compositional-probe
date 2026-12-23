@@ -1,0 +1,124 @@
+{
+  "test_AB_TM": {
+    "n": 1658,
+    "n_has_ECO_0000269_exp": 14,
+    "frac_exp": 0.0084,
+    "n_only_automated_pred": 1602,
+    "frac_only_automated_pred": 0.9662,
+    "n_no_eco": 2,
+    "top_codes": [
+      [
+        "ECO:0000255",
+        1606
+      ],
+      [
+        "ECO:0000250",
+        35
+      ],
+      [
+        "ECO:0000269",
+        14
+      ],
+      [
+        "ECO:0007744",
+        7
+      ],
+      [
+        "ECO:0000305",
+        4
+      ],
+      [
+        "ECO:0000303",
+        1
+      ]
+    ]
+  },
+  "test_AB_SP": {
+    "n": 1658,
+    "n_has_ECO_0000269_exp": 78,
+    "frac_exp": 0.047,
+    "n_only_automated_pred": 1464,
+    "frac_only_automated_pred": 0.883,
+    "n_no_eco": 36,
+    "top_codes": [
+      [
+        "ECO:0000255",
+        1468
+      ],
+      [
+        "ECO:0000269",
+        78
+      ],
+      [
+        "ECO:0000250",
+        66
+      ],
+      [
+        "ECO:0000305",
+        13
+      ],
+      [
+        "ECO:0000312",
+        1
+      ]
+    ]
+  },
+  "val_A_only_TM": {
+    "n": 500,
+    "n_has_ECO_0000269_exp": 3,
+    "frac_exp": 0.006,
+    "n_only_automated_pred": 479,
+    "frac_only_automated_pred": 0.958,
+    "n_no_eco": 4,
+    "top_codes": [
+      [
+        "ECO:0000255",
+        480
+      ],
+      [
+        "ECO:0000250",
+        9
+      ],
+      [
+        "ECO:0000305",
+        5
+      ],
+      [
+        "ECO:0000269",
+        3
+      ]
+    ]
+  },
+  "val_B_only_SP": {
+    "n": 500,
+    "n_has_ECO_0000269_exp": 46,
+    "frac_exp": 0.092,
+    "n_only_automated_pred": 413,
+    "frac_only_automated_pred": 0.826,
+    "n_no_eco": 17,
+    "top_codes": [
+      [
+        "ECO:0000255",
+        416
+      ],
+      [
+        "ECO:0000269",
+        46
+      ],
+      [
+        "ECO:0000250",
+        19
+      ],
+      [
+        "ECO:0000305",
+        4
+      ],
+      [
+        "ECO:0000303",
+        1
+      ]
+    ]
+  },
+  "test_AB_both_exp": 5,
+  "test_AB_either_exp": 87
+}

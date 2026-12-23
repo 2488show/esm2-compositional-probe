@@ -1,0 +1,60 @@
+{
+  "timestamp": "2026-12-23T17:35:44.819120+01:00",
+  "prep_stats": {
+    "n_total_seqs": 3808,
+    "B_v1_pos_sham_neither": {
+      "n": 500,
+      "L_sp_mean": 22.99,
+      "L_sp_median": 21.0,
+      "L_sp_min": 14,
+      "L_sp_max": 56
+    },
+    "B_v1_met1_only": {
+      "n": 496,
+      "n_orig_res1_M": 496
+    },
+    "A_v1_gs": {
+      "n_pairs": 413
+    },
+    "B_v1_gs": {
+      "n_pairs": 496
+    },
+    "v2_shuf_donor": {
+      "A": {
+        "n_pairs": 497,
+        "matched_exact": 497,
+        "fallback": 0
+      },
+      "B": {
+        "n_pairs": 497,
+        "matched_exact": 497,
+        "fallback": 0
+      }
+    }
+  },
+  "perm200_selectivity": {
+    "A": {
+      "real_auroc": 0.983356,
+      "single_draw_control_auroc": 0.526681,
+      "single_draw_selectivity": 0.456675,
+      "perm200_mean_auroc": 0.500255,
+      "perm200_std": 0.029586,
+      "perm200_ci_low": 0.433411,
+      "perm200_ci_high": 0.552871,
+      "perm200_mean_selectivity": 0.483101
+    },
+    "B": {
+      "real_auroc": 0.985196,
+      "single_draw_control_auroc": 0.486969,
+      "single_draw_selectivity": 0.498227,
+      "perm200_mean_auroc": 0.500993,
+      "perm200_std": 0.026739,
+      "perm200_ci_low": 0.449517,
+      "perm200_ci_high": 0.552187,
+      "perm200_mean_selectivity": 0.484203
+    }
+  },
+  "device_used": "mps",
+  "h5_path": "/Users/2488mmabd/Downloads/esm2-compositional-probe/cache/stage8_wave2/wave2_surgery_L8.h5",
+  "oracle_span_note": "Omitted by design (logged in Deviation #4); mean/n_term_70/max/cls reported in Stage 7A."
+}

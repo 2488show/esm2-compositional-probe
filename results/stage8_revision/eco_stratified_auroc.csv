@@ -1,0 +1,14 @@
+probe,split,subset,n_pos,n_neg,auroc,ci_low,ci_high,recall_at_thr,note
+A,test_AB,TM_exp_269,14,500,0.981286,0.967391,0.9927,0.857143,post_hoc_eco_stratified
+A,test_AB,SP_exp_269,78,500,0.981333,0.970349,0.990751,0.961538,post_hoc_eco_stratified
+A,test_AB,either_exp_269,87,500,0.981057,0.970001,0.990463,0.942529,post_hoc_eco_stratified
+A,test_AB,both_exp_269,5,500,0.986,0.974155,0.995353,1.0,post_hoc_eco_stratified
+A,test_AB,neither_exp_non269,1571,500,0.982216,0.972501,0.990601,0.966264,post_hoc_eco_stratified
+B,test_AB,TM_exp_269,14,500,0.989571,0.980714,0.996776,0.928571,post_hoc_eco_stratified
+B,test_AB,SP_exp_269,78,500,0.982513,0.96403,0.995036,0.974359,post_hoc_eco_stratified
+B,test_AB,either_exp_269,87,500,0.983057,0.965913,0.994676,0.965517,post_hoc_eco_stratified
+B,test_AB,both_exp_269,5,500,0.9928,0.982142,1.0,1.0,post_hoc_eco_stratified
+B,test_AB,neither_exp_non269,1571,500,0.980866,0.973831,0.987166,0.877785,post_hoc_eco_stratified
+A,val_holdout,non_269,497,500,0.983264,0.975811,0.98958,0.953722,post_hoc_eco_stratified
+B,val_holdout,exp_269,46,500,0.991783,0.982722,0.997782,0.956522,post_hoc_eco_stratified
+B,val_holdout,non_269,454,500,0.984529,0.977022,0.991218,0.955947,post_hoc_eco_stratified

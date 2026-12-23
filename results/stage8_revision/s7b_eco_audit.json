@@ -1,0 +1,29 @@
+{
+  "ActSite_x_SP": {
+    "n_AB": 1021,
+    "feat_A_col": "Active site",
+    "feat_A_exp_269": 49,
+    "feat_A_frac_exp": 0.048,
+    "feat_B_col": "Signal peptide",
+    "feat_B_exp_269": 131,
+    "feat_B_frac_exp": 0.1283
+  },
+  "Disulfid_x_TM": {
+    "n_AB": 1113,
+    "feat_A_col": "Disulfide bond",
+    "feat_A_exp_269": 154,
+    "feat_A_frac_exp": 0.1384,
+    "feat_B_col": "Transmembrane",
+    "feat_B_exp_269": 17,
+    "feat_B_frac_exp": 0.0153
+  },
+  "ZnBind_x_TM": {
+    "n_AB": 151,
+    "feat_A_col": "Binding site",
+    "feat_A_exp_269": 10,
+    "feat_A_frac_exp": 0.0662,
+    "feat_B_col": "Transmembrane",
+    "feat_B_exp_269": 4,
+    "feat_B_frac_exp": 0.0265
+  }
+}

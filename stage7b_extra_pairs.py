@@ -285,12 +285,18 @@ def run_select_layers() -> None:
 def _exploratory_verdict(res_a: dict, res_b: dict, b3_a_d_lo: float, b3_b_d_lo: float, b1_a_d_lo: float, b1_b_d_lo: float, b2_a_d_lo: float, b2_b_d_lo: float, cos_val: float | None) -> str:
     if cos_val is not None and abs(cos_val) > config.COS_FAILURE_THRESHOLD:
         return "Inconclusive_cos_gt_0.8"
-    a_pass = (res_a["auroc"] >= 0.70 and res_a["ci_low"] > 0.60 and b3_a_d_lo > 0.05 and b1_a_d_lo > 0.05 and b2_a_d_lo > 0.05)
-    b_pass = (res_b["auroc"] >= 0.70 and res_b["ci_low"] > 0.60 and b3_b_d_lo > 0.05 and b1_b_d_lo > 0.05 and b2_b_d_lo > 0.05)
+    a_auroc_base = (res_a["auroc"] >= 0.70 and res_a["ci_low"] > 0.60 and b3_a_d_lo > 0.05 and b1_a_d_lo > 0.05 and b2_a_d_lo > 0.05)
+    b_auroc_base = (res_b["auroc"] >= 0.70 and res_b["ci_low"] > 0.60 and b3_b_d_lo > 0.05 and b1_b_d_lo > 0.05 and b2_b_d_lo > 0.05)
+    a_non_deg = ((res_a["d_single_ci_low"] <= 0.0 <= res_a["d_single_ci_high"]) or (res_a["d_single_ci_low"] > -0.10))
+    b_non_deg = ((res_b["d_single_ci_low"] <= 0.0 <= res_b["d_single_ci_high"]) or (res_b["d_single_ci_low"] > -0.10))
+    a_pass = a_auroc_base and a_non_deg
+    b_pass = b_auroc_base and b_non_deg
     a_fail = (res_a["ci_high"] < 0.60)
     b_fail = (res_b["ci_high"] < 0.60)
     if a_pass and b_pass:
         return "Case2_both_decodable_exploratory"
+    if a_auroc_base and b_auroc_base and not (a_non_deg and b_non_deg):
+        return "Case2_failed_delta_drop_exploratory"
     if a_fail and b_fail:
         return "Case1_neither_decodable_exploratory"
     if (a_pass and b_fail) or (b_pass and a_fail):
@@ -388,6 +394,8 @@ def run_eval() -> None:
                 "auroc": te_auc,
                 "ci_low": float(np.percentile(b_te, 2.5)),
                 "ci_high": float(np.percentile(b_te, 97.5)),
+                "d_single_ci_low": float(np.percentile(d_single, 2.5)),
+                "d_single_ci_high": float(np.percentile(d_single, 97.5)),
                 "boots": b_te,
             }
 

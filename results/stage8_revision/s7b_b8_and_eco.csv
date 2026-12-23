@@ -1,0 +1,7 @@
+pair,probe,selected_layer,main_test_auroc,main_ci_low,main_ci_high,b8_test_auroc,b8_ci_low,b8_ci_high,main_minus_b8_point,ab_exp_269_n,ab_n,ab_exp_269_frac,note
+ActSite_x_SP,A,16,0.921808,0.905448,0.936001,0.639326,0.608233,0.670705,0.282482,49,1021,0.048,post_hoc_7b_b8_and_eco_nonpaired_point_diff
+ActSite_x_SP,B,8,0.976315,0.967319,0.984542,0.934889,0.918874,0.949613,0.041426,131,1021,0.1283,post_hoc_7b_b8_and_eco_nonpaired_point_diff
+Disulfid_x_TM,A,33,0.938886,0.925662,0.951396,0.804352,0.780448,0.828955,0.134534,154,1113,0.1384,post_hoc_7b_b8_and_eco_nonpaired_point_diff
+Disulfid_x_TM,B,8,0.976992,0.967277,0.98544,0.97451,0.966262,0.981707,0.002482,17,1113,0.0153,post_hoc_7b_b8_and_eco_nonpaired_point_diff
+ZnBind_x_TM,A,25,0.883735,0.850814,0.914647,0.330728,0.28368,0.379632,0.553007,10,151,0.0662,post_hoc_7b_b8_and_eco_nonpaired_point_diff
+ZnBind_x_TM,B,8,0.968093,0.953287,0.979937,0.956914,0.940001,0.97088,0.011179,4,151,0.0265,post_hoc_7b_b8_and_eco_nonpaired_point_diff

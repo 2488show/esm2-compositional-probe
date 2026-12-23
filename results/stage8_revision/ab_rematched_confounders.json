@@ -1,0 +1,24 @@
+{
+  "smd_before_full_AB_vs_Neg": {
+    "length": 0.6222,
+    "log_length": 0.6575,
+    "domain_Eukaryota": 0.3767,
+    "domain_Bacteria": -0.584,
+    "domain_Archaea": -0.162,
+    "domain_Viruses": 0.2836,
+    "domain_Other": 0.0
+  },
+  "smd_after_rematched_AB_vs_Neg": {
+    "length": 0.0005,
+    "log_length": 0.0015,
+    "domain_Eukaryota": 0.0,
+    "domain_Bacteria": 0.0,
+    "domain_Archaea": 0.0,
+    "domain_Viruses": 0.0,
+    "domain_Other": 0.0
+  },
+  "n_rematched_pairs": 447,
+  "n_full_AB": 1658,
+  "n_full_Neg": 500,
+  "caliper_abs_dloglen": 0.15
+}

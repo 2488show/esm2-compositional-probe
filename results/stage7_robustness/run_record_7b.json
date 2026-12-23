@@ -22,7 +22,7 @@
       "cos_shared_selected": null
     },
     "ZnBind_x_TM": {
-      "verdict": "Case2_both_decodable_exploratory",
+      "verdict": "Case2_failed_delta_drop_exploratory",
       "cos": {
         "L8": 0.0906,
         "L25": 0.0527,
@@ -37,5 +37,6 @@
     25,
     33
   ],
-  "note": "All Stage 7B outputs are exploratory robustness checks separate from Stage 6 primary results."
+  "note": "All Stage 7B outputs are exploratory robustness checks separate from Stage 6 primary results.",
+  "verdict_bugfix_note": "2026-12-23: Fixed _exploratory_verdict to enforce preregistered delta_vs_single condition; ZnBind_x_TM Probe A dropped -0.0710 [-0.1086, -0.0355]."
 }
