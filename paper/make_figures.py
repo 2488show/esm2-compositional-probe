@@ -69,19 +69,21 @@ def make_fig1() -> None:
     fm = pd.read_csv(FINAL_DIR / "final_metrics.csv")
     w5s = pd.read_csv(S8_DIR / "wave5_specificity.csv")
     w5a = pd.read_csv(S8_DIR / "wave5_ab_ablation.csv")
+    w5p = pd.read_csv(S8_DIR / "wave5_polish.csv")
+    w5pm = json.loads((S8_DIR / "wave5_polish.json").read_text(encoding="utf-8"))["optimal_1d_caliper_matching"]
 
-    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.6, 5.8), gridspec_kw={"width_ratios": [1.14, 1.18]})
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.8, 5.9), gridspec_kw={"width_ratios": [1.14, 1.22]})
 
-    # Panel A: Headline AB vs Neither + baselines + cross-feature specificity tests
+    # Panel A: Headline AB vs Neither + baselines + cross-feature specificity (order-invariant optimal 50/50!)
     items_a = [
         ("AB vs Neither\n(MAIN, full)", "main", "MAIN_esm2_650M"),
         ("AB vs Neither\n(B8 hydro win.)", "w5s", "AB_vs_Nte_full|B8_hydro_window"),
-        ("AB vs Neither\n(MAIN, 1:1 50/50)", "w5s", "AB_vs_Nte_matched50|MAIN_esm2_650M"),
+        ("AB vs Neither\n(MAIN, opt 50/50)", "opt", "AB_vs_Nte|MAIN"),
         ("AB vs Neither\n(B7 incl. location)", "main", "B7_confounders"),
         ("AB vs Neither\n(B3 shuffled+ESM)", "main", "B3_shuffle_esm2"),
         ("AB vs other 1-feat\n(MAIN, unmatched)", "w5s", "AB_vs_other_unmatched|MAIN_esm2_650M"),
-        ("AB vs other 1-feat\n(MAIN, 1:1 50/50)", "w5s", "AB_vs_other_matched|MAIN_esm2_650M"),
-        ("AB vs other 1-feat\n(B8, 1:1 50/50)", "w5s", "AB_vs_other_matched|B8_hydro_window"),
+        ("AB vs other 1-feat\n(MAIN, opt 50/50)", "opt", "OTHER|MAIN"),
+        ("AB vs other 1-feat\n(B8, opt 50/50)", "opt", "OTHER|B8"),
         ("BLEED: other 1-feat\nvs Neither (MAIN)", "w5s", "bleed_other_vs_Nval|MAIN_esm2_650M"),
         ("BLEED: other 1-feat\nvs Neither (B8)", "w5s", "bleed_other_vs_Nval|B8_hydro_window"),
     ]
@@ -98,6 +100,12 @@ def make_fig1() -> None:
             if src == "main":
                 r = fm_p.loc[key]
                 v, l, h = float(r["auroc"]), float(r["ci_low"]), float(r["ci_high"])
+            elif src == "opt":
+                pair_k, mk = key.split("|")
+                if pair_k == "OTHER":
+                    pair_k = "AB_vs_B_val" if probe == "A" else "AB_vs_A_val"
+                om = w5pm[pair_k]["optimal_metrics"][f"{probe}_{mk}"]
+                v, l, h = float(om["auroc"]), float(om["ci_low"]), float(om["ci_high"])
             else:
                 cmp_name, m_name = key.split("|")
                 r = w5s[(w5s["comparison"] == cmp_name) & (w5s["probe"] == probe) & (w5s["model"] == m_name)].iloc[0]
@@ -118,7 +126,7 @@ def make_fig1() -> None:
     ax1.grid(axis="x", linestyle="-", alpha=0.8)
     ax1.legend(loc="lower center", bbox_to_anchor=(0.48, -0.24), ncol=2, frameon=True, facecolor="white", edgecolor="#D1D5DB", fontsize=7.3)
 
-    # Panel B: Dual-feature AB causal GS excision (n=1,631) — MAIN vs B8
+    # Panel B: Dual-feature AB causal GS excision (n=1,631) — MAIN vs B2 composition vs symmetric edited Neither
     arms = [
         ("orig_AB", "Original AB"),
         ("sham_ab_gs", "Sham (GS)"),
@@ -134,40 +142,46 @@ def make_fig1() -> None:
         ("Probe B vs A_only", "B", "A_only_val"),
     ):
         for arm_k, arm_lbl in arms:
-            if arm_k == "orig_AB":
-                lbl = f"{grp_title} | {arm_lbl}"
-            else:
-                lbl = f"  {arm_lbl}"
+            lbl = f"{grp_title} | {arm_lbl}" if arm_k == "orig_AB" else f"  {arm_lbl}"
             rows_b.append((lbl, probe, neg_grp, arm_k))
 
     yb = np.arange(len(rows_b))[::-1]
-    for model_k, color, mk, off_b, mlbl in (
-        ("MAIN_esm2_650M", C_A, "o", +0.16, "MAIN ESM-2 650M (L8)"),
-        ("B8_hydro_window", C_TEAL, "v", -0.16, "B8 Hydropathy win. (10-D)"),
-    ):
-        vals, lo, hi = [], [], []
-        for _, probe, neg_grp, arm_k in rows_b:
-            r = w5a[(w5a["probe"] == probe) & (w5a["model"] == model_k) & (w5a["neg_group"] == neg_grp) & (w5a["arm"] == arm_k)].iloc[0]
-            v = float(r["auroc"])
-            vals.append(v); lo.append(v - float(r["ci_low"])); hi.append(float(r["ci_high"]) - v)
-        ax2.errorbar(
-            vals, yb + off_b, xerr=[lo, hi], fmt=mk, color=color, ecolor=color,
-            elinewidth=1.2, capsize=2.2, markersize=4.3, label=mlbl, zorder=3,
-        )
+    # MAIN ESM-2 vs untouched neg
+    vals, lo, hi = [], [], []
+    for _, probe, neg_grp, arm_k in rows_b:
+        r = w5a[(w5a["probe"] == probe) & (w5a["model"] == "MAIN_esm2_650M") & (w5a["neg_group"] == neg_grp) & (w5a["arm"] == arm_k)].iloc[0]
+        v = float(r["auroc"]); vals.append(v); lo.append(v - float(r["ci_low"])); hi.append(float(r["ci_high"]) - v)
+    ax2.errorbar(vals, yb + 0.19, xerr=[lo, hi], fmt="o", color=C_A, ecolor=C_A, elinewidth=1.15, capsize=2.0, markersize=4.1, label="MAIN ESM-2 (untouched neg)", zorder=4)
+
+    # B2 composition vs untouched neg
+    vals2, lo2, hi2 = [], [], []
+    for _, probe, neg_grp, arm_k in rows_b:
+        r = w5p[(w5p["test_type"] == "B2_ab_ablation") & (w5p["probe"] == probe) & (w5p["neg_group"] == neg_grp) & (w5p["arm"] == arm_k)].iloc[0]
+        v = float(r["auroc"]); vals2.append(v); lo2.append(v - float(r["ci_low"])); hi2.append(float(r["ci_high"]) - v)
+    ax2.errorbar(vals2, yb - 0.19, xerr=[lo2, hi2], fmt="s", color=C_GOLD, ecolor=C_GOLD, elinewidth=1.15, capsize=2.0, markersize=3.8, label="B2 AA comp. (untouched neg)", zorder=3)
+
+    # Symmetric edited AB vs edited Neither_final_neg (MAIN)
+    sym_y, sym_v, sym_l, sym_h = [], [], [], []
+    for idx, (_, probe, neg_grp, arm_k) in enumerate(rows_b):
+        if neg_grp == "Neither_final_neg" and arm_k in ("sham_ab_gs", "excise_SP_gs", "excise_BOTH_gs"):
+            sub = w5p[(w5p["test_type"] == "symmetric_edited_vs_edited") & (w5p["probe"] == probe) & (w5p["model"] == "MAIN_esm2_650M") & (w5p["arm"] == arm_k)].iloc[0]
+            v = float(sub["auroc"])
+            sym_y.append(yb[idx]); sym_v.append(v); sym_l.append(v - float(sub["ci_low"])); sym_h.append(float(sub["ci_high"]) - v)
+    ax2.errorbar(sym_v, sym_y, xerr=[sym_l, sym_h], fmt="D", color=C_PURPLE, ecolor=C_PURPLE, elinewidth=1.15, capsize=2.0, markersize=4.1, label="MAIN ESM-2 (edited Neither)", zorder=5)
 
     for sep in (4.5, 9.5, 14.5):
         ax2.axhline(sep, color="#D1D5DB", linestyle="-", linewidth=0.8)
     ax2.axvline(0.5, color=C_RED, linestyle="--", linewidth=0.9, alpha=0.65, label="Chance (0.50)")
     ax2.set_yticks(yb)
     ax2.set_yticklabels([x[0] for x in rows_b], fontsize=6.9)
-    ax2.set_xlim(0.0, 1.03)
+    ax2.set_xlim(0.24, 1.03)
     ax2.set_xlabel("AUROC on edited AB (n=1,631) vs negative group [95% CI]")
-    ax2.set_title("B. Dual-feature causal excision on AB (Wave 5B, GS filler)")
+    ax2.set_title("B. AB causal excision: MAIN vs B2 & edited Neither")
     ax2.grid(axis="x", linestyle="-", alpha=0.8)
-    ax2.legend(loc="lower center", bbox_to_anchor=(0.48, -0.24), ncol=3, frameon=True, facecolor="white", edgecolor="#D1D5DB", fontsize=7.0)
+    ax2.legend(loc="lower center", bbox_to_anchor=(0.48, -0.24), ncol=2, frameon=True, facecolor="white", edgecolor="#D1D5DB", fontsize=6.9)
 
     fig.tight_layout(w_pad=2.1)
-    fig.subplots_adjust(bottom=0.20)
+    fig.subplots_adjust(bottom=0.21)
     _save(fig, "fig1_main_baselines_surgery")
 
 
@@ -206,12 +220,13 @@ def make_fig2() -> None:
     ax1.grid(axis="y", linestyle="-", alpha=0.8)
     ax1.legend(loc="lower left", frameon=True, facecolor="white", edgecolor="#D1D5DB")
 
-    # Panel B: Full unmatched test_AB (prev 0.768) vs 1:1 re-matched 50/50 (n=438 pairs)
+    # Panel B: Full unmatched test_AB (prev 0.768) vs order-invariant optimal 1:1 50/50 (n=462 pairs)
+    w5pm = json.loads((S8_DIR / "wave5_polish.json").read_text(encoding="utf-8"))["optimal_1d_caliper_matching"]["AB_vs_Nte"]
     groups = [
         ("A_full", "TM\nFull (1658)"),
-        ("A_rem", "TM\n50/50 (438)"),
+        ("A_rem", "TM\n50/50 (462)"),
         ("B_full", "SP\nFull (1658)"),
-        ("B_rem", "SP\n50/50 (438)"),
+        ("B_rem", "SP\n50/50 (462)"),
     ]
     x2 = np.arange(len(groups))
     for mkey, color, off, mk, mlbl in (
@@ -234,14 +249,10 @@ def make_fig2() -> None:
                     v, l, h = float(row["auroc"]), float(row["ci_low"]), float(row["ci_high"])
             else:
                 if mkey == "B1":
-                    # Pull deterministic 1:1 B1 from Wave 1 rematched (n=447) — label clearly or omit
-                    rem1 = pd.read_csv(S8_DIR / "ab_rematched_confounders.csv")
-                    row = rem1[(rem1["probe"] == probe) & (rem1["model"] == "B1_length")].iloc[0]
-                    v, l, h = float(row["auroc"]), float(row["ci_low"]), float(row["ci_high"])
-                else:
-                    model_name = {"MAIN": "MAIN_esm2_650M", "B8": "B8_hydro_window"}[mkey]
-                    row = w5s[(w5s["comparison"] == "AB_vs_Nte_matched50") & (w5s["probe"] == probe) & (w5s["model"] == model_name)].iloc[0]
-                    v, l, h = float(row["auroc"]), float(row["ci_low"]), float(row["ci_high"])
+                    vals.append(np.nan); lo.append(np.nan); hi.append(np.nan)
+                    continue
+                om = w5pm["optimal_metrics"][f"{probe}_{mkey}"]
+                v, l, h = float(om["auroc"]), float(om["ci_low"]), float(om["ci_high"])
             vals.append(v); lo.append(v - l); hi.append(h - v)
         ax2.errorbar(x2 + off, vals, yerr=[lo, hi], fmt=mk, color=color, ecolor=color,
                      capsize=2.6, markersize=5.0, label=mlbl)
@@ -249,7 +260,7 @@ def make_fig2() -> None:
     ax2.set_xticks(x2)
     ax2.set_xticklabels([lbl for _, lbl in groups], fontsize=7.5)
     ax2.set_ylim(0.27, 1.03)
-    ax2.set_title("B. Full test_AB vs 1:1 matched 50/50 subset")
+    ax2.set_title("B. Full test_AB vs opt. 1:1 50/50 (n=462)")
     ax2.grid(axis="y", linestyle="-", alpha=0.8)
     ax2.legend(loc="lower left", bbox_to_anchor=(0.02, 0.03), frameon=True, facecolor="white", edgecolor="#D1D5DB", fontsize=7.2)
 

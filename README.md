@@ -61,4 +61,4 @@ Raw Swiss-Prot dumps (`*.tsv.gz`, `*.fasta`, `groups.tsv`) and HDF5 embedding ca
 ## License & Status
 
 - Uses public UniProtKB/Swiss-Prot data (CC BY 4.0).
-- Repository is currently **private** pending author completion of submission `[TODO]` fields (names, affiliations, ORCID, funding, conflicts of interest, public archive/DOI, and sanitization of local paths in `results/final/*/run_record.json`).
+- Repository is currently **private** pending author completion of submission `[TODO]` fields (names, affiliations, ORCID, funding, conflicts of interest, public archive/DOI). All mutable files have been sanitized of local paths; only the immutable Stage 6 record `results/final/run_20261223_104715/run_record.json` retains its original `output_dir` path.

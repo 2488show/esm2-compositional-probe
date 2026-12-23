@@ -573,7 +573,7 @@ def evaluate_wave2(meta_df: pd.DataFrame, prep_stats: dict) -> None:
         "prep_stats": prep_stats,
         "perm200_selectivity": perm_sel,
         "device_used": _select_device(),
-        "h5_path": str(H5_PATH),
+        "h5_path": str(H5_PATH.relative_to(config.PROJECT_ROOT)),
         "oracle_span_note": "Omitted by design (logged in Deviation #4); mean/n_term_70/max/cls reported in Stage 7A.",
     }
     out_json = OUT_DIR / "wave2_surgery_controls.json"

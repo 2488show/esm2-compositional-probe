@@ -174,9 +174,15 @@ def main() -> None:
     print("[OK] 5. LaTeX cleanliness passed (ASCII-only, 0 bare '_', 0 double-numbered sections, balanced braces/envs).")
 
     im = json.loads(metrics_path.read_text(encoding="utf-8"))
-    for k in ("final_metrics", "extra_pairs", "b8_hydro", "s7b_b8_eco", "ab_rematched", "nn_s75", "wave2_surgery", "wave5_specificity", "wave5_ab_ablation"):
+    for k in ("final_metrics", "extra_pairs", "b8_hydro", "s7b_b8_eco", "ab_rematched", "nn_s75", "wave2_surgery", "wave5_specificity", "wave5_ab_ablation", "wave5_polish"):
         assert k in im, f"Missing key in injected_metrics.json: {k}"
-    print("[ALL QA PASSED] Wave 5 revised manuscript verified cleanly.")
+    # Assert zero local absolute paths leaked into paper outputs or stage8_revision JSONs
+    for check_p in [metrics_path, md_path, tex_path, *sorted((PAPER_DIR.parent / "results" / "stage8_revision").glob("*.json"))]:
+        txt = check_p.read_text(encoding="utf-8")
+        assert "/Users/" not in txt, f"Local /Users/ path leaked into {check_p.name}!"
+    assert "[Verify final disclosure wording" not in md, "Leftover bracketed [Verify...] marker in AI disclosure!"
+    print("[OK] 6. Privacy/path check passed (0 '/Users/' paths in paper/ and results/stage8_revision/).")
+    print("[ALL QA PASSED] Wave 5.5 revised manuscript verified cleanly.")
 
 
 if __name__ == "__main__":

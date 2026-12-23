@@ -10,6 +10,6 @@
   },
   "device_used": "mps",
   "trunc_max_abs_diff": 0.0,
-  "h5_path": "/Users/2488mmabd/Downloads/esm2-compositional-probe/cache/stage8_wave5/wave5_ab_ablation_L8.h5",
+  "h5_path": "cache/stage8_wave5/wave5_ab_ablation_L8.h5",
   "filler": "uncharged GSGSGS..."
 }

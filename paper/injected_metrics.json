@@ -12,7 +12,7 @@
     "n_test_AB": 1658,
     "n_test_Neither_final_neg": 500,
     "n_bootstrap": 2000,
-    "output_dir": "/Users/2488mmabd/Downloads/esm2-compositional-probe/results/final/run_20261223_104715"
+    "output_dir": "results/final/run_20261223_104715"
   },
   "s5_run": {
     "timestamp": "2026-12-22T23:55:44.598207+01:00",
@@ -3741,7 +3741,7 @@
         }
       },
       "device_used": "mps",
-      "h5_path": "/Users/2488mmabd/Downloads/esm2-compositional-probe/cache/stage8_wave2/wave2_surgery_L8.h5",
+      "h5_path": "cache/stage8_wave2/wave2_surgery_L8.h5",
       "oracle_span_note": "Omitted by design (logged in Deviation #4); mean/n_term_70/max/cls reported in Stage 7A."
     },
     "rows": [
@@ -4570,7 +4570,7 @@
       },
       "device_used": "mps",
       "trunc_max_abs_diff": 0.0,
-      "h5_path": "/Users/2488mmabd/Downloads/esm2-compositional-probe/cache/stage8_wave5/wave5_ab_ablation_L8.h5",
+      "h5_path": "cache/stage8_wave5/wave5_ab_ablation_L8.h5",
       "filler": "uncharged GSGSGS..."
     },
     "rows": [
@@ -5213,6 +5213,816 @@
         "delta_ci_high": 0.6416,
         "ab_mean_prob": 0.033694,
         "ab_frac_gt_thr": 0.010423
+      }
+    ]
+  },
+  "wave5_polish": {
+    "meta": {
+      "timestamp": "2026-12-23T19:23:50.298691+01:00",
+      "neg_edit_stats": {
+        "n_neither": 500,
+        "n_edited_seqs": 1000,
+        "L_sp_mean": 23.36,
+        "L_tm_mean": 37.25
+      },
+      "trunc_max_abs_diff": 0.0,
+      "h5_neg_path": "cache/stage8_wave5/wave5_neither_gs_L8.h5",
+      "artifact_checks": [
+        {
+          "probe": "A",
+          "model": "MAIN_esm2_650M",
+          "arm": "neither_gs_sp_len",
+          "artifact_auroc": 0.603276,
+          "ci_low": 0.585757,
+          "ci_high": 0.621276,
+          "mean_prob_untouched": 0.072262,
+          "mean_prob_edited": 0.095592
+        },
+        {
+          "probe": "A",
+          "model": "B2_composition",
+          "arm": "neither_gs_sp_len",
+          "artifact_auroc": 0.46638,
+          "ci_low": 0.456439,
+          "ci_high": 0.474841,
+          "mean_prob_untouched": 0.307637,
+          "mean_prob_edited": 0.284936
+        },
+        {
+          "probe": "A",
+          "model": "MAIN_esm2_650M",
+          "arm": "neither_gs_both_len",
+          "artifact_auroc": 0.691264,
+          "ci_low": 0.668738,
+          "ci_high": 0.714048,
+          "mean_prob_untouched": 0.072262,
+          "mean_prob_edited": 0.135321
+        },
+        {
+          "probe": "A",
+          "model": "B2_composition",
+          "arm": "neither_gs_both_len",
+          "artifact_auroc": 0.439428,
+          "ci_low": 0.423494,
+          "ci_high": 0.45406,
+          "mean_prob_untouched": 0.307637,
+          "mean_prob_edited": 0.267203
+        },
+        {
+          "probe": "B",
+          "model": "MAIN_esm2_650M",
+          "arm": "neither_gs_sp_len",
+          "artifact_auroc": 0.5837,
+          "ci_low": 0.564631,
+          "ci_high": 0.602668,
+          "mean_prob_untouched": 0.059803,
+          "mean_prob_edited": 0.08188
+        },
+        {
+          "probe": "B",
+          "model": "B2_composition",
+          "arm": "neither_gs_sp_len",
+          "artifact_auroc": 0.56572,
+          "ci_low": 0.557139,
+          "ci_high": 0.575853,
+          "mean_prob_untouched": 0.393648,
+          "mean_prob_edited": 0.433536
+        },
+        {
+          "probe": "B",
+          "model": "MAIN_esm2_650M",
+          "arm": "neither_gs_both_len",
+          "artifact_auroc": 0.65322,
+          "ci_low": 0.629274,
+          "ci_high": 0.675633,
+          "mean_prob_untouched": 0.059803,
+          "mean_prob_edited": 0.098269
+        },
+        {
+          "probe": "B",
+          "model": "B2_composition",
+          "arm": "neither_gs_both_len",
+          "artifact_auroc": 0.670124,
+          "ci_low": 0.654186,
+          "ci_high": 0.687879,
+          "mean_prob_untouched": 0.393648,
+          "mean_prob_edited": 0.502652
+        }
+      ],
+      "optimal_1d_caliper_matching": {
+        "AB_vs_Nte": {
+          "n_pairs": 462,
+          "max_abs_smd_after": 0.0907,
+          "smd_after": {
+            "length": -0.0907,
+            "log_length": -0.0524,
+            "dom_Eukaryota": 0.0,
+            "dom_Bacteria": 0.0,
+            "dom_Archaea": 0.0,
+            "dom_Viruses": 0.0,
+            "dom_Other": 0.0
+          },
+          "optimal_metrics": {
+            "A_MAIN": {
+              "auroc": 0.984497,
+              "ci_low": 0.975388,
+              "ci_high": 0.992477,
+              "auprc": 0.969584,
+              "mcc": 0.911616,
+              "bal_acc": 0.955628,
+              "tpr_1fpr": 0.450216
+            },
+            "A_B8": {
+              "auroc": 0.984328,
+              "ci_low": 0.977833,
+              "ci_high": 0.989803,
+              "auprc": 0.984521,
+              "mcc": null,
+              "bal_acc": null,
+              "tpr_1fpr": 0.720779
+            },
+            "B_MAIN": {
+              "auroc": 0.974359,
+              "ci_low": 0.964782,
+              "ci_high": 0.982757,
+              "auprc": 0.972796,
+              "mcc": 0.79571,
+              "bal_acc": 0.892857,
+              "tpr_1fpr": 0.512987
+            },
+            "B_B8": {
+              "auroc": 0.96868,
+              "ci_low": 0.956611,
+              "ci_high": 0.978461,
+              "auprc": 0.965191,
+              "mcc": null,
+              "bal_acc": null,
+              "tpr_1fpr": 0.448052
+            }
+          }
+        },
+        "AB_vs_B_val": {
+          "n_pairs": 449,
+          "max_abs_smd_after": 0.0732,
+          "smd_after": {
+            "length": -0.0732,
+            "log_length": -0.0277,
+            "dom_Eukaryota": 0.0,
+            "dom_Bacteria": 0.0,
+            "dom_Archaea": 0.0,
+            "dom_Viruses": 0.0,
+            "dom_Other": 0.0
+          },
+          "optimal_metrics": {
+            "A_MAIN": {
+              "auroc": 0.901558,
+              "ci_low": 0.879829,
+              "ci_high": 0.920767,
+              "auprc": 0.893373,
+              "mcc": 0.515611,
+              "bal_acc": 0.733853,
+              "tpr_1fpr": 0.146993
+            },
+            "A_B8": {
+              "auroc": 0.815646,
+              "ci_low": 0.787366,
+              "ci_high": 0.843965,
+              "auprc": 0.825859,
+              "mcc": null,
+              "bal_acc": null,
+              "tpr_1fpr": 0.233853
+            }
+          }
+        },
+        "AB_vs_A_val": {
+          "n_pairs": 456,
+          "max_abs_smd_after": 0.1103,
+          "smd_after": {
+            "length": -0.1103,
+            "log_length": -0.0893,
+            "dom_Eukaryota": 0.0,
+            "dom_Bacteria": 0.0,
+            "dom_Archaea": 0.0,
+            "dom_Viruses": 0.0,
+            "dom_Other": 0.0
+          },
+          "optimal_metrics": {
+            "B_MAIN": {
+              "auroc": 0.854936,
+              "ci_low": 0.828926,
+              "ci_high": 0.87864,
+              "auprc": 0.852789,
+              "mcc": 0.564903,
+              "bal_acc": 0.781798,
+              "tpr_1fpr": 0.153509
+            },
+            "B_B8": {
+              "auroc": 0.762932,
+              "ci_low": 0.73193,
+              "ci_high": 0.794694,
+              "auprc": 0.68072,
+              "mcc": null,
+              "bal_acc": null,
+              "tpr_1fpr": 0.008772
+            }
+          }
+        }
+      },
+      "greedy_20_order_stability": {
+        "AB_vs_Nte": {
+          "n_runs": 20,
+          "n_pairs_min": 443,
+          "n_pairs_max": 446,
+          "n_pairs_mean": 444.7,
+          "aurocs": {
+            "A_MAIN": {
+              "mean": 0.981793,
+              "std": 0.000598,
+              "min": 0.980374,
+              "max": 0.982899
+            },
+            "A_B8": {
+              "mean": 0.983404,
+              "std": 0.000733,
+              "min": 0.98244,
+              "max": 0.985095
+            },
+            "B_MAIN": {
+              "mean": 0.975642,
+              "std": 0.001361,
+              "min": 0.973095,
+              "max": 0.977649
+            },
+            "B_B8": {
+              "mean": 0.969815,
+              "std": 0.001847,
+              "min": 0.965091,
+              "max": 0.97253
+            }
+          }
+        },
+        "AB_vs_B_val": {
+          "n_runs": 20,
+          "n_pairs_min": 415,
+          "n_pairs_max": 422,
+          "n_pairs_mean": 419.1,
+          "aurocs": {
+            "A_MAIN": {
+              "mean": 0.896133,
+              "std": 0.004436,
+              "min": 0.888973,
+              "max": 0.906015
+            },
+            "A_B8": {
+              "mean": 0.828881,
+              "std": 0.007104,
+              "min": 0.81877,
+              "max": 0.838922
+            }
+          }
+        },
+        "AB_vs_A_val": {
+          "n_runs": 20,
+          "n_pairs_min": 443,
+          "n_pairs_max": 447,
+          "n_pairs_mean": 444.9,
+          "aurocs": {
+            "B_MAIN": {
+              "mean": 0.861678,
+              "std": 0.004163,
+              "min": 0.851948,
+              "max": 0.867986
+            },
+            "B_B8": {
+              "mean": 0.779987,
+              "std": 0.005531,
+              "min": 0.767408,
+              "max": 0.791486
+            }
+          }
+        }
+      }
+    },
+    "rows": [
+      {
+        "test_type": "B2_ab_ablation",
+        "probe": "A",
+        "model": "B2_composition",
+        "neg_group": "Neither_final_neg",
+        "arm": "orig_AB",
+        "n_pos": 1631,
+        "n_neg": 500,
+        "auroc": 0.791097,
+        "ci_low": 0.769998,
+        "ci_high": 0.811899,
+        "ab_mean_prob": 0.541407
+      },
+      {
+        "test_type": "B2_ab_ablation",
+        "probe": "A",
+        "model": "B2_composition",
+        "neg_group": "Neither_final_neg",
+        "arm": "sham_ab_gs",
+        "n_pos": 1631,
+        "n_neg": 500,
+        "auroc": 0.7965,
+        "ci_low": 0.775222,
+        "ci_high": 0.817422,
+        "ab_mean_prob": 0.541384
+      },
+      {
+        "test_type": "B2_ab_ablation",
+        "probe": "A",
+        "model": "B2_composition",
+        "neg_group": "Neither_final_neg",
+        "arm": "excise_SP_gs",
+        "n_pos": 1631,
+        "n_neg": 500,
+        "auroc": 0.705977,
+        "ci_low": 0.681543,
+        "ci_high": 0.729632,
+        "ab_mean_prob": 0.464182
+      },
+      {
+        "test_type": "B2_ab_ablation",
+        "probe": "A",
+        "model": "B2_composition",
+        "neg_group": "Neither_final_neg",
+        "arm": "excise_TM_gs",
+        "n_pos": 1631,
+        "n_neg": 500,
+        "auroc": 0.62641,
+        "ci_low": 0.597787,
+        "ci_high": 0.65355,
+        "ab_mean_prob": 0.38673
+      },
+      {
+        "test_type": "B2_ab_ablation",
+        "probe": "A",
+        "model": "B2_composition",
+        "neg_group": "Neither_final_neg",
+        "arm": "excise_BOTH_gs",
+        "n_pos": 1631,
+        "n_neg": 500,
+        "auroc": 0.512931,
+        "ci_low": 0.482533,
+        "ci_high": 0.541424,
+        "ab_mean_prob": 0.312054
+      },
+      {
+        "test_type": "B2_ab_ablation",
+        "probe": "A",
+        "model": "B2_composition",
+        "neg_group": "B_only_val",
+        "arm": "orig_AB",
+        "n_pos": 1631,
+        "n_neg": 500,
+        "auroc": 0.701625,
+        "ci_low": 0.675813,
+        "ci_high": 0.72642,
+        "ab_mean_prob": 0.541407
+      },
+      {
+        "test_type": "B2_ab_ablation",
+        "probe": "A",
+        "model": "B2_composition",
+        "neg_group": "B_only_val",
+        "arm": "sham_ab_gs",
+        "n_pos": 1631,
+        "n_neg": 500,
+        "auroc": 0.70471,
+        "ci_low": 0.678651,
+        "ci_high": 0.729767,
+        "ab_mean_prob": 0.541384
+      },
+      {
+        "test_type": "B2_ab_ablation",
+        "probe": "A",
+        "model": "B2_composition",
+        "neg_group": "B_only_val",
+        "arm": "excise_SP_gs",
+        "n_pos": 1631,
+        "n_neg": 500,
+        "auroc": 0.60476,
+        "ci_low": 0.575274,
+        "ci_high": 0.632904,
+        "ab_mean_prob": 0.464182
+      },
+      {
+        "test_type": "B2_ab_ablation",
+        "probe": "A",
+        "model": "B2_composition",
+        "neg_group": "B_only_val",
+        "arm": "excise_TM_gs",
+        "n_pos": 1631,
+        "n_neg": 500,
+        "auroc": 0.508654,
+        "ci_low": 0.475756,
+        "ci_high": 0.53945,
+        "ab_mean_prob": 0.38673
+      },
+      {
+        "test_type": "B2_ab_ablation",
+        "probe": "A",
+        "model": "B2_composition",
+        "neg_group": "B_only_val",
+        "arm": "excise_BOTH_gs",
+        "n_pos": 1631,
+        "n_neg": 500,
+        "auroc": 0.3984,
+        "ci_low": 0.365927,
+        "ci_high": 0.429698,
+        "ab_mean_prob": 0.312054
+      },
+      {
+        "test_type": "symmetric_edited_vs_edited",
+        "probe": "A",
+        "model": "MAIN_esm2_650M",
+        "neg_group": "neither_gs_sp_len",
+        "arm": "sham_ab_gs",
+        "n_pos": 1631,
+        "n_neg": 500,
+        "auroc": 0.983277,
+        "ci_low": 0.974707,
+        "ci_high": 0.990347,
+        "ab_mean_prob": 0.888799
+      },
+      {
+        "test_type": "symmetric_edited_vs_edited",
+        "probe": "A",
+        "model": "B2_composition",
+        "neg_group": "neither_gs_sp_len",
+        "arm": "sham_ab_gs",
+        "n_pos": 1631,
+        "n_neg": 500,
+        "auroc": 0.825473,
+        "ci_low": 0.806071,
+        "ci_high": 0.84462,
+        "ab_mean_prob": 0.541384
+      },
+      {
+        "test_type": "symmetric_edited_vs_edited",
+        "probe": "A",
+        "model": "MAIN_esm2_650M",
+        "neg_group": "neither_gs_sp_len",
+        "arm": "excise_SP_gs",
+        "n_pos": 1631,
+        "n_neg": 500,
+        "auroc": 0.978097,
+        "ci_low": 0.968999,
+        "ci_high": 0.985806,
+        "ab_mean_prob": 0.864877
+      },
+      {
+        "test_type": "symmetric_edited_vs_edited",
+        "probe": "A",
+        "model": "B2_composition",
+        "neg_group": "neither_gs_sp_len",
+        "arm": "excise_SP_gs",
+        "n_pos": 1631,
+        "n_neg": 500,
+        "auroc": 0.738682,
+        "ci_low": 0.715526,
+        "ci_high": 0.761423,
+        "ab_mean_prob": 0.464182
+      },
+      {
+        "test_type": "symmetric_edited_vs_edited",
+        "probe": "A",
+        "model": "MAIN_esm2_650M",
+        "neg_group": "neither_gs_both_len",
+        "arm": "excise_BOTH_gs",
+        "n_pos": 1631,
+        "n_neg": 500,
+        "auroc": 0.66902,
+        "ci_low": 0.640229,
+        "ci_high": 0.696233,
+        "ab_mean_prob": 0.21871
+      },
+      {
+        "test_type": "symmetric_edited_vs_edited",
+        "probe": "A",
+        "model": "B2_composition",
+        "neg_group": "neither_gs_both_len",
+        "arm": "excise_BOTH_gs",
+        "n_pos": 1631,
+        "n_neg": 500,
+        "auroc": 0.579844,
+        "ci_low": 0.55214,
+        "ci_high": 0.607635,
+        "ab_mean_prob": 0.312054
+      },
+      {
+        "test_type": "matched_excise_BOTH",
+        "probe": "A",
+        "model": "MAIN_esm2_650M",
+        "neg_group": "Neither_untouched_matched",
+        "arm": "excise_BOTH_gs",
+        "n_pos": 447,
+        "n_neg": 447,
+        "auroc": 0.775095,
+        "ci_low": 0.744917,
+        "ci_high": 0.805246,
+        "ab_mean_prob": 0.183012
+      },
+      {
+        "test_type": "matched_excise_BOTH",
+        "probe": "A",
+        "model": "MAIN_esm2_650M",
+        "neg_group": "Neither_edited_matched",
+        "arm": "excise_BOTH_gs",
+        "n_pos": 447,
+        "n_neg": 447,
+        "auroc": 0.604622,
+        "ci_low": 0.566271,
+        "ci_high": 0.641523,
+        "ab_mean_prob": 0.183012
+      },
+      {
+        "test_type": "matched_excise_BOTH",
+        "probe": "A",
+        "model": "B2_composition",
+        "neg_group": "Neither_untouched_matched",
+        "arm": "excise_BOTH_gs",
+        "n_pos": 447,
+        "n_neg": 447,
+        "auroc": 0.430011,
+        "ci_low": 0.390928,
+        "ci_high": 0.46869,
+        "ab_mean_prob": 0.265451
+      },
+      {
+        "test_type": "matched_excise_BOTH",
+        "probe": "A",
+        "model": "B2_composition",
+        "neg_group": "Neither_edited_matched",
+        "arm": "excise_BOTH_gs",
+        "n_pos": 447,
+        "n_neg": 447,
+        "auroc": 0.474723,
+        "ci_low": 0.435568,
+        "ci_high": 0.51203,
+        "ab_mean_prob": 0.265451
+      },
+      {
+        "test_type": "B2_ab_ablation",
+        "probe": "B",
+        "model": "B2_composition",
+        "neg_group": "Neither_final_neg",
+        "arm": "orig_AB",
+        "n_pos": 1631,
+        "n_neg": 500,
+        "auroc": 0.779372,
+        "ci_low": 0.754679,
+        "ci_high": 0.803283,
+        "ab_mean_prob": 0.573306
+      },
+      {
+        "test_type": "B2_ab_ablation",
+        "probe": "B",
+        "model": "B2_composition",
+        "neg_group": "Neither_final_neg",
+        "arm": "sham_ab_gs",
+        "n_pos": 1631,
+        "n_neg": 500,
+        "auroc": 0.811099,
+        "ci_low": 0.787768,
+        "ci_high": 0.833883,
+        "ab_mean_prob": 0.596928
+      },
+      {
+        "test_type": "B2_ab_ablation",
+        "probe": "B",
+        "model": "B2_composition",
+        "neg_group": "Neither_final_neg",
+        "arm": "excise_SP_gs",
+        "n_pos": 1631,
+        "n_neg": 500,
+        "auroc": 0.774706,
+        "ci_low": 0.749899,
+        "ci_high": 0.799367,
+        "ab_mean_prob": 0.568131
+      },
+      {
+        "test_type": "B2_ab_ablation",
+        "probe": "B",
+        "model": "B2_composition",
+        "neg_group": "Neither_final_neg",
+        "arm": "excise_TM_gs",
+        "n_pos": 1631,
+        "n_neg": 500,
+        "auroc": 0.765973,
+        "ci_low": 0.740564,
+        "ci_high": 0.791336,
+        "ab_mean_prob": 0.558904
+      },
+      {
+        "test_type": "B2_ab_ablation",
+        "probe": "B",
+        "model": "B2_composition",
+        "neg_group": "Neither_final_neg",
+        "arm": "excise_BOTH_gs",
+        "n_pos": 1631,
+        "n_neg": 500,
+        "auroc": 0.757998,
+        "ci_low": 0.732408,
+        "ci_high": 0.783522,
+        "ab_mean_prob": 0.551447
+      },
+      {
+        "test_type": "B2_ab_ablation",
+        "probe": "B",
+        "model": "B2_composition",
+        "neg_group": "A_only_val",
+        "arm": "orig_AB",
+        "n_pos": 1631,
+        "n_neg": 500,
+        "auroc": 0.51678,
+        "ci_low": 0.486124,
+        "ci_high": 0.546118,
+        "ab_mean_prob": 0.573306
+      },
+      {
+        "test_type": "B2_ab_ablation",
+        "probe": "B",
+        "model": "B2_composition",
+        "neg_group": "A_only_val",
+        "arm": "sham_ab_gs",
+        "n_pos": 1631,
+        "n_neg": 500,
+        "auroc": 0.55477,
+        "ci_low": 0.52444,
+        "ci_high": 0.584826,
+        "ab_mean_prob": 0.596928
+      },
+      {
+        "test_type": "B2_ab_ablation",
+        "probe": "B",
+        "model": "B2_composition",
+        "neg_group": "A_only_val",
+        "arm": "excise_SP_gs",
+        "n_pos": 1631,
+        "n_neg": 500,
+        "auroc": 0.508321,
+        "ci_low": 0.477144,
+        "ci_high": 0.53793,
+        "ab_mean_prob": 0.568131
+      },
+      {
+        "test_type": "B2_ab_ablation",
+        "probe": "B",
+        "model": "B2_composition",
+        "neg_group": "A_only_val",
+        "arm": "excise_TM_gs",
+        "n_pos": 1631,
+        "n_neg": 500,
+        "auroc": 0.493084,
+        "ci_low": 0.46175,
+        "ci_high": 0.523214,
+        "ab_mean_prob": 0.558904
+      },
+      {
+        "test_type": "B2_ab_ablation",
+        "probe": "B",
+        "model": "B2_composition",
+        "neg_group": "A_only_val",
+        "arm": "excise_BOTH_gs",
+        "n_pos": 1631,
+        "n_neg": 500,
+        "auroc": 0.480731,
+        "ci_low": 0.448922,
+        "ci_high": 0.51079,
+        "ab_mean_prob": 0.551447
+      },
+      {
+        "test_type": "symmetric_edited_vs_edited",
+        "probe": "B",
+        "model": "MAIN_esm2_650M",
+        "neg_group": "neither_gs_sp_len",
+        "arm": "sham_ab_gs",
+        "n_pos": 1631,
+        "n_neg": 500,
+        "auroc": 0.984391,
+        "ci_low": 0.979493,
+        "ci_high": 0.988994,
+        "ab_mean_prob": 0.857099
+      },
+      {
+        "test_type": "symmetric_edited_vs_edited",
+        "probe": "B",
+        "model": "B2_composition",
+        "neg_group": "neither_gs_sp_len",
+        "arm": "sham_ab_gs",
+        "n_pos": 1631,
+        "n_neg": 500,
+        "auroc": 0.7644,
+        "ci_low": 0.738831,
+        "ci_high": 0.789127,
+        "ab_mean_prob": 0.596928
+      },
+      {
+        "test_type": "symmetric_edited_vs_edited",
+        "probe": "B",
+        "model": "MAIN_esm2_650M",
+        "neg_group": "neither_gs_sp_len",
+        "arm": "excise_SP_gs",
+        "n_pos": 1631,
+        "n_neg": 500,
+        "auroc": 0.927018,
+        "ci_low": 0.91234,
+        "ci_high": 0.941432,
+        "ab_mean_prob": 0.540119
+      },
+      {
+        "test_type": "symmetric_edited_vs_edited",
+        "probe": "B",
+        "model": "B2_composition",
+        "neg_group": "neither_gs_sp_len",
+        "arm": "excise_SP_gs",
+        "n_pos": 1631,
+        "n_neg": 500,
+        "auroc": 0.722733,
+        "ci_low": 0.696494,
+        "ci_high": 0.748261,
+        "ab_mean_prob": 0.568131
+      },
+      {
+        "test_type": "symmetric_edited_vs_edited",
+        "probe": "B",
+        "model": "MAIN_esm2_650M",
+        "neg_group": "neither_gs_both_len",
+        "arm": "excise_BOTH_gs",
+        "n_pos": 1631,
+        "n_neg": 500,
+        "auroc": 0.82849,
+        "ci_low": 0.807571,
+        "ci_high": 0.847886,
+        "ab_mean_prob": 0.432469
+      },
+      {
+        "test_type": "symmetric_edited_vs_edited",
+        "probe": "B",
+        "model": "B2_composition",
+        "neg_group": "neither_gs_both_len",
+        "arm": "excise_BOTH_gs",
+        "n_pos": 1631,
+        "n_neg": 500,
+        "auroc": 0.58751,
+        "ci_low": 0.557983,
+        "ci_high": 0.6176,
+        "ab_mean_prob": 0.551447
+      },
+      {
+        "test_type": "matched_excise_BOTH",
+        "probe": "B",
+        "model": "MAIN_esm2_650M",
+        "neg_group": "Neither_untouched_matched",
+        "arm": "excise_BOTH_gs",
+        "n_pos": 447,
+        "n_neg": 447,
+        "auroc": 0.855647,
+        "ci_low": 0.830674,
+        "ci_high": 0.879211,
+        "ab_mean_prob": 0.3519
+      },
+      {
+        "test_type": "matched_excise_BOTH",
+        "probe": "B",
+        "model": "MAIN_esm2_650M",
+        "neg_group": "Neither_edited_matched",
+        "arm": "excise_BOTH_gs",
+        "n_pos": 447,
+        "n_neg": 447,
+        "auroc": 0.773299,
+        "ci_low": 0.743503,
+        "ci_high": 0.802509,
+        "ab_mean_prob": 0.3519
+      },
+      {
+        "test_type": "matched_excise_BOTH",
+        "probe": "B",
+        "model": "B2_composition",
+        "neg_group": "Neither_untouched_matched",
+        "arm": "excise_BOTH_gs",
+        "n_pos": 447,
+        "n_neg": 447,
+        "auroc": 0.782352,
+        "ci_low": 0.750547,
+        "ci_high": 0.812274,
+        "ab_mean_prob": 0.573937
+      },
+      {
+        "test_type": "matched_excise_BOTH",
+        "probe": "B",
+        "model": "B2_composition",
+        "neg_group": "Neither_edited_matched",
+        "arm": "excise_BOTH_gs",
+        "n_pos": 447,
+        "n_neg": 447,
+        "auroc": 0.639681,
+        "ci_low": 0.602087,
+        "ci_high": 0.676082,
+        "ab_mean_prob": 0.573937
       }
     ]
   },
@@ -6226,6 +7036,136 @@
       "delta_ci_high": -0.030724,
       "ab_mean_prob": 0.902899,
       "ab_frac_gt_thr": 0.936849
+    },
+    "w5p_b2_A_N_both": {
+      "test_type": "B2_ab_ablation",
+      "probe": "A",
+      "model": "B2_composition",
+      "neg_group": "Neither_final_neg",
+      "arm": "excise_BOTH_gs",
+      "n_pos": 1631,
+      "n_neg": 500,
+      "auroc": 0.512931,
+      "ci_low": 0.482533,
+      "ci_high": 0.541424,
+      "ab_mean_prob": 0.312054
+    },
+    "w5p_b2_B_N_both": {
+      "test_type": "B2_ab_ablation",
+      "probe": "B",
+      "model": "B2_composition",
+      "neg_group": "Neither_final_neg",
+      "arm": "excise_BOTH_gs",
+      "n_pos": 1631,
+      "n_neg": 500,
+      "auroc": 0.757998,
+      "ci_low": 0.732408,
+      "ci_high": 0.783522,
+      "ab_mean_prob": 0.551447
+    },
+    "w5p_sym_A_both_m": {
+      "test_type": "symmetric_edited_vs_edited",
+      "probe": "A",
+      "model": "MAIN_esm2_650M",
+      "neg_group": "neither_gs_both_len",
+      "arm": "excise_BOTH_gs",
+      "n_pos": 1631,
+      "n_neg": 500,
+      "auroc": 0.66902,
+      "ci_low": 0.640229,
+      "ci_high": 0.696233,
+      "ab_mean_prob": 0.21871
+    },
+    "w5p_sym_A_both_b2": {
+      "test_type": "symmetric_edited_vs_edited",
+      "probe": "A",
+      "model": "B2_composition",
+      "neg_group": "neither_gs_both_len",
+      "arm": "excise_BOTH_gs",
+      "n_pos": 1631,
+      "n_neg": 500,
+      "auroc": 0.579844,
+      "ci_low": 0.55214,
+      "ci_high": 0.607635,
+      "ab_mean_prob": 0.312054
+    },
+    "w5p_sym_B_both_m": {
+      "test_type": "symmetric_edited_vs_edited",
+      "probe": "B",
+      "model": "MAIN_esm2_650M",
+      "neg_group": "neither_gs_both_len",
+      "arm": "excise_BOTH_gs",
+      "n_pos": 1631,
+      "n_neg": 500,
+      "auroc": 0.82849,
+      "ci_low": 0.807571,
+      "ci_high": 0.847886,
+      "ab_mean_prob": 0.432469
+    },
+    "w5p_sym_B_both_b2": {
+      "test_type": "symmetric_edited_vs_edited",
+      "probe": "B",
+      "model": "B2_composition",
+      "neg_group": "neither_gs_both_len",
+      "arm": "excise_BOTH_gs",
+      "n_pos": 1631,
+      "n_neg": 500,
+      "auroc": 0.58751,
+      "ci_low": 0.557983,
+      "ci_high": 0.6176,
+      "ab_mean_prob": 0.551447
+    },
+    "w5p_mat_A_ed_m": {
+      "test_type": "matched_excise_BOTH",
+      "probe": "A",
+      "model": "MAIN_esm2_650M",
+      "neg_group": "Neither_edited_matched",
+      "arm": "excise_BOTH_gs",
+      "n_pos": 447,
+      "n_neg": 447,
+      "auroc": 0.604622,
+      "ci_low": 0.566271,
+      "ci_high": 0.641523,
+      "ab_mean_prob": 0.183012
+    },
+    "w5p_mat_A_ed_b2": {
+      "test_type": "matched_excise_BOTH",
+      "probe": "A",
+      "model": "B2_composition",
+      "neg_group": "Neither_edited_matched",
+      "arm": "excise_BOTH_gs",
+      "n_pos": 447,
+      "n_neg": 447,
+      "auroc": 0.474723,
+      "ci_low": 0.435568,
+      "ci_high": 0.51203,
+      "ab_mean_prob": 0.265451
+    },
+    "w5p_mat_B_ed_m": {
+      "test_type": "matched_excise_BOTH",
+      "probe": "B",
+      "model": "MAIN_esm2_650M",
+      "neg_group": "Neither_edited_matched",
+      "arm": "excise_BOTH_gs",
+      "n_pos": 447,
+      "n_neg": 447,
+      "auroc": 0.773299,
+      "ci_low": 0.743503,
+      "ci_high": 0.802509,
+      "ab_mean_prob": 0.3519
+    },
+    "w5p_mat_B_ed_b2": {
+      "test_type": "matched_excise_BOTH",
+      "probe": "B",
+      "model": "B2_composition",
+      "neg_group": "Neither_edited_matched",
+      "arm": "excise_BOTH_gs",
+      "n_pos": 447,
+      "n_neg": 447,
+      "auroc": 0.639681,
+      "ci_low": 0.602087,
+      "ci_high": 0.676082,
+      "ab_mean_prob": 0.573937
     },
     "rem_A_b1": {
       "probe": "A",

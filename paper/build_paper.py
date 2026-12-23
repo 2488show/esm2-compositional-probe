@@ -161,6 +161,8 @@ def load_all_metrics() -> dict:
     w5s_meta = json.loads((S8_DIR / "wave5_specificity.json").read_text(encoding="utf-8"))
     w5a_csv = pd.read_csv(S8_DIR / "wave5_ab_ablation.csv")
     w5a_meta = json.loads((S8_DIR / "wave5_ab_ablation.json").read_text(encoding="utf-8"))
+    w5p_csv = pd.read_csv(S8_DIR / "wave5_polish.csv")
+    w5p_meta = json.loads((S8_DIR / "wave5_polish.json").read_text(encoding="utf-8"))
 
     perm_summary = {}
     for p, g in perm.groupby("probe"):
@@ -237,6 +239,7 @@ def load_all_metrics() -> dict:
         "wave2_surgery": {"meta": w2_meta, "rows": w2_csv.to_dict(orient="records")},
         "wave5_specificity": {"meta": w5s_meta, "rows": w5s_csv.to_dict(orient="records")},
         "wave5_ab_ablation": {"meta": w5a_meta, "rows": w5a_csv.to_dict(orient="records")},
+        "wave5_polish": {"meta": w5p_meta, "rows": w5p_csv.to_dict(orient="records")},
         "_row": {
             "b5_A_main": row_dict(b5, probe="A", baseline="MAIN_esm2_650M"),
             "b5_B_main": row_dict(b5, probe="B", baseline="MAIN_esm2_650M"),
@@ -294,6 +297,16 @@ def load_all_metrics() -> dict:
             "w5a_B_A_orig_m": row_dict(w5a_csv, probe="B", model="MAIN_esm2_650M", neg_group="A_only_val", arm="orig_AB"),
             "w5a_B_A_sp_m": row_dict(w5a_csv, probe="B", model="MAIN_esm2_650M", neg_group="A_only_val", arm="excise_SP_gs"),
             "w5a_B_A_tm_m": row_dict(w5a_csv, probe="B", model="MAIN_esm2_650M", neg_group="A_only_val", arm="excise_TM_gs"),
+            "w5p_b2_A_N_both": row_dict(w5p_csv, test_type="B2_ab_ablation", probe="A", neg_group="Neither_final_neg", arm="excise_BOTH_gs"),
+            "w5p_b2_B_N_both": row_dict(w5p_csv, test_type="B2_ab_ablation", probe="B", neg_group="Neither_final_neg", arm="excise_BOTH_gs"),
+            "w5p_sym_A_both_m": row_dict(w5p_csv, test_type="symmetric_edited_vs_edited", probe="A", model="MAIN_esm2_650M", arm="excise_BOTH_gs"),
+            "w5p_sym_A_both_b2": row_dict(w5p_csv, test_type="symmetric_edited_vs_edited", probe="A", model="B2_composition", arm="excise_BOTH_gs"),
+            "w5p_sym_B_both_m": row_dict(w5p_csv, test_type="symmetric_edited_vs_edited", probe="B", model="MAIN_esm2_650M", arm="excise_BOTH_gs"),
+            "w5p_sym_B_both_b2": row_dict(w5p_csv, test_type="symmetric_edited_vs_edited", probe="B", model="B2_composition", arm="excise_BOTH_gs"),
+            "w5p_mat_A_ed_m": row_dict(w5p_csv, test_type="matched_excise_BOTH", probe="A", model="MAIN_esm2_650M", neg_group="Neither_edited_matched"),
+            "w5p_mat_A_ed_b2": row_dict(w5p_csv, test_type="matched_excise_BOTH", probe="A", model="B2_composition", neg_group="Neither_edited_matched"),
+            "w5p_mat_B_ed_m": row_dict(w5p_csv, test_type="matched_excise_BOTH", probe="B", model="MAIN_esm2_650M", neg_group="Neither_edited_matched"),
+            "w5p_mat_B_ed_b2": row_dict(w5p_csv, test_type="matched_excise_BOTH", probe="B", model="B2_composition", neg_group="Neither_edited_matched"),
             "rem_A_b1": row_dict(ab_rem, probe="A", model="B1_length"),
             "rem_B_b1": row_dict(ab_rem, probe="B", model="B1_length"),
             "nn75_A_0": row_dict(nn_s75, probe="A", stratum="both_no_hit_qcov50"),
@@ -341,7 +354,17 @@ def load_all_metrics() -> dict:
             "ms_8M_B": row_dict(ms, model="8M", probe="B"),
         },
     }
-    (PAPER_DIR / "injected_metrics.json").write_text(json.dumps(m, indent=2, default=str) + "\n", encoding="utf-8")
+    def _sanitize_paths(obj):
+        root_prefix = str(ROOT) + "/"
+        if isinstance(obj, str):
+            return obj.replace(root_prefix, "").replace(str(ROOT), ".")
+        if isinstance(obj, list):
+            return [_sanitize_paths(x) for x in obj]
+        if isinstance(obj, dict):
+            return {k: _sanitize_paths(v) for k, v in obj.items()}
+        return obj
+
+    (PAPER_DIR / "injected_metrics.json").write_text(json.dumps(_sanitize_paths(m), indent=2, default=str) + "\n", encoding="utf-8")
     return m
 
 
@@ -386,6 +409,10 @@ def generate() -> None:
     w2m = m["wave2_surgery"]["meta"]
     w5sm = m["wave5_specificity"]["meta"]
     w5am = m["wave5_ab_ablation"]["meta"]
+    w5pm = m["wave5_polish"]["meta"]
+    opt_m = w5pm["optimal_1d_caliper_matching"]
+    g20 = w5pm["greedy_20_order_stability"]
+    art_map = {(a["probe"], a["model"], a["arm"]): a for a in w5pm["artifact_checks"]}
     rem_meta = m["ab_rematched"]["meta"]
     nn_meta = m["nn_s75"]["meta"]
 
@@ -487,11 +514,11 @@ def generate() -> None:
         4,
     )
 
-    # ---- TABLE 5 (NEW WAVE 5): Cross-feature specificity + dual-feature AB causal excision ----
-    t5_hdr = ["Test / Comparison", "Probe", "Model", "n_pos / n_neg (prev.)", "AUROC [95% CI]", "AUPRC", "MCC", "Bal. Acc.", "pos>thr / Δ"]
+    # ---- TABLE 5 (NEW WAVE 5/5.5): Cross-feature specificity + dual-feature AB causal excision + B2 & edited Neither ----
+    t5_hdr = ["Test / Comparison", "Probe", "Model", "n_pos / n_neg (prev.)", "AUROC [95% CI]", "AUPRC", "MCC", "Bal. Acc.", "Key Note"]
     t5_rows = []
     for x in m["wave5_specificity"]["rows"]:
-        if x["comparison"] == "AB_vs_Nte_full":
+        if x["comparison"] in ("AB_vs_Nte_full", "AB_vs_Nte_matched50", "AB_vs_other_matched"):
             continue
         extra = f"pos>thr={pct1(x['pos_frac_gt_thr'])}"
         if pd.notna(x.get("main_minus_b8")):
@@ -502,23 +529,52 @@ def generate() -> None:
             f"{f4(x['auroc'])} [{f4(x['ci_low'])}, {f4(x['ci_high'])}]",
             f4(x["auprc"]), f4(x["mcc"]), f4(x["bal_acc"]), extra,
         ])
+    # Add canonical order-invariant optimal 1:1 matched cross-feature rows
+    for pair_k, p_lbl, mk_lbl, mk_key in (
+        ("AB_vs_B_val", "A", "MAIN_esm2_650M", "A_MAIN"),
+        ("AB_vs_B_val", "A", "B8_hydro_window", "A_B8"),
+        ("AB_vs_A_val", "B", "MAIN_esm2_650M", "B_MAIN"),
+        ("AB_vs_A_val", "B", "B8_hydro_window", "B_B8"),
+    ):
+        om = opt_m[pair_k]["optimal_metrics"][mk_key]
+        np_ = opt_m[pair_k]["n_pairs"]
+        t5_rows.append([
+            f"opt_matched {pair_k}", p_lbl, mk_lbl, f"{np_}/{np_} (0.50)",
+            f"{f4(om['auroc'])} [{f4(om['ci_low'])}, {f4(om['ci_high'])}]",
+            f4(om["auprc"]), f4(om["mcc"]) if om["mcc"] is not None else "—", f4(om["bal_acc"]) if om["bal_acc"] is not None else "—",
+            f"max|SMD|={f4(opt_m[pair_k]['max_abs_smd_after'])}",
+        ])
     for x in m["wave5_ab_ablation"]["rows"]:
-        if x["arm"] in ("orig_AB", "sham_ab_gs", "excise_SP_gs", "excise_TM_gs", "excise_BOTH_gs"):
-            if x["model"] == "MAIN_esm2_650M" or x["arm"] in ("orig_AB", "excise_BOTH_gs", "excise_TM_gs", "excise_SP_gs"):
-                t5_rows.append([
-                    f"AB_abl {x['neg_group']} | {x['arm']}", x["probe"], x["model"],
-                    f"{int(x['n_AB'])}/{int(x['n_neg'])}",
-                    f"{f4(x['auroc'])} [{f4(x['ci_low'])}, {f4(x['ci_high'])}]",
-                    "—", "—", "—",
-                    f"Δ={sf4(x['delta_orig_minus_arm'])}; >thr={pct1(x['ab_frac_gt_thr'])}",
-                ])
+        if x["model"] == "MAIN_esm2_650M":
+            t5_rows.append([
+                f"AB_abl {x['neg_group']} | {x['arm']}", x["probe"], x["model"],
+                f"{int(x['n_AB'])}/{int(x['n_neg'])}",
+                f"{f4(x['auroc'])} [{f4(x['ci_low'])}, {f4(x['ci_high'])}]",
+                "—", "—", "—",
+                f"Δ={sf4(x['delta_orig_minus_arm'])}; >thr={pct1(x['ab_frac_gt_thr'])}",
+            ])
+    for x in m["wave5_polish"]["rows"]:
+        if x["test_type"] == "B2_ab_ablation" and x["arm"] in ("orig_AB", "excise_SP_gs", "excise_TM_gs", "excise_BOTH_gs"):
+            t5_rows.append([
+                f"AB_abl {x['neg_group']} | {x['arm']}", x["probe"], x["model"],
+                f"{int(x['n_pos'])}/{int(x['n_neg'])}",
+                f"{f4(x['auroc'])} [{f4(x['ci_low'])}, {f4(x['ci_high'])}]",
+                "—", "—", "—", "comp. baseline",
+            ])
+        elif x["test_type"] in ("symmetric_edited_vs_edited", "matched_excise_BOTH"):
+            t5_rows.append([
+                f"{x['test_type']} | {x['arm']}", x["probe"], x["model"],
+                f"{int(x['n_pos'])}/{int(x['n_neg'])}",
+                f"{f4(x['auroc'])} [{f4(x['ci_low'])}, {f4(x['ci_high'])}]",
+                "—", "—", "—", x["neg_group"],
+            ])
     t5_md, t5_tex = build_table_md_and_tex(
         t5_hdr, t5_rows, "lllrrrrrr",
-        "Wave 5 post-hoc cross-feature specificity tests (upper block; frozen thresholds A=0.40, B=0.51) and dual-feature causal GS excision directly on AB proteins (lower block; n=1,631 kept, 13 missing valid pair spans, 14 insufficient non-feature residues for sham; 0 overlapping). Against Neither, probes bleed massively into the opposing single-feature class (A: 0.8941, B: 0.8484) and stay at 0.8229 / 0.8900 even after erasing BOTH TM and SP, whereas B8 collapses to 0.4377 / 0.3702. Against the opposing single-feature class (AB vs B_only / A_only), erasing TM collapses Probe A to chance (0.5255) while erasing SP leaves Probe A intact (0.8957), and erasing TM raises Probe B (0.8970 → 0.9348).",
+        "Wave 5/5.5 post-hoc cross-feature specificity tests, order-invariant optimal 1:1 caliper-matched opposing-class tests (AB vs B_only_val: n=449; AB vs A_only_val: n=456; distinct counts reflect distinct negative pools), dual-feature causal GS excision on AB (n=1,631) comparing MAIN vs B2_composition, and symmetric edited-AB vs edited-Neither controls (edit-artifact AUROC alone for neither_gs_both_len: Probe A=0.6913, Probe B=0.6532). Note: B8_hydro_window is omitted from dual-excision comparison because deleting hydrophobic windows mechanically collapses it (0.4377 / 0.3702).",
         5,
     )
 
-    # ---- TABLE 6: Leakage controls, ECO, and 1:1 re-matched AB 50/50 ----
+    # ---- TABLE 6: Leakage controls, ECO, and order-invariant optimal 1:1 AB vs Neither_final_neg ----
     t6_hdr = ["Diagnostic", "Probe", "Subset / Scheme", "n_AB / n_Neg", "AUROC [95% CI]", "Key Metric / Note"]
     t6_rows = []
     for x in m["nn_s75"]["rows"]:
@@ -531,12 +587,14 @@ def generate() -> None:
     for x in m["eco_strat"]:
         if x["split"] == "test_AB" and x["subset"] in ("TM_exp_269", "SP_exp_269", "either_exp_269", "both_exp_269", "neither_exp_non269"):
             t6_rows.append(["ECO:0000269 audit", x["probe"], x["subset"], f"{int(x['n_pos'])} / {int(x['n_neg'])}", f"{f4(x['auroc'])} [{f4(x['ci_low'])}, {f4(x['ci_high'])}]", f"Rec={pct2(x['recall_at_thr'])}"])
-    for k_row in ("w5_m50_A_m", "w5_m50_A_b8", "w5_m50_B_m", "w5_m50_B_b8"):
-        x = r[k_row]
-        t6_rows.append(["1:1 50/50 matched", x["probe"], x["model"], f"{int(x['n_pos'])} / {int(x['n_neg'])}", f"{f4(x['auroc'])} [{f4(x['ci_low'])}, {f4(x['ci_high'])}]", f"AUPRC={f4(x['auprc'])} (base 0.50); MCC={f4(x['mcc'])}"])
+    for p_lbl, mk_lbl, mk_key in (("A", "MAIN_esm2_650M", "A_MAIN"), ("A", "B8_hydro_window", "A_B8"), ("B", "MAIN_esm2_650M", "B_MAIN"), ("B", "B8_hydro_window", "B_B8")):
+        om = opt_m["AB_vs_Nte"]["optimal_metrics"][mk_key]
+        np_ = opt_m["AB_vs_Nte"]["n_pairs"]
+        note_s = f"AUPRC={f4(om['auprc'])} (base 0.50)" + (f"; MCC={f4(om['mcc'])}" if om["mcc"] is not None else "")
+        t6_rows.append(["Opt 1:1 50/50 match", p_lbl, mk_lbl, f"{np_} / {np_}", f"{f4(om['auroc'])} [{f4(om['ci_low'])}, {f4(om['ci_high'])}]", note_s])
     t6_md, t6_tex = build_table_md_and_tex(
         t6_hdr, t6_rows, "lllrrl",
-        "Exploratory leakage controls, ECO:0000269 experimental-evidence audit, and deterministic 1:1 50/50 re-matched AB vs Neither_final_neg summary (n=438 pairs, |Δlog_len|<=0.15 within domain, max |SMD|=0.0011; earlier Wave 1 matching order yielded n=447 pairs, Probe B 0.9703). Split-scheme random−30% gaps (A=0.0122, B=0.0113) fell below the internal 0.02 warning threshold (note n_train_pos=1,000 vs 2,000). UniRef50 query returned 100/100 sampled AB proteins present.",
+        f"Exploratory leakage controls, ECO:0000269 evidence audit, and canonical order-invariant optimal 1:1 50/50 re-matched AB vs Neither_final_neg summary (n={opt_m['AB_vs_Nte']['n_pairs']} pairs, |Δlog_len|<=0.15 within domain, max |SMD|={f4(opt_m['AB_vs_Nte']['max_abs_smd_after'])}; across 20 random greedy orderings n={g20['AB_vs_Nte']['n_pairs_min']}–{g20['AB_vs_Nte']['n_pairs_max']}, A={f4(g20['AB_vs_Nte']['aurocs']['A_MAIN']['mean'])}±{f4(g20['AB_vs_Nte']['aurocs']['A_MAIN']['std'])}, B={f4(g20['AB_vs_Nte']['aurocs']['B_MAIN']['mean'])}±{f4(g20['AB_vs_Nte']['aurocs']['B_MAIN']['std'])}). Split-scheme random−30% gaps (A=0.0122, B=0.0113) fell below the internal 0.02 warning threshold (n_train_pos=1,000 vs 2,000). UniRef50 query returned 100/100 sampled AB proteins present.",
         6,
     )
 
@@ -649,7 +707,7 @@ bibliography: refs.bib
 
 For transmembrane helices (`ft_transmem`, Probe A) and signal peptides (`ft_signal`, Probe B), development-split cross-validation froze layer 8 (`cos(w_A, w_B) = {f4(m['s5_run']['cos_wA_wB']['layer_8'])}`). Before one-shot evaluation, the Stage 5.5 intervention gate recorded 7/8 passes (`B/V1_excision` failed the 0.20 CI-low stop rule at `{f4(sB_v1['delta_real_ci_low'])}` and was manually overridden). On isolated unseen `TM {times} SP` pure clusters (`n_AB = 1,658`, `n_Neither = 500`, prevalence `0.768`, random AUPRC `0.7811`), headline `AB vs Neither` AUROCs were `{f4(pA['auroc'])}` [`{f4(pA['ci_low'])}`, `{f4(pA['ci_high'])}`] (Probe A; AUPRC `{f4(pA['auprc'])}`, MCC `{f4(ab['probes']['A']['test_mcc_at_frozen_thr'])}`, TPR@1%FPR `{f4(pA['tpr_1fpr'])}` vs `0.7060` on validation; `Δ_single = {sf4(ab['probes']['A']['delta_test_minus_single_mean'])}` [`{sf4(ab['probes']['A']['delta_test_minus_single_ci_low'])}`, `{sf4(ab['probes']['A']['delta_test_minus_single_ci_high'])}`]) and `{f4(pB['auroc'])}` [`{f4(pB['ci_low'])}`, `{f4(pB['ci_high'])}`] (Probe B; AUPRC `{f4(pB['auprc'])}`, MCC `{f4(ab['probes']['B']['test_mcc_at_frozen_thr'])}`, TPR@1%FPR `{f4(pB['tpr_1fpr'])}`; `Δ_single = {sf4(ab['probes']['B']['delta_test_minus_single_mean'])}` [`{sf4(ab['probes']['B']['delta_test_minus_single_ci_low'])}`, `{sf4(ab['probes']['B']['delta_test_minus_single_ci_high'])}`]). However, **simple benchmarks match or exceed ESM-2 on this headline task**: a post-hoc 10-D Kyte–Doolittle hydropathy-window baseline (`B8_hydro_window`) scored `{f4(b8At['b8_auroc'])}` on `TM` (`TPR@1%FPR = {f4(b8At['b8_tpr_1fpr'])}`) and `{f4(b8Bt['b8_auroc'])}` on `SP`, ESM-2 `8M` L2 (`{f4(r['ms_8M_A']['test_auroc'])}`) exceeded `650M` L8 on `TM`, and location-keyword confounders (`B7_confounders`) scored `{f4(pA_b7['auroc'])}`.
 
-Crucially, **post-hoc cross-feature specificity tests and dual-feature `AB` causal excision (`n = 1,631`) reveal why `AB vs Neither` overstates feature-specific decodability**: Probe A classifies `B_only` (no TM) above `Neither` at AUROC `{f4(r['w5_bleed_A_m']['auroc'])}` (`{pct1(r['w5_bleed_A_m']['pos_frac_gt_thr'])}` above threshold), and Probe B classifies `A_only` (no SP) above `Neither` at `{f4(r['w5_bleed_B_m']['auroc'])}` (`{pct1(r['w5_bleed_B_m']['pos_frac_gt_thr'])}` above threshold). Even after erasing **both** TM and SP spans with uncharged `GS` filler, ESM-2 probes still separated `AB` from `Neither` at `{f4(r['w5a_A_N_both_m']['auroc'])}` (A) and `{f4(r['w5a_B_N_both_m']['auroc'])}` (B), whereas `B8_hydro_window` collapsed to `{f4(r['w5a_A_N_both_b8']['auroc'])}` and `{f4(r['w5a_B_N_both_b8']['auroc'])}`. When instead evaluated **against the opposing single-feature class**, headline AUROC drops to `{f4(r['w5_ABo_u_A_m']['auroc'])}` (`AB vs B_only`) and `{f4(r['w5_ABo_u_B_m']['auroc'])}` (`AB vs A_only`; `50/50` matched: `{f4(r['w5_ABo_m_A_m']['auroc'])}` and `{f4(r['w5_ABo_m_B_m']['auroc'])}`), ESM-2 **does** outperform `B8_hydro_window` (`+{f4(r['w5_ABo_m_A_m']['main_minus_b8'])}` and `+{f4(r['w5_ABo_m_B_m']['main_minus_b8'])}`), and excising TM collapses Probe A to chance (`{f4(r['w5a_A_B_tm_m']['auroc'])}`) while excising SP leaves Probe A intact (`{f4(r['w5a_A_B_sp_m']['auroc'])}`). Exploratory tests across three additional pure-cluster pairs (`ActSite`, `Disulfid`, `ZnBind`) suggest a hypothesis worth testing in matched designs—that ESM-2 adds more over `B8` on non-local structural annotations—while `ZnBind {times} TM` (`n_AB = 151`) failed the internal Case-2 delta bar (`Δ_single = {sf4(r['ep_zn_A']['delta_vs_single'])}`, `B8 = 0.3307`, inverted `0.6693`). Overall, hydrophobic annotations are easy to read out linearly across unseen combinations without requiring ESM-2, and rigorous probing requires opposing-class controls, causal `AB` ablations, and biophysical baselines.\n"""
+Crucially, **post-hoc cross-feature specificity tests and dual-feature `AB` causal excision (`n = 1,631`) reveal why `AB vs Neither` overstates feature-specific decodability**: Probe A classifies `B_only` (no TM) above `Neither` at AUROC `{f4(r['w5_bleed_A_m']['auroc'])}` (`{pct1(r['w5_bleed_A_m']['pos_frac_gt_thr'])}` above threshold), and Probe B classifies `A_only` (no SP) above `Neither` at `{f4(r['w5_bleed_B_m']['auroc'])}` (`{pct1(r['w5_bleed_B_m']['pos_frac_gt_thr'])}` above threshold). Even after erasing **both** TM and SP spans with uncharged `GS` filler, ESM-2 probes still separated `AB` from untouched `Neither` at `{f4(r['w5a_A_N_both_m']['auroc'])}` (A) and `{f4(r['w5a_B_N_both_m']['auroc'])}` (B); however, **two controls account for much of this residual signal**: (a) symmetric `GS`-edited `Neither` controls showed substantial edit artifacts (`{f4(art_map[('A','MAIN_esm2_650M','neither_gs_both_len')]['artifact_auroc'])}` A / `{f4(art_map[('B','MAIN_esm2_650M','neither_gs_both_len')]['artifact_auroc'])}` B vs untouched `Neither`), lowering symmetric edited-vs-edited AUROCs to `{f4(r['w5p_sym_A_both_m']['auroc'])}` (A; matched `50/50`: `{f4(r['w5p_mat_A_ed_m']['auroc'])}`) and `{f4(r['w5p_sym_B_both_m']['auroc'])}` (B; matched `{f4(r['w5p_mat_B_ed_m']['auroc'])}`); and (b) amino-acid composition alone (`B2_composition`) already scored `{f4(r['w5p_b2_A_N_both']['auroc'])}` / `{f4(r['w5p_b2_B_N_both']['auroc'])}` on untouched `excise_BOTH` (`{f4(r['w5p_sym_A_both_b2']['auroc'])}` / `{f4(r['w5p_sym_B_both_b2']['auroc'])}` edited-vs-edited), whereas `B8_hydro_window` collapsed mechanically upon removing hydrophobic windows. When instead evaluated **against the opposing single-feature class**, headline AUROC drops to `{f4(r['w5_ABo_u_A_m']['auroc'])}` (`AB vs B_only`) and `{f4(r['w5_ABo_u_B_m']['auroc'])}` (`AB vs A_only`; order-invariant optimal `50/50`: `{f4(opt_m['AB_vs_B_val']['optimal_metrics']['A_MAIN']['auroc'])}` and `{f4(opt_m['AB_vs_A_val']['optimal_metrics']['B_MAIN']['auroc'])}`), ESM-2 **does** outperform `B8_hydro_window` (`+{f4(opt_m['AB_vs_B_val']['optimal_metrics']['A_MAIN']['auroc'] - opt_m['AB_vs_B_val']['optimal_metrics']['A_B8']['auroc'])}` and `+{f4(opt_m['AB_vs_A_val']['optimal_metrics']['B_MAIN']['auroc'] - opt_m['AB_vs_A_val']['optimal_metrics']['B_B8']['auroc'])}`), and excising TM collapses Probe A to chance (`{f4(r['w5a_A_B_tm_m']['auroc'])}`) while excising SP leaves Probe A intact (`{f4(r['w5a_A_B_sp_m']['auroc'])}`). Exploratory tests across three additional pure-cluster pairs (`ActSite`, `Disulfid`, `ZnBind`) suggest a hypothesis worth testing in matched designs—that ESM-2 adds more over `B8` on non-local structural annotations—while `ZnBind {times} TM` (`n_AB = 151`) failed the internal Case-2 delta bar (`Δ_single = {sf4(r['ep_zn_A']['delta_vs_single'])}`, `B8 = 0.3307`, inverted `0.6693`). Overall, hydrophobic annotations are easy to read out linearly across unseen combinations without requiring ESM-2, and rigorous probing requires opposing-class controls, causal `AB` ablations, and biophysical baselines.\n"""
         if mode == "md":
             parts.append("## Abstract\n\n" + abs_body)
         else:
@@ -714,15 +772,15 @@ Five-seed evaluation on `test_AB` (Table 4) showed tight AUROC SD (`A: ±0.0007`
         parts.append(f"""Evaluating `AB` exclusively against `Neither` leaves a critical blind spot: **does Probe A actually detect TM rather than *any* membrane/secretory cue?** Wave 5A and 5B answer this directly (Table 5; Figure 1):
 
 - **Massive cross-feature bleed on single-feature controls (`val_holdout`, `50/50`):** Probe A scored `B_only` (no TM) above `Neither` at AUROC **`{f4(r['w5_bleed_A_m']['auroc'])}`** [`{f4(r['w5_bleed_A_m']['ci_low'])}`, `{f4(r['w5_bleed_A_m']['ci_high'])}`], with **`{pct1(r['w5_bleed_A_m']['pos_frac_gt_thr'])}`** of TM-negative SP proteins exceeding frozen threshold `0.40` (`B8`: `{f4(r['w5_bleed_A_b8']['auroc'])}`, `{pct1(r['w5_bleed_A_b8']['pos_frac_gt_thr'])}`). Probe B scored `A_only` (no SP) above `Neither` at **`{f4(r['w5_bleed_B_m']['auroc'])}`** [`{f4(r['w5_bleed_B_m']['ci_low'])}`, `{f4(r['w5_bleed_B_m']['ci_high'])}`], with **`{pct1(r['w5_bleed_B_m']['pos_frac_gt_thr'])}`** exceeding threshold `0.51` (`B8`: `{f4(r['w5_bleed_B_b8']['auroc'])}`).
-- **Opposing-class discrimination (`AB vs other single-feature`):** Replacing `Neither` with the opposing single-feature class lowered AUROC by `~0.08`{dash}`0.12`: unmatched `AB vs B_only_val` gave **`{f4(r['w5_ABo_u_A_m']['auroc'])}`** (`MCC = {f4(r['w5_ABo_u_A_m']['mcc'])}`, `bal_acc = {f4(r['w5_ABo_u_A_m']['bal_acc'])}`) and `AB vs A_only_val` gave **`{f4(r['w5_ABo_u_B_m']['auroc'])}`** (`MCC = {f4(r['w5_ABo_u_B_m']['mcc'])}`). On `1:1` within-domain length-caliper matched `50/50` sets, Probe A (`n = 414` pairs) scored **`{f4(r['w5_ABo_m_A_m']['auroc'])}`** (`bal_acc = {f4(r['w5_ABo_m_A_m']['bal_acc'])}`) and Probe B (`n = 438` pairs) scored **`{f4(r['w5_ABo_m_B_m']['auroc'])}`** (`bal_acc = {f4(r['w5_ABo_m_B_m']['bal_acc'])}`). Notably, **on this harder cross-feature task, ESM-2 clearly outperformed `B8_hydro_window`** (`+{f4(r['w5_ABo_m_A_m']['main_minus_b8'])}` [`{sf4(r['w5_ABo_m_A_m']['diff_ci_low'])}`, `{sf4(r['w5_ABo_m_A_m']['diff_ci_high'])}`] for A; `+{f4(r['w5_ABo_m_B_m']['main_minus_b8'])}` [`{sf4(r['w5_ABo_m_B_m']['diff_ci_low'])}`, `{sf4(r['w5_ABo_m_B_m']['diff_ci_high'])}`] for B).
-- **Dual-feature causal excision directly on `AB` (`n = 1,631`, `GS` filler):** Against `Neither_final_neg`, ESM-2 probes remained high even after erasing **both** TM and SP spans (A: **`{f4(r['w5a_A_N_both_m']['auroc'])}`**, B: **`{f4(r['w5a_B_N_both_m']['auroc'])}`**), whereas `B8_hydro_window` **collapsed below chance** (A: **`{f4(r['w5a_A_N_both_b8']['auroc'])}`**, only `2.0%` > thr; B: **`{f4(r['w5a_B_N_both_b8']['auroc'])}`**, `1.0%` > thr)—directly proving that ESM-2 exploits extensive non-segment mature-protein context while `B8` relies strictly on the hydrophobic spans. Against the **opposing single-feature class**, however, target-span causality emerged cleanly: on `AB vs B_only_val`, erasing SP left Probe A intact (`{f4(r['w5a_A_B_orig_m']['auroc'])} → {f4(r['w5a_A_B_sp_m']['auroc'])}`, `Δ = {sf4(r['w5a_A_B_sp_m']['delta_orig_minus_arm'])}`), whereas **erasing TM collapsed Probe A to chance (`{f4(r['w5a_A_B_tm_m']['auroc'])}`, `Δ = {sf4(r['w5a_A_B_tm_m']['delta_orig_minus_arm'])}`)**. On `AB vs A_only_val`, erasing SP dropped Probe B (`{f4(r['w5a_B_A_orig_m']['auroc'])} → {f4(r['w5a_B_A_sp_m']['auroc'])}`, `Δ = {sf4(r['w5a_B_A_sp_m']['delta_orig_minus_arm'])}`), while **erasing TM *increased* Probe B (`{f4(r['w5a_B_A_tm_m']['auroc'])}`, `Δ = {sf4(r['w5a_B_A_tm_m']['delta_orig_minus_arm'])}`)**, directly confirming TM–SP interference.\n""")
+- **Opposing-class discrimination (`AB vs other single-feature`):** Replacing `Neither` with the opposing single-feature class lowered AUROC by `~0.08`{dash}`0.12`: unmatched `AB vs B_only_val` gave **`{f4(r['w5_ABo_u_A_m']['auroc'])}`** (`MCC = {f4(r['w5_ABo_u_A_m']['mcc'])}`, `bal_acc = {f4(r['w5_ABo_u_A_m']['bal_acc'])}`) and `AB vs A_only_val` gave **`{f4(r['w5_ABo_u_B_m']['auroc'])}`** (`MCC = {f4(r['w5_ABo_u_B_m']['mcc'])}`). Using **order-invariant optimal 1D caliper matching (`|Δlog_len| <= 0.15` within domain, `50/50` prevalence)**, Probe A (`AB vs B_only_val`, `n = {opt_m['AB_vs_B_val']['n_pairs']}`, `max |SMD| = {f4(opt_m['AB_vs_B_val']['max_abs_smd_after'])}`) scored **`{f4(opt_m['AB_vs_B_val']['optimal_metrics']['A_MAIN']['auroc'])}`** vs `B8 = {f4(opt_m['AB_vs_B_val']['optimal_metrics']['A_B8']['auroc'])}` (`+{f4(opt_m['AB_vs_B_val']['optimal_metrics']['A_MAIN']['auroc'] - opt_m['AB_vs_B_val']['optimal_metrics']['A_B8']['auroc'])}`, `bal_acc = {f4(opt_m['AB_vs_B_val']['optimal_metrics']['A_MAIN']['bal_acc'])}`), and Probe B (`AB vs A_only_val`, `n = {opt_m['AB_vs_A_val']['n_pairs']}`, `max |SMD| = {f4(opt_m['AB_vs_A_val']['max_abs_smd_after'])}`) scored **`{f4(opt_m['AB_vs_A_val']['optimal_metrics']['B_MAIN']['auroc'])}`** vs `B8 = {f4(opt_m['AB_vs_A_val']['optimal_metrics']['B_B8']['auroc'])}` (`+{f4(opt_m['AB_vs_A_val']['optimal_metrics']['B_MAIN']['auroc'] - opt_m['AB_vs_A_val']['optimal_metrics']['B_B8']['auroc'])}`, `bal_acc = {f4(opt_m['AB_vs_A_val']['optimal_metrics']['B_MAIN']['bal_acc'])}`). Across 20 random input-order greedy permutations, results were highly stable (`AB vs B_only`: `n = {g20['AB_vs_B_val']['n_pairs_min']}`{dash}`{g20['AB_vs_B_val']['n_pairs_max']}`, `A = {f4(g20['AB_vs_B_val']['aurocs']['A_MAIN']['mean'])} ± {f4(g20['AB_vs_B_val']['aurocs']['A_MAIN']['std'])}`; `AB vs A_only`: `n = {g20['AB_vs_A_val']['n_pairs_min']}`{dash}`{g20['AB_vs_A_val']['n_pairs_max']}`, `B = {f4(g20['AB_vs_A_val']['aurocs']['B_MAIN']['mean'])} ± {f4(g20['AB_vs_A_val']['aurocs']['B_MAIN']['std'])}`).
+- **Dual-feature causal excision directly on `AB` (`n = 1,631`, `GS` filler) with `B2` & symmetric edited `Neither` controls:** Against untouched `Neither_final_neg`, ESM-2 probes stayed high after erasing **both** TM and SP spans (`A: {f4(r['w5a_A_N_both_m']['auroc'])}`, `B: {f4(r['w5a_B_N_both_m']['auroc'])}`). Crucially, we **do not** cite `B8`'s collapse (`0.4377 / 0.3702`) as evidence for ESM-2 superiority because deleting hydrophobic windows mechanically blinds `B8`. Instead, two fair controls explain the residual signal: (1) **symmetric `GS`-edited `Neither_final_neg` controls (`n = 500`)** revealed non-trivial GS-edit artifacts for **both** probes (`neither_gs_sp_len` vs untouched: `A = {f4(art_map[('A','MAIN_esm2_650M','neither_gs_sp_len')]['artifact_auroc'])}`, `B = {f4(art_map[('B','MAIN_esm2_650M','neither_gs_sp_len')]['artifact_auroc'])}`; `neither_gs_both_len`: **`A = {f4(art_map[('A','MAIN_esm2_650M','neither_gs_both_len')]['artifact_auroc'])}`**, **`B = {f4(art_map[('B','MAIN_esm2_650M','neither_gs_both_len')]['artifact_auroc'])}`**); comparing edited `AB` symmetrically against edited `Neither` dropped `excise_BOTH` sharply to **`{f4(r['w5p_sym_A_both_m']['auroc'])}` (A)** and **`{f4(r['w5p_sym_B_both_m']['auroc'])}` (B)**, and on the matched `50/50` subset (`n = 447` surviving pairs) to **`{f4(r['w5p_mat_A_ed_m']['auroc'])}` (A)** and **`{f4(r['w5p_mat_B_ed_m']['auroc'])}` (B)**; and (2) **`B2_composition`** alone scored `{f4(r['w5p_b2_A_N_both']['auroc'])}` (A) and `{f4(r['w5p_b2_B_N_both']['auroc'])}` (B) on untouched `excise_BOTH` (`{f4(r['w5p_sym_A_both_b2']['auroc'])}` / `{f4(r['w5p_sym_B_both_b2']['auroc'])}` symmetric edited-vs-edited; `{f4(r['w5p_mat_A_ed_b2']['auroc'])}` / `{f4(r['w5p_mat_B_ed_b2']['auroc'])}` matched edited). By contrast, against the **opposing single-feature class**, target-span causality emerged cleanly: on `AB vs B_only_val`, erasing SP left Probe A intact (`{f4(r['w5a_A_B_orig_m']['auroc'])} → {f4(r['w5a_A_B_sp_m']['auroc'])}`, `Δ = {sf4(r['w5a_A_B_sp_m']['delta_orig_minus_arm'])}`), whereas **erasing TM collapsed Probe A to chance (`{f4(r['w5a_A_B_tm_m']['auroc'])}`, `Δ = {sf4(r['w5a_A_B_tm_m']['delta_orig_minus_arm'])}`)**. On `AB vs A_only_val`, erasing SP dropped Probe B (`{f4(r['w5a_B_A_orig_m']['auroc'])} → {f4(r['w5a_B_A_sp_m']['auroc'])}`, `Δ = {sf4(r['w5a_B_A_sp_m']['delta_orig_minus_arm'])}`), while **erasing TM *increased* Probe B (`{f4(r['w5a_B_A_tm_m']['auroc'])}`, `Δ = {sf4(r['w5a_B_A_tm_m']['delta_orig_minus_arm'])}`)**.\n""")
         parts.append(tbl[5] + "\n")
-        parts.append(fig_ref(1, "fig1_main_baselines_surgery", "Headline AB vs Neither evaluation contrasted with cross-feature specificity tests (Panel A), and Wave 5B dual-feature GS causal excision directly on AB proteins (n=1,631) comparing ESM-2 650M L8 against B8 hydropathy window (Panel B)."))
+        parts.append(fig_ref(1, "fig1_main_baselines_surgery", "Headline AB vs Neither evaluation contrasted with cross-feature specificity tests using order-invariant optimal 50/50 matching (Panel A), and Wave 5B/5.5 dual-feature GS causal excision directly on AB (n=1,631) comparing MAIN ESM-2 against B2_composition and symmetric GS-edited Neither controls (Panel B)."))
 
         parts.append(sec(3, "3.4 ", "Leakage Controls, Evidence-Code Audit, and 50/50 Re-Matching"))
-        parts.append(f"""Table 6 and Figure 2 summarize four leakage and confounder audits: (1) **Failed `< 0.02` homology-gap rule:** random-split (`4.1%` overlap, `n_train_pos = 1,000`) minus 30%-cluster gaps were `{f4(r['sp_A_rand']['test_auroc'] - pA['auroc'])}` (A) and `{f4(r['sp_B_rand']['test_auroc'] - pB['auroc'])}` (B)—both `< 0.02`. (2) **Sensitive doubly-filtered NN (`-s 7.5`, `qcov >= 0.5`):** `both_no_hit_qcov50` (`1,401` AB / `359` Neg) retained `{f4(r['nn75_A_0']['auroc'])}` (A) and `{f4(r['nn75_B_0']['auroc'])}` (B). (3) **Label circularity & UniRef50 overlap:** experimental `ECO:0000269` fractions in `test_AB` were only `{eco['test_AB_TM']['n_has_ECO_0000269_exp']}/1,658 ({pct2(eco['test_AB_TM']['frac_exp'])})` (TM) and `{eco['test_AB_SP']['n_has_ECO_0000269_exp']}/1,658 ({pct2(eco['test_AB_SP']['frac_exp'])})` (SP); `100/100` sampled `AB` proteins occurred in UniRef50 {citep(['suzek2015uniref', 'krishnan2026ood'])}. (4) **Unmatched `AB` confounders & `50/50` re-matching:** full `AB vs Neither_final_neg` had `length SMD = +0.6222` and `Bacteria SMD = −0.5840` (`B1_length = 0.6304 / 0.3221`). Deterministic `1:1` within-domain matching (`n = 438` pairs, `50/50` prevalence, `max |SMD| = 0.0011`) gave Probe A `AUROC = {f4(r['w5_m50_A_m']['auroc'])}` (`AUPRC = {f4(r['w5_m50_A_m']['auprc'])}` vs `0.50` baseline, `MCC = {f4(r['w5_m50_A_m']['mcc'])}`, `bal_acc = {f4(r['w5_m50_A_m']['bal_acc'])}`) vs `B8 = {f4(r['w5_m50_A_b8']['auroc'])}`, and Probe B `AUROC = {f4(r['w5_m50_B_m']['auroc'])}` (`AUPRC = {f4(r['w5_m50_B_m']['auprc'])}`, `MCC = {f4(r['w5_m50_B_m']['mcc'])}`) vs `B8 = {f4(r['w5_m50_B_b8']['auroc'])}`.\n""")
+        parts.append(f"""Table 6 and Figure 2 summarize four leakage and confounder audits: (1) **Failed `< 0.02` homology-gap rule:** random-split (`4.1%` overlap, `n_train_pos = 1,000`) minus 30%-cluster gaps were `{f4(r['sp_A_rand']['test_auroc'] - pA['auroc'])}` (A) and `{f4(r['sp_B_rand']['test_auroc'] - pB['auroc'])}` (B)—both `< 0.02`. (2) **Sensitive doubly-filtered NN (`-s 7.5`, `qcov >= 0.5`):** `both_no_hit_qcov50` (`1,401` AB / `359` Neg) retained `{f4(r['nn75_A_0']['auroc'])}` (A) and `{f4(r['nn75_B_0']['auroc'])}` (B). (3) **Label circularity & UniRef50 overlap:** experimental `ECO:0000269` fractions in `test_AB` were only `{eco['test_AB_TM']['n_has_ECO_0000269_exp']}/1,658 ({pct2(eco['test_AB_TM']['frac_exp'])})` (TM) and `{eco['test_AB_SP']['n_has_ECO_0000269_exp']}/1,658 ({pct2(eco['test_AB_SP']['frac_exp'])})` (SP); `100/100` sampled `AB` proteins occurred in UniRef50 {citep(['suzek2015uniref', 'krishnan2026ood'])}. (4) **Unmatched `AB` confounders & `50/50` re-matching:** full `AB vs Neither_final_neg` had `length SMD = +0.6222` and `Bacteria SMD = −0.5840` (`B1_length = 0.6304 / 0.3221`). Deterministic `1:1` within-domain **order-invariant optimal caliper matching** (`n = {opt_m['AB_vs_Nte']['n_pairs']}` pairs, `50/50` prevalence, `max |SMD| = {f4(opt_m['AB_vs_Nte']['max_abs_smd_after'])}`) gave Probe A `AUROC = {f4(opt_m['AB_vs_Nte']['optimal_metrics']['A_MAIN']['auroc'])}` (`AUPRC = {f4(opt_m['AB_vs_Nte']['optimal_metrics']['A_MAIN']['auprc'])}` vs `0.50` baseline, `MCC = {f4(opt_m['AB_vs_Nte']['optimal_metrics']['A_MAIN']['mcc'])}`, `bal_acc = {f4(opt_m['AB_vs_Nte']['optimal_metrics']['A_MAIN']['bal_acc'])}`) vs `B8 = {f4(opt_m['AB_vs_Nte']['optimal_metrics']['A_B8']['auroc'])}`, and Probe B `AUROC = {f4(opt_m['AB_vs_Nte']['optimal_metrics']['B_MAIN']['auroc'])}` (`AUPRC = {f4(opt_m['AB_vs_Nte']['optimal_metrics']['B_MAIN']['auprc'])}`, `MCC = {f4(opt_m['AB_vs_Nte']['optimal_metrics']['B_MAIN']['mcc'])}`) vs `B8 = {f4(opt_m['AB_vs_Nte']['optimal_metrics']['B_B8']['auroc'])}` (20 random greedy orderings: `n = {g20['AB_vs_Nte']['n_pairs_min']}`{dash}`{g20['AB_vs_Nte']['n_pairs_max']}`, `A = {f4(g20['AB_vs_Nte']['aurocs']['A_MAIN']['mean'])} ± {f4(g20['AB_vs_Nte']['aurocs']['A_MAIN']['std'])}`, `B = {f4(g20['AB_vs_Nte']['aurocs']['B_MAIN']['mean'])} ± {f4(g20['AB_vs_Nte']['aurocs']['B_MAIN']['std'])}`).\n""")
         parts.append(tbl[6] + "\n")
-        parts.append(fig_ref(2, "fig2_leakage_controls", "Leakage and confounder controls: doubly-filtered NN at -s 7.5 with qcov >= 0.5 (A), full test_AB vs 1:1 50/50 matched subset (B), and split comparison annotating the failed < 0.02 gap rule (C)."))
+        parts.append(fig_ref(2, "fig2_leakage_controls", "Leakage and confounder controls: doubly-filtered NN at -s 7.5 with qcov >= 0.5 (A), full test_AB vs order-invariant optimal 1:1 50/50 matched subset n=462 (B), and split comparison annotating the failed < 0.02 gap rule (C)."))
 
         parts.append(sec(3, "3.5 ", "Exploratory Robustness and Three Additional Feature Pairs (Stage 7)"))
         parts.append(f"""Exploratory Stage 7A results (Table 7; Figure 3) reinforce that `TM {times} SP` relies on shallow cues: **ESM-2 `8M` L2 outperformed `650M` L8 on Probe A** (`{f4(r['ms_8M_A']['test_auroc'])}` vs `{f4(pA['auroc'])}`; `TPR@1% = {f4(r['ms_8M_A']['test_tpr_1fpr'])}` vs `{f4(pA['tpr_1fpr'])}`), `L33` beat frozen `L8` on `test_AB` (`{f4(r['lp_A_33']['test_auroc'])}`), `cls` pooling beat `mean` on both probes (`A: {f4(r['pl_A_cls']['test_auroc'])}`, `B: {f4(r['pl_B_cls']['test_auroc'])}`), and an untuned `MLP-128` reference did not improve over linear probes (`B: {sf4(r['mlp_B']['mlp_minus_lin_test'])}`).
@@ -736,16 +794,16 @@ Exploratory Stage 7B evaluations (Tables 8{dash}9; Figure 4) showed `ActSite {ti
 
         # 4. Discussion
         parts.append(sec(2, "4. ", "Discussion"))
-        parts.append(f"""An external audit of our original `TM {times} SP` probing design substantially narrows—and sharpens—its scientific conclusions. First, **hydrophobic motifs are easy to read out linearly across unseen combinations without requiring ESM-2**: on headline `AB vs Neither`, a 10-D Kyte–Doolittle sliding-window baseline (`B8_hydro_window`) matched or exceeded ESM-2 `650M` (`TM: 0.9860 vs 0.9822`, `SP: 0.9707 vs 0.9810`), `B7_confounders` beat Probe A, `8M` L2 beat `650M` L8, and shuffled V2 TM donors reproduced 100% of the insertion effect (`0.8391 vs 0.8358`). Second, **headline `AB vs Neither` is heavily inflated by cross-feature bleed and mature-protein context**: Probe A fires on `47.2%` of TM-negative `B_only` proteins (`AUROC = 0.8941`), Probe B fires on `25.0%` of SP-negative `A_only` proteins (`AUROC = 0.8484`), and erasing **both** TM and SP spans leaves ESM-2 probes at `0.8229` / `0.8900` against `Neither`—while annihilating `B8_hydro_window` (`0.4377` / `0.3702`). Third, **forcing specificity via opposing single-feature controls reveals genuine target-span signal where ESM-2 *does* outperform `B8`**: on `50/50` matched `AB vs B_only` (`0.9036 vs 0.8240`) and `AB vs A_only` (`0.8645 vs 0.7706`), ESM-2 leads by `+0.080` to `+0.094`, and dual-feature `AB` ablation collapses Probe A to chance (`0.5255`) upon TM excision while raising Probe B (`0.9348`) upon TM excision. Finally, across all four pairs, `B3`/`B2` baselines ranged from `0.5455` to `0.8313` {citep(['bashar2025composition'])}, inflating raw-vs-`0.50` comparisons by `0.05`{dash}`0.33`, and Stage 7B's unpaired `B8` differences (with `ZnBind` `B8 = 0.3307` inverted) remain an exploratory hypothesis rather than a formal interaction test.\n""")
+        parts.append(f"""An external audit of our original `TM {times} SP` probing design substantially narrows—and sharpens—its scientific conclusions. First, **hydrophobic motifs are easy to read out linearly across unseen combinations without requiring ESM-2**: on headline `AB vs Neither`, a 10-D Kyte–Doolittle sliding-window baseline (`B8_hydro_window`) matched or exceeded ESM-2 `650M` (`TM: 0.9860 vs 0.9822`, `SP: 0.9707 vs 0.9810`), `B7_confounders` beat Probe A, `8M` L2 beat `650M` L8, and shuffled V2 TM donors reproduced 100% of the insertion effect (`0.8391 vs 0.8358`). Second, **headline `AB vs Neither` is heavily inflated by cross-feature bleed and mature-protein context**: Probe A fires on `47.2%` of TM-negative `B_only` proteins (`AUROC = 0.8941`), Probe B fires on `25.0%` of SP-negative `A_only` proteins (`AUROC = 0.8484`), and erasing **both** TM and SP spans leaves ESM-2 probes at `0.8229` / `0.8900` against untouched `Neither`—much of which is explained by `GS`-edit artifacts (`0.6913 / 0.6532` on `Neither` alone; symmetric edited-vs-edited matched `50/50`: `0.6046` A / `0.7733` B) and amino-acid composition/background (`B2_composition` `0.5129 / 0.7580` untouched, `0.4747 / 0.6397` matched edited). Third, **forcing specificity via opposing single-feature controls reveals genuine target-span signal where ESM-2 *does* outperform `B8`**: on order-invariant optimal `50/50` `AB vs B_only` (`0.9016 vs 0.8156`) and `AB vs A_only` (`0.8549 vs 0.7629`), ESM-2 leads by `+0.086` to `+0.092`, and dual-feature `AB` ablation collapses Probe A to chance (`0.5255`) upon TM excision while raising Probe B (`0.9348`) upon TM excision. Finally, across all four pairs, `B3`/`B2` baselines ranged from `0.5455` to `0.8313` {citep(['bashar2025composition'])}, inflating raw-vs-`0.50` comparisons by `0.05`{dash}`0.33`, and Stage 7B's unpaired `B8` differences (with `ZnBind` `B8 = 0.3307` inverted) remain an exploratory hypothesis rather than a formal interaction test.\n""")
 
         parts.append(sec(3, "4.1 ", "Limitations"))
         parts.append(f"""Thirteen explicit limitations define the scope of these findings:
 
-1. **Cross-feature bleed & non-specific background context (Audit #1):** Against `Neither`, Probe A triggers on `47.2%` of `B_only` (`0.8941`), Probe B triggers on `25.0%` of `A_only` (`0.8484`), and `excise_BOTH` remains at `0.8229 / 0.8900`. Future multi-feature probing studies must evaluate opposing-class controls (`AB vs B_only / A_only`) as primary endpoints.
+1. **Cross-feature bleed & non-specific background context (Audit #1):** Against untouched `Neither`, Probe A triggers on `47.2%` of `B_only` (`0.8941`), Probe B triggers on `25.0%` of `A_only` (`0.8484`), and `excise_BOTH` remains at `0.8229 / 0.8900` (dropping to `0.6046 / 0.7733` when matched and compared symmetrically against `GS`-edited `Neither`, with edit-artifact AUROC `0.6913 / 0.6532`). Future multi-feature probing studies must evaluate opposing-class controls (`AB vs B_only / A_only`) and edited negative controls as primary endpoints.
 2. **No evidence that ESM-2 is required for headline `TM {times} SP`:** `B8_hydro_window` beats Probe A on `AB vs Neither` (`0.9860` vs `0.9822`), `8M` L2 beats `650M` L8, and `B7_confounders` beats Probe A (`0.9916`).
 3. **Label circularity (`ECO:0000255`):** `99.2%` of `TM` and `95.3%` of `SP` test labels lack experimental `ECO:0000269` evidence and rely on predictors such as SignalP/TMHMM {citep(['teufel2022signalp6', 'hallgren2022deeptmhmm'])}.
 4. **Unpaired cross-pair comparisons & inverted `ZnBind` baseline:** `ZnBind` `B8 = 0.3307` reflects reversed sign (`1 − 0.3307 = 0.6693`), `n_AB = 151`, and Case-2 failed (`Δ = −0.0710`). Cross-pair differences are strictly hypothesis-generating.
-5. **Selection bias & unmatched `AB` covariates:** Excluding 1,240 mixed clusters dropped `5,913/7,571` (`78.1%`) `AB` proteins; `AB` did not enter matching (`length SMD = +0.6222`, `Bacteria = −0.5840`); `1:1` `50/50` re-matching retained `438` pairs (`447` under Wave 1 sort order).
+5. **Selection bias & unmatched `AB` covariates:** Excluding 1,240 mixed clusters dropped `5,913/7,571` (`78.1%`) `AB` proteins; `AB` did not enter matching (`length SMD = +0.6222`, `Bacteria = −0.5840`); order-invariant optimal `1:1` matching retained `462` (`AB vs Neither`), `449` (`AB vs B_only`), and `456` (`AB vs A_only`) pairs (reflecting distinct negative pools; 20 random greedy orderings varied by SD `<= 0.0044`).
 6. **Prevalence mismatch & low-FPR drop:** Full `test_AB` prevalence is `0.768` (`B0 AUPRC = 0.7811`); thresholds frozen on `50/50` OOF lowered Probe A `TPR@1%FPR` from `0.7060` to `0.3667`.
 7. **Internal protocol governance (no external timestamp):** Protocol committed locally (`a01d15a`, no OSF/AsPredicted timestamp); `B/V1_excision` stop rule manually overridden; internal code audit was AI-executed (external human audit did not occur until after Stage 6). Note: Wave 5 retracted the mistaken `final_eval.py:346` self-accusation because `(low > -0.10 or high >= 0)` is logically equivalent to the written rule.
 8. **Linear decodability vs causal/additive mechanisms:** Passing independent probes establishes neither vector arithmetic nor internal backbone use {citep(['elazar2021amnesic', 'park2024linear'])}.
@@ -768,7 +826,7 @@ Governance file map: `preregistration.md` = `{('预注册.md' if mode == 'md' el
 
         # 6. Complete, factual AI disclosure
         parts.append(sec(2, "6. ", "AI-Assisted Workflow Disclosure"))
-        parts.append("Generative AI coding and research agents (Google Antigravity / Gemini-based agent workflow) executed the majority of operational engineering in this project under the human investigator's direction and authorization, including data-pipeline implementation, embedding extraction orchestration, probe training/evaluation scripts, automated figure and manuscript generation, citation lookup, and the initial internal read-only code audit (`leakage_audit.md`). An independent follow-up audit (also AI-assisted) uncovered the cross-feature specificity bleed, missing `AB` causal excision, and retracted `final_eval.py:346` misdiagnosis, prompting the Wave 5 experiments and reframed manuscript. All experimental claims, numeric outputs, and citations must be verified by the human author(s), who assume full responsibility for the final published work. [Verify final disclosure wording against Freie Universität Berlin and target journal AI policies before submission.]\n")
+        parts.append("Generative AI coding and research agents (Google Antigravity / Gemini-based agent workflow) executed the majority of operational engineering in this project under the human investigator's direction and authorization, including data-pipeline implementation, embedding extraction orchestration, probe training/evaluation scripts, automated figure and manuscript generation, citation lookup, and the initial internal read-only code audit (`leakage_audit.md`). An independent follow-up audit (also AI-assisted) uncovered the cross-feature specificity bleed, missing `AB` causal excision, and retracted `final_eval.py:346` misdiagnosis, prompting the Wave 5 experiments and reframed manuscript. All experimental claims, numeric outputs, and citations must be verified by the human author(s), who assume full responsibility for the final published work and will ensure final wording conforms to Freie Universität Berlin and target journal AI policies prior to submission.\n")
 
         parts.append("## References\n" if mode == "md" else "\\bibliographystyle{plainnat}\n\\bibliography{refs}\n\\end{document}\n")
         return "\n".join(parts)

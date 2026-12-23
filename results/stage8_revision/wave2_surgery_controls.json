@@ -55,6 +55,6 @@
     }
   },
   "device_used": "mps",
-  "h5_path": "/Users/2488mmabd/Downloads/esm2-compositional-probe/cache/stage8_wave2/wave2_surgery_L8.h5",
+  "h5_path": "cache/stage8_wave2/wave2_surgery_L8.h5",
   "oracle_span_note": "Omitted by design (logged in Deviation #4); mean/n_term_70/max/cls reported in Stage 7A."
 }

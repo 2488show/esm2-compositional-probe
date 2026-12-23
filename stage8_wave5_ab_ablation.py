@@ -367,7 +367,7 @@ def evaluate_ab_ablation(meta_df: pd.DataFrame, prep_stats: dict, trunc_diff: fl
         "prep_stats": prep_stats,
         "device_used": _select_device(),
         "trunc_max_abs_diff": trunc_diff,
-        "h5_path": str(H5_PATH),
+        "h5_path": str(H5_PATH.relative_to(config.PROJECT_ROOT)),
         "filler": "uncharged GSGSGS...",
     }, indent=2) + "\n", encoding="utf-8")
 
