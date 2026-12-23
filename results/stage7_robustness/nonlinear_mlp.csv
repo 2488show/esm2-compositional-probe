@@ -1,0 +1,3 @@
+probe,layer,lin_val_auroc,mlp_val_auroc,mlp_minus_lin_val,mlp_minus_lin_val_ci_low,mlp_minus_lin_val_ci_high,lin_test_auroc,mlp_test_auroc,mlp_test_ci_low,mlp_test_ci_high,mlp_minus_lin_test,mlp_minus_lin_test_ci_low,mlp_minus_lin_test_ci_high,note
+A,8,0.983356,0.981596,-0.001783,-0.004165,0.000348,0.982156,0.982435,0.973244,0.990271,0.000274,-0.001964,0.002687,nonlinear_upper_bound_exploratory
+B,8,0.985196,0.9876,0.002391,-0.000352,0.005484,0.980981,0.975433,0.967271,0.982587,-0.005595,-0.008234,-0.003091,nonlinear_upper_bound_exploratory

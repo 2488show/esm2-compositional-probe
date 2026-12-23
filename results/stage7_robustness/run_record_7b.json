@@ -1,0 +1,41 @@
+{
+  "timestamp": "2026-12-23T21:57:28.243363+08:00",
+  "git_commit": "remote_modelscope_a10",
+  "status": "stage7B_complete",
+  "eval_platform": "modelscope_nvidia_a10",
+  "pair_verdicts": {
+    "ActSite_x_SP": {
+      "verdict": "Case2_both_decodable_exploratory",
+      "cos": {
+        "L8": 0.1273,
+        "L16": 0.1682,
+        "L33": 0.1264
+      },
+      "cos_shared_selected": null
+    },
+    "Disulfid_x_TM": {
+      "verdict": "Case2_both_decodable_exploratory",
+      "cos": {
+        "L8": 0.1497,
+        "L33": 0.1722
+      },
+      "cos_shared_selected": null
+    },
+    "ZnBind_x_TM": {
+      "verdict": "Case2_both_decodable_exploratory",
+      "cos": {
+        "L8": 0.0906,
+        "L25": 0.0527,
+        "L33": 0.0464
+      },
+      "cos_shared_selected": null
+    }
+  },
+  "needed_b3_layers": [
+    8,
+    16,
+    25,
+    33
+  ],
+  "note": "All Stage 7B outputs are exploratory robustness checks separate from Stage 6 primary results."
+}

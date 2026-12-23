@@ -1,0 +1,9 @@
+probe,pooling,val_auroc,test_auroc,test_ci_low,test_ci_high,diff_vs_mean,note
+A,mean_main,0.983356,0.982156,0.972743,0.990584,0.0,main_preregistered
+A,cls,0.983888,0.984987,0.977894,0.99093,0.002705,official_not_recommended
+A,n_term_70,0.98432,0.980509,0.972524,0.987625,-0.001701,prereg_alt_pooling
+A,max,0.979304,0.972052,0.964334,0.979409,-0.010141,prereg_alt_pooling
+B,mean_main,0.985196,0.980981,0.973601,0.98734,0.0,main_preregistered
+B,cls,0.989764,0.986258,0.97901,0.991741,0.00517,official_not_recommended
+B,n_term_70,0.989328,0.984119,0.977502,0.989591,0.003078,prereg_alt_pooling
+B,max,0.981612,0.972546,0.964392,0.979493,-0.008516,prereg_alt_pooling

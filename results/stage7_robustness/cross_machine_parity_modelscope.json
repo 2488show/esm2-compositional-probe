@@ -1,0 +1,36 @@
+{
+  "gpu_name": "NVIDIA A10",
+  "cuda_version": "13.0",
+  "torch_version": "2.13.0+cu130",
+  "transformers_version": "5.16.1",
+  "h5py_version": "3.16.0",
+  "hf_endpoint": "https://hf-mirror.com",
+  "repo": "biohub/esm2_t33_650M_UR50D",
+  "revision": "08e4846e537177426273712802403f7ba8261b6c",
+  "actual_sha": "08e4846e537177426273712802403f7ba8261b6c",
+  "n_sequences": 10,
+  "accessions": [
+    "P53906",
+    "O80594",
+    "Q9NRJ2",
+    "B1XMM7",
+    "P54821",
+    "P52383",
+    "Q9HTR2",
+    "Q49180",
+    "A0A0H2VDN9",
+    "O42972"
+  ],
+  "layer_8": {
+    "max_abs_diff": 3.814697265625e-05,
+    "mean_abs_diff": 6.903043185957358e-07,
+    "min_cos_sim": 0.9999998211860657,
+    "mean_cos_sim": 1.0
+  },
+  "layer_33": {
+    "max_abs_diff": 3.814697265625e-06,
+    "mean_abs_diff": 8.117694960674271e-08,
+    "min_cos_sim": 1.0,
+    "mean_cos_sim": 1.0
+  }
+}

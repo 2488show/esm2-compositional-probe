@@ -1,0 +1,7 @@
+probe,split_scheme,n_train_pos,n_train_neg,n_test_AB,n_test_neg,test_auroc,test_ci_low,test_ci_high,ab_shared_clu30_frac
+A,cluster_30pct_main,2000,2000,1658,500,0.982156,0.972743,0.990584,0.0
+B,cluster_30pct_main,2000,2000,1658,500,0.980981,0.973601,0.98734,0.0
+A,split_40pct,1000,1000,1000,500,0.979502,0.969551,0.988206,0.0
+B,split_40pct,1000,1000,1000,500,0.984368,0.976198,0.991035,0.0
+A,split_random_homolog,1000,1000,1000,500,0.994392,0.989135,0.998308,0.041
+B,split_random_homolog,1000,1000,1000,500,0.992304,0.987649,0.995929,0.041
