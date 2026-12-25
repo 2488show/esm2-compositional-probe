@@ -119,13 +119,13 @@ def _select_layers_only() -> dict:
                 "layer": int(L),
                 "n_trainval": int(len(sub)),
                 "best_alpha": float(alpha),
-                "cv_mean_auroc": round(float(cv_auc), 6),
+                "cv_auc": round(float(cv_auc), 6),
             })
             print(f"[SCAN] Probe {probe} L{L:2d} | alpha={alpha:g} | 5-fold CV AUROC={cv_auc:.6f}")
             if cv_auc > best_cv:
                 best_cv = float(cv_auc)
                 best_L = int(L)
-                best_details[probe] = {"layer": int(L), "best_alpha": float(alpha), "cv_mean_auroc": round(float(cv_auc), 6)}
+                best_details[probe] = {"layer": int(L), "best_alpha": float(alpha), "cv_auc": round(float(cv_auc), 6)}
         frozen[probe] = int(best_L)
 
     pd.DataFrame(scan_rows).to_csv(LAYER_SCAN_CSV, index=False)
@@ -160,7 +160,7 @@ def _build_feature_matrices(df: pd.DataFrame, model_key: str, t5_h5: Path | None
 
 def _esm2_expanded_alpha_sensitivity(dev_df: pd.DataFrame, te_df: pd.DataFrame, splits: dict) -> list[dict]:
     """Exploratory sensitivity: re-fit ESM-2 L8 probes with expanded alpha grid {0.01..10000}."""
-    esm_dev_h5, esm_test_h5 = _main_h5_paths()
+    esm_dev_h5, esm_test_h5, _, _ = _main_h5_paths()
     tr_set = set(splits["splits"]["main"]["trainval"])
     va_set = set(splits["splits"]["main"]["val_holdout"])
     te_ab_accs = list(splits["test_AB"]["AB"])
@@ -197,7 +197,7 @@ def _esm2_expanded_alpha_sensitivity(dev_df: pd.DataFrame, te_df: pd.DataFrame, 
                 "probe": probe,
                 "alpha_grid": tag,
                 "best_alpha": float(rr["best_alpha"]),
-                "cv_mean_auroc": round(float(rr["cv_mean_auroc"]), 6),
+                "cv_auc": round(float(rr["cv_auc"]), 6),
                 "test_AB_vs_Neither_auroc": round(float(rr["auroc"]), 4),
                 "test_ci_lo": round(float(rr["ci_low"]), 4),
                 "test_ci_hi": round(float(rr["ci_high"]), 4),
@@ -247,7 +247,7 @@ def run_full_eval() -> None:
                 "pipe": res["pipe"],
                 "best_alpha": float(res["best_alpha"]),
                 "threshold": float(res["threshold"]),
-                "cv_mean_auroc": float(res["cv_mean_auroc"]),
+                "cv_auc": float(res["cv_auc"]),
                 "layer": L,
             }
             if mk == "MAIN_prott5":
@@ -256,9 +256,9 @@ def run_full_eval() -> None:
                     "layer": L,
                     "best_alpha": float(res["best_alpha"]),
                     "threshold": float(res["threshold"]),
-                    "cv_mean_auroc": float(res["cv_mean_auroc"]),
+                    "cv_auc": float(res["cv_auc"]),
                 }
-                print(f"[FIT] MAIN_prott5 Probe {probe} L{L} | alpha={res['best_alpha']:g} | CV={res['cv_mean_auroc']:.5f} | thr={res['threshold']:.3f}")
+                print(f"[FIT] MAIN_prott5 Probe {probe} L{L} | alpha={res['best_alpha']:g} | CV={res['cv_auc']:.5f} | thr={res['threshold']:.3f}")
 
     joblib.dump(saved_joblib, FROZEN_PROBES_PATH)
 

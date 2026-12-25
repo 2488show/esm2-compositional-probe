@@ -153,7 +153,7 @@ def main() -> None:
 
     # 3. Citation integrity (main + SI, ZERO unused bib entries)
     bib_keys = set(re.findall(r"@\w+\s*\{\s*([^,\s]+)\s*,", bib))
-    assert len(bib_keys) == 31, f"Expected exactly 31 cleaned refs.bib entries, found {len(bib_keys)}"
+    assert len(bib_keys) == 34, f"Expected exactly 34 cleaned refs.bib entries, found {len(bib_keys)}"
     assert "belrose2023leace" in bib_keys, "Missing belrose2023leace in refs.bib!"
     no_url_doi = []
     for ent in re.split(r"(?=@\w+\s*\{)", bib):
@@ -212,8 +212,8 @@ def main() -> None:
     assert [int(x) for x in re.findall(r"\\label\{tab:(\d+)\}", tex)] == [1, 2, 3], "Main TeX tables != 1..3"
     assert [int(x) for x in re.findall(r"\\label\{fig:(\d+)\}", tex)] == [1, 2, 3], "Main TeX figs != 1..3"
 
-    assert re.findall(r"^\*\*Table (S\d+)\.\*\*", si_md, flags=re.M) == [f"S{i}" for i in range(1, 9)], "SI MD tables != S1..S8"
-    assert re.findall(r"\\label\{tab:(S\d+)\}", si_tex) == [f"S{i}" for i in range(1, 9)], "SI TeX tables != S1..S8"
+    assert re.findall(r"^\*\*Table (S\d+)\.\*\*", si_md, flags=re.M) == [f"S{i}" for i in range(1, 10)], "SI MD tables != S1..S9"
+    assert re.findall(r"\\label\{tab:(S\d+)\}", si_tex) == [f"S{i}" for i in range(1, 10)], "SI TeX tables != S1..S9"
     assert re.findall(r"\\label\{fig:(S\d+)\}", si_tex) == ["S1", "S2", "S3"], "SI TeX figs != S1..S3"
 
     for stem in (
@@ -235,13 +235,14 @@ def main() -> None:
 
     # 6. Privacy/path check
     im = json.loads(metrics_path.read_text(encoding="utf-8"))
-    for k in ("final_metrics", "b8_hydro", "ext_step1", "ext_gradient", "ext_erasure"):
+    for k in ("final_metrics", "b8_hydro", "ext_step1", "ext_gradient", "ext_erasure", "stage9_t5"):
         assert k in im, f"Missing key in injected_metrics.json: {k}"
     home_prefix = "/" + "Users/"
     check_files = [
         metrics_path, md_path, tex_path, si_md_path, si_tex_path,
         *sorted((PAPER_DIR.parent / "results" / "stage8_revision").glob("*.json")),
         *sorted((PAPER_DIR.parent / "results" / "extension").rglob("*.json")),
+        *sorted((PAPER_DIR.parent / "results" / "stage9_t5").glob("*.json")),
     ]
     for check_p in check_files:
         assert home_prefix not in check_p.read_text(encoding="utf-8"), f"Local user-home path leaked into {check_p.name}!"

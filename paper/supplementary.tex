@@ -46,6 +46,15 @@ Closed-form \textbf{LEACE} \citep{belrose2023leace} constructs the minimal-disto
 \item \textbf{Extension code-audit verification (\texttt{ext\_\allowbreak{}step3\_\allowbreak{}gradient.py}, \texttt{ext\_\allowbreak{}step4\_\allowbreak{}erasure.py}):} In \texttt{ext\_\allowbreak{}step3\_\allowbreak{}gradient.py}, \texttt{MAIN} and all four baseline tiers share identical \texttt{exp.run\_\allowbreak{}probe()} 5-fold \texttt{StratifiedGroupKFold} selection and paired cluster-bootstrap draws; \texttt{CARBOHYD\_\allowbreak{}Nlinked} \texttt{Context} (37-D) strictly excludes SP, TM, and localization annotations. In the secondary \texttt{COILED $\times$ TM} 5-fold CV sensitivity check, \texttt{alpha} was fixed at \texttt{100.0} (ESM-2) and \texttt{1.0} (\texttt{Context}), and \texttt{span\_\allowbreak{}frac\_\allowbreak{}adjusted\_\allowbreak{}probe} adds the annotated \texttt{span\_\allowbreak{}frac} strictly as a diagnostic dilution covariate rather than a predictive baseline. In \texttt{ext\_\allowbreak{}step4\_\allowbreak{}erasure.py}, closed-form binary LEACE (\texttt{fit\_\allowbreak{}leace\_\allowbreak{}binary}) and all direction vectors (\texttt{w\_\allowbreak{}res}, \texttt{w\_\allowbreak{}hydro}, \texttt{w\_\allowbreak{}perm}, \texttt{w\_\allowbreak{}resid}) are fit strictly on \texttt{trainval} tokens (\texttt{400} proteins; zero cluster overlap with \texttt{val\_\allowbreak{}holdout}), while Phase 4B erasure evaluates strictly on held-out \texttt{val\_\allowbreak{}holdout} clusters (\texttt{n = 500} \texttt{TM} / \texttt{n = 495} \texttt{SP}); saved checkpoints (\texttt{checkpoint\_\allowbreak{}TM.csv}: \texttt{27,500} rows; \texttt{checkpoint\_\allowbreak{}SP.csv}: \texttt{27,225} rows) reproduce \texttt{erasure\_\allowbreak{}summary.csv}, \texttt{erasure\_\allowbreak{}dose\_\allowbreak{}response.csv}, and \texttt{erasure\_\allowbreak{}random\_\allowbreak{}controls.csv} identically (\texttt{0.00e+00} discrepancy).
 \end{itemize}
 
+\section{Stage 9 Cross-Family Replication: ProtT5-XL-U50 Protocol and Verification}
+
+\begin{itemize}
+\item \textbf{Temporal freeze \& protocol (\texttt{stage9\_\allowbreak{}prereg\_\allowbreak{}t5.md}):} Prior to downloading or extracting ProtT5-XL weights, \texttt{stage9\_\allowbreak{}prereg\_\allowbreak{}t5.md} was committed (\texttt{a7958dc}; OSF online upload scheduled next morning); pipeline code and T1--T5 tests were committed (\texttt{e5da533}); \texttt{main.trainval} layer selection froze \textbf{\texttt{A = L6/\allowbreak{}24} (\texttt{alpha = 1000}, CV \texttt{0.980324}) and \texttt{B = L6/\allowbreak{}24} (\texttt{alpha = 100}, CV \texttt{0.986432})} and was committed (\texttt{6bce634}) strictly before \texttt{test\_\allowbreak{}AB} evaluation.
+\item \textbf{Tokenizer \& T1--T5 verification (\texttt{results/\allowbreak{}stage9\_\allowbreak{}t5/\allowbreak{}tests.txt}):} \texttt{T5Tokenizer(legacy=True)} with \texttt{[UZOB] -> X}, space-separated residues, trailing \texttt{</\allowbreak{}s>} only (\texttt{sentencepiece==0.2.3}, \texttt{protobuf==7.37.1}, Deviation \#8). T1 (\texttt{100/\allowbreak{}100} exact IDs), T2 (\texttt{max\_\allowbreak{}abs\_\allowbreak{}err = 0.000e+00}), T3 (CPU vs MPS \texttt{fp32}: \texttt{max\_\allowbreak{}abs\_\allowbreak{}diff <= 1.221e-04}, \texttt{min\_\allowbreak{}cos >= 0.99999988}; truncation \texttt{L6}/\texttt{L12}/\texttt{L24} exact \texttt{0.000e+00}), and T4 (zero NaN/all-zero, \texttt{1024}-D, \texttt{load\_\allowbreak{}h5\_\allowbreak{}aligned} exact) all passed. T5 (ESM-2 20-seq CPU fp32 vs Colab T4 reference cache) passed \texttt{atol=1e-5} at \texttt{L0} (\texttt{1.490e-08}) with expected cross-device kernel rounding at \texttt{L8}---\texttt{L33} (\texttt{<= 1.984e-04}, \texttt{min\_\allowbreak{}cos >= 0.99999964}, accepted by user in Deviation \#9).
+\item \textbf{Colab T4 \texttt{fp16 -> fp32} safety fallback (\texttt{parity\_\allowbreak{}t4\_\allowbreak{}vs\_\allowbreak{}mps\_\allowbreak{}fp32.json}):} Running \texttt{float16} on Tesla T4 triggered \texttt{NaN/\allowbreak{}Inf} overflow on unnormalized intermediate layers \texttt{L12} and \texttt{L18} (while \texttt{L24} post-norm stayed finite); our automated gate immediately fell back to \texttt{float32} (\texttt{max\_\allowbreak{}abs\_\allowbreak{}diff = 2.980e-08} \texttt{L0}, \texttt{7.629e-06} \texttt{L6}, \texttt{6.104e-05} \texttt{L12}, \texttt{1.221e-04} \texttt{L18}, \texttt{2.291e-07} \texttt{L24}; \texttt{min\_\allowbreak{}cos >= 0.99999988} vs local M2 MPS \texttt{fp32}).
+\item \textbf{Complete metrics, 5-seed stability \& ESM-2 \texttt{alpha} sensitivity:} See Table S9 (\texttt{E1}---\texttt{E4}, bleed, \texttt{cos(w\_\allowbreak{}A, w\_\allowbreak{}B) = 0.3283}, exploratory ESM-2 expanded \texttt{alpha} grid). Five-seed \texttt{test\_\allowbreak{}AB} \texttt{E3} / \texttt{E1} ranges on ProtT5-XL: Probe A \texttt{0.9867}---\texttt{0.9873} / \texttt{0.8687}---\texttt{0.8897}; Probe B \texttt{0.9775}---\texttt{0.9818} / \texttt{0.9059}---\texttt{0.9146}. Note: direct \texttt{GS}-edit artifact AUROC on \texttt{Neither} alone was \texttt{0.5362}/\texttt{0.4800} (A) and \texttt{0.3300}/\texttt{0.3817} (B), confirming no positive \texttt{GS}-artifact inflation.
+\end{itemize}
+
 \begin{figure}[htbp]
 \centering
 \includegraphics[width=0.97\textwidth]{figures/fig2_leakage_controls.pdf}
@@ -340,6 +349,61 @@ SP & Control: rand\_iso & 20 dirs & -0.00004 & min=-0.00083, max=+0.00057 & P95(
 SP & Control: rand\_orth & 20 dirs & +0.00004 & min=-0.00067, max=+0.00044 & P95(|x|)=0.00045 & random direction null \\
 TM & Control: rand\_iso & 20 dirs & -0.00005 & min=-0.00100, max=+0.00053 & P95(|x|)=0.00100 & random direction null \\
 TM & Control: rand\_orth & 20 dirs & -0.00001 & min=-0.00073, max=+0.00044 & P95(|x|)=0.00054 & random direction null \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Complete ProtT5-XL-U50 cross-family replication summary (Rostlab/prot\_t5\_xl\_half\_uniref50-enc @ 94a6abc0, Colab T4 float32 after fp16 L12/L18 overflow fallback; frozen A=L6, B=L6; pre-specified verdict: FULL\_REPLICATION) plus exploratory ESM-2 L8 expanded alpha-grid sensitivity.}
+\label{tab:S9}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lclrrl}
+\toprule
+Analysis & Probe & Endpoint / Condition & n\_pos / n\_neg & AUROC [95\% CI] & $\Delta$ / Note \\
+\midrule
+Layer scan & A & L0, $\alpha$=100 & 4000 & 0.8541 (CV) & 5-fold trainval \\
+Layer scan & A & L6 (frozen), $\alpha$=1000 & 4000 & 0.9803 (CV) & 5-fold trainval \\
+Layer scan & A & L12, $\alpha$=100 & 4000 & 0.9786 (CV) & 5-fold trainval \\
+Layer scan & A & L18, $\alpha$=1000 & 4000 & 0.9769 (CV) & 5-fold trainval \\
+Layer scan & A & L24, $\alpha$=100 & 4000 & 0.9775 (CV) & 5-fold trainval \\
+Layer scan & B & L0, $\alpha$=0.01 & 4000 & 0.7681 (CV) & 5-fold trainval \\
+Layer scan & B & L6 (frozen), $\alpha$=100 & 4000 & 0.9864 (CV) & 5-fold trainval \\
+Layer scan & B & L12, $\alpha$=100 & 4000 & 0.9855 (CV) & 5-fold trainval \\
+Layer scan & B & L18, $\alpha$=100 & 4000 & 0.9829 (CV) & 5-fold trainval \\
+Layer scan & B & L24, $\alpha$=100 & 4000 & 0.9815 (CV) & 5-fold trainval \\
+E1/E2 opt 50/50 & A & AB\_vs\_B\_only\_val (MAIN\_prott5) & 449 / 449 & 0.8990 [0.8774, 0.9200] & --- \\
+E1/E2 opt 50/50 & A & AB\_vs\_B\_only\_val (B8\_hydro\_window) & 449 / 449 & 0.8156 [0.7874, 0.8440] & MAIN$-$base=+0.0834 [+0.0601, +0.1061] \\
+E1/E2 opt 50/50 & A & AB\_vs\_B\_only\_val (B2\_composition) & 449 / 449 & 0.7207 [0.6877, 0.7515] & MAIN$-$base=+0.1783 [+0.1415, +0.2154] \\
+E1/E2 opt 50/50 & A & AB\_vs\_B\_only\_val (B3\_shuffle\_T5) & 449 / 449 & 0.7165 [0.6818, 0.7492] & MAIN$-$base=+0.1825 [+0.1469, +0.2211] \\
+E1/E2 opt 50/50 & B & AB\_vs\_A\_only\_val (MAIN\_prott5) & 456 / 456 & 0.8712 [0.8468, 0.8943] & --- \\
+E1/E2 opt 50/50 & B & AB\_vs\_A\_only\_val (B8\_hydro\_window) & 456 / 456 & 0.7629 [0.7319, 0.7947] & MAIN$-$base=+0.1083 [+0.0778, +0.1401] \\
+E1/E2 opt 50/50 & B & AB\_vs\_A\_only\_val (B2\_composition) & 456 / 456 & 0.5519 [0.5153, 0.5870] & MAIN$-$base=+0.3192 [+0.2738, +0.3636] \\
+E1/E2 opt 50/50 & B & AB\_vs\_A\_only\_val (B3\_shuffle\_T5) & 456 / 456 & 0.6799 [0.6453, 0.7147] & MAIN$-$base=+0.1913 [+0.1551, +0.2297] \\
+E3 AB vs Nte & A & full (MAIN\_prott5) & 1658 / 500 & 0.9869 [0.9792, 0.9932] & --- \\
+E3 AB vs Nte & A & full (B8\_hydro\_window) & 1658 / 500 & 0.9860 [0.9800, 0.9910] & MAIN$-$B8=+0.0009 [-0.0040, +0.0053] \\
+E3 bleed & A & other 1-feat vs Nval & 500 / 500 & 0.9486 [0.9323, 0.9641] & >thr=90.2\% \\
+E3 AB vs Nte & B & full (MAIN\_prott5) & 1658 / 500 & 0.9793 [0.9713, 0.9863] & --- \\
+E3 AB vs Nte & B & full (B8\_hydro\_window) & 1658 / 500 & 0.9707 [0.9610, 0.9790] & MAIN$-$B8=+0.0086 [+0.0009, +0.0172] \\
+E3 bleed & B & other 1-feat vs Nval & 500 / 500 & 0.7578 [0.7279, 0.7872] & >thr=20.8\% \\
+E4 GS excision & A & orig\_AB vs B\_only\_val & 1631 / 500 & 0.8899 [0.8737, 0.9058] & drop=+0.0000 [+0.0000, +0.0000] \\
+E4 GS excision & A & sham\_ab\_gs vs B\_only\_val & 1631 / 500 & 0.8943 [0.8780, 0.9101] & drop=-0.0044 [-0.0061, -0.0027] \\
+E4 GS excision & A & excise\_SP\_gs vs B\_only\_val & 1631 / 500 & 0.7557 [0.7314, 0.7806] & drop=+0.1342 [+0.1225, +0.1455] \\
+E4 GS excision & A & excise\_TM\_gs vs B\_only\_val & 1631 / 500 & 0.4267 [0.3970, 0.4582] & drop=+0.4632 [+0.4391, +0.4870] \\
+E4 GS excision & A & excise\_BOTH\_gs vs B\_only\_val & 1631 / 500 & 0.1169 [0.1003, 0.1335] & drop=+0.7730 [+0.7531, +0.7917] \\
+E4 GS excision & A & excise\_BOTH\_gs vs Neither\_gs\_both\_len & 1631 / 500 & 0.7831 [0.7592, 0.8049] & drop=+0.2123 [+0.1911, +0.2358] \\
+E4 GS excision & B & orig\_AB vs A\_only\_val & 1631 / 500 & 0.9135 [0.8966, 0.9283] & drop=+0.0000 [+0.0000, +0.0000] \\
+E4 GS excision & B & sham\_ab\_gs vs A\_only\_val & 1631 / 500 & 0.9246 [0.9092, 0.9384] & drop=-0.0111 [-0.0138, -0.0087] \\
+E4 GS excision & B & excise\_SP\_gs vs A\_only\_val & 1631 / 500 & 0.6038 [0.5740, 0.6320] & drop=+0.3097 [+0.2893, +0.3304] \\
+E4 GS excision & B & excise\_TM\_gs vs A\_only\_val & 1631 / 500 & 0.9330 [0.9182, 0.9461] & drop=-0.0195 [-0.0251, -0.0145] \\
+E4 GS excision & B & excise\_BOTH\_gs vs A\_only\_val & 1631 / 500 & 0.5170 [0.4875, 0.5449] & drop=+0.3965 [+0.3738, +0.4185] \\
+E4 GS excision & B & excise\_BOTH\_gs vs Neither\_gs\_both\_len & 1631 / 500 & 0.8220 [0.8015, 0.8407] & drop=+0.1701 [+0.1526, +0.1895] \\
+ESM-2 $\alpha$ sens. & A & orig\_0.01\_100 ($\alpha$*=100) & opp 449 & 0.9822 (E3) & opp=0.9016 \\
+ESM-2 $\alpha$ sens. & A & expanded\_0.01\_10000 ($\alpha$*=1000) & opp 449 & 0.9840 (E3) & opp=0.9357 \\
+ESM-2 $\alpha$ sens. & B & orig\_0.01\_100 ($\alpha$*=100) & opp 456 & 0.9810 (E3) & opp=0.8549 \\
+ESM-2 $\alpha$ sens. & B & expanded\_0.01\_10000 ($\alpha$*=1000) & opp 456 & 0.9840 (E3) & opp=0.8808 \\
 \bottomrule
 \end{tabular}%
 }

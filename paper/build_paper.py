@@ -29,6 +29,7 @@ S8_DIR = ROOT / "results" / "stage8_revision"
 EXT_DIR = ROOT / "results" / "extension"
 EXT_GRAD_DIR = EXT_DIR / "gradient"
 EXT_ERAS_DIR = EXT_DIR / "erasure"
+S9_DIR = ROOT / "results" / "stage9_t5"
 DATA_DIR = ROOT / "data"
 
 
@@ -189,6 +190,16 @@ def load_all_metrics() -> dict:
     eras_rep = json.loads((EXT_ERAS_DIR / "erasure_report.json").read_text(encoding="utf-8"))
     gate42 = json.loads((EXT_ERAS_DIR / "direction_validation_gate42.json").read_text(encoding="utf-8"))
 
+    # Stage 9 ProtT5-XL replication
+    s9_scan = pd.read_csv(S9_DIR / "layer_scan.csv")
+    s9_frozen = json.loads((S9_DIR / "frozen_layers.json").read_text(encoding="utf-8"))
+    s9_e12 = pd.read_csv(S9_DIR / "e1_e2_opposing.csv")
+    s9_e3 = pd.read_csv(S9_DIR / "e3_continuity_and_bleed.csv")
+    s9_e4 = pd.read_csv(S9_DIR / "e4_ab_excision.csv")
+    s9_seeds = pd.read_csv(S9_DIR / "five_seed_stability.csv")
+    s9_esm_a = pd.read_csv(S9_DIR / "esm2_alpha_grid_sensitivity.csv")
+    s9_rec = json.loads((S9_DIR / "run_record.json").read_text(encoding="utf-8"))
+
     perm_summary = {}
     for p, g in perm.groupby("probe"):
         v = g["auroc"].to_numpy(dtype=float)
@@ -289,6 +300,16 @@ def load_all_metrics() -> dict:
             "random_controls": eras_rand.to_dict(orient="records"),
             "report": eras_rep,
             "gate42": gate42,
+        },
+        "stage9_t5": {
+            "layer_scan": s9_scan.to_dict(orient="records"),
+            "frozen_layers": s9_frozen,
+            "e1_e2": s9_e12.to_dict(orient="records"),
+            "e3": s9_e3.to_dict(orient="records"),
+            "e4": s9_e4.to_dict(orient="records"),
+            "five_seed": s9_seeds.to_dict(orient="records"),
+            "esm2_alpha_sens": s9_esm_a.to_dict(orient="records"),
+            "run_record": s9_rec,
         },
         "_row": {
             "b5_A_main": row_dict(b5, probe="A", baseline="MAIN_esm2_650M"),
@@ -847,6 +868,34 @@ def generate() -> None:
         "S8", "S8", tight=True,
     )
 
+    # Table S9: Stage 9 ProtT5-XL cross-family replication summary (layer scan, E1-E4, bleed, ESM-2 alpha sensitivity)
+    ts9_hdr = ["Analysis", "Probe", "Endpoint / Condition", "n_pos / n_neg", "AUROC [95% CI]", "Δ / Note"]
+    ts9_rows = []
+    for x in m["stage9_t5"]["layer_scan"]:
+        sel_mark = " (frozen)" if int(x["layer"]) == int(m["stage9_t5"]["frozen_layers"]["frozen_layer"][x["probe"]]) else ""
+        ts9_rows.append(["Layer scan", x["probe"], f"L{int(x['layer'])}{sel_mark}, α={float(x['best_alpha']):g}", str(int(x["n_trainval"])), f"{f4(x['cv_mean_auroc'])} (CV)", "5-fold trainval"])
+    for x in m["stage9_t5"]["e1_e2"]:
+        if x["regime"] == "optimal_50_50" and x["model"] in ("MAIN_prott5", "B8_hydro_window", "B2_composition", "B3_shuffle_T5"):
+            ds = "—" if pd.isna(x["diff_main_minus_base"]) else f"MAIN−base={sf4(x['diff_main_minus_base'])} [{sf4(x['diff_ci_lo'])}, {sf4(x['diff_ci_hi'])}]"
+            ts9_rows.append(["E1/E2 opt 50/50", x["probe"], f"{x['comparison']} ({x['model']})", f"{int(x['n_pos'])} / {int(x['n_neg'])}", f"{f4(x['auroc'])} [{f4(x['ci_lo'])}, {f4(x['ci_hi'])}]", ds])
+    for x in m["stage9_t5"]["e3"]:
+        if x["endpoint"] == "E3_bleed_other_vs_Nval":
+            ts9_rows.append(["E3 bleed", x["probe"], "other 1-feat vs Nval", f"{int(x['n_pos'])} / {int(x['n_neg'])}", f"{f4(x['auroc'])} [{f4(x['ci_lo'])}, {f4(x['ci_hi'])}]", f">thr={float(x['pos_gt_thr_pct']):.1f}%"])
+        elif x["regime"] == "full" and x["model"] in ("MAIN_prott5", "B8_hydro_window"):
+            ds = "—" if pd.isna(x["diff_main_minus_base"]) else f"MAIN−B8={sf4(x['diff_main_minus_base'])} [{sf4(x['diff_ci_lo'])}, {sf4(x['diff_ci_hi'])}]"
+            ts9_rows.append(["E3 AB vs Nte", x["probe"], f"full ({x['model']})", f"{int(x['n_pos'])} / {int(x['n_neg'])}", f"{f4(x['auroc'])} [{f4(x['ci_lo'])}, {f4(x['ci_hi'])}]", ds])
+    for x in m["stage9_t5"]["e4"]:
+        if (x["neg_group"] in ("B_only_val", "A_only_val") and x["arm"] in ("orig_AB", "sham_ab_gs", "excise_TM_gs", "excise_SP_gs", "excise_BOTH_gs")) or (x["neg_group"] == "Neither_gs_both_len"):
+            ds = "—" if pd.isna(x["delta_orig_minus_arm"]) else f"drop={sf4(x['delta_orig_minus_arm'])} [{sf4(x['delta_ci_lo'])}, {sf4(x['delta_ci_hi'])}]"
+            ts9_rows.append(["E4 GS excision", x["probe"], f"{x['arm']} vs {x['neg_group']}", f"{int(x['n_pos'])} / {int(x['n_neg'])}", f"{f4(x['auroc'])} [{f4(x['ci_lo'])}, {f4(x['ci_hi'])}]", ds])
+    for x in m["stage9_t5"]["esm2_alpha_sens"]:
+        ts9_rows.append(["ESM-2 α sens.", x["probe"], f"{x['alpha_grid']} (α*={float(x['best_alpha']):g})", f"opp {int(x['opposing_opt50_n_pairs'])}", f"{f4(x['test_AB_vs_Neither_auroc'])} (E3)", f"opp={f4(x['opposing_opt50_auroc'])}"])
+    ts9_md, ts9_tex = build_table_md_and_tex(
+        ts9_hdr, ts9_rows, "lclrrl",
+        "Complete ProtT5-XL-U50 cross-family replication summary (Rostlab/prot_t5_xl_half_uniref50-enc @ 94a6abc0, Colab T4 float32 after fp16 L12/L18 overflow fallback; frozen A=L6, B=L6; pre-specified verdict: FULL_REPLICATION) plus exploratory ESM-2 L8 expanded alpha-grid sensitivity.",
+        "S9", "S9", tight=True,
+    )
+
     # ==================== RENDER MAIN PAPER (TARGET 8-10 PAGES) ====================
 
     def render_main(mode: str) -> str:
@@ -917,24 +966,26 @@ bibliography: refs.bib
 
         # Abstract: STRICTLY <= 200 words, findings first then limitations, NO 'preregistered'/'leakage-controlled'
         abs_body = (
-            f"Linear probing of frozen protein language models (PLMs) routinely reports near-perfect accuracy "
-            f"on dual-feature protein annotations, yet high scores against background negatives conflate shallow "
-            f"biophysical shortcuts, label circularity, and cross-feature bleed. We audit ESM-2 `650M` (layer 8) "
-            f"across three pure-30%-cluster four-quadrant benchmarks. First, on `TM {times} SP` (`1,658` vs `500`), "
-            f"AUROCs of `{f4(pA['auroc'])}` and `{f4(pB['auroc'])}` fail to beat a 10-feature Kyte–Doolittle baseline "
-            f"(`{f4(b8At['b8_auroc'])}`) or ESM-2 `8M` (`{f4(r['ms_8M_A']['test_auroc'])}`), suffer `{pct1(1 - eco['test_AB_TM']['frac_exp'])}`/"
-            f"`{pct1(1 - eco['test_AB_SP']['frac_exp'])}` non-experimental labels, and bleed across classes "
-            f"(`{f4(r['w5_bleed_A_m']['auroc'])}`/`{f4(r['w5_bleed_B_m']['auroc'])}`); opposing-class `50/50` controls "
-            f"recover `+{f4(gap_op_A)}`/`+{f4(gap_op_B)}` margins. Second, in an OSF-registered extension "
-            f"(`https://osf.io/kxhsp/overview`), `CARBOHYD_Nlinked` (`n = 2,737`; experimental `ECO:0000269` `n = 245`) "
-            f"beats Context on `AB vs Neither` (`{sf4(r['gp_carb_A']['delta_vs_context'])}`) yet collapses under opposing "
-            f"`AB vs SP_only` (`{f4(r['gb_carb_A_opp']['auroc'])}` vs `0.8294`, `{minus}0.1946`), exposing secretory hitchhiking; "
-            f"`COILED {times} TM` (`n = 409`, `95.84%` predicted) avoids bleed (`{f4(r['gb_coil_A_raw']['auroc'])}`/`{f4(r['gb_coil_B_raw']['auroc'])}`) "
-            f"but ties Context on opposing controls. Third, layer-8 LEACE erasure (residue direction `w_res`, because "
-            f"`cos(w_mean, w_res) <= 0.027`) places `TM` (`{sf5(r['er_TM_leace']['mean_ddlogp'])}`) and `SP` "
-            f"(`{sf5(r['er_SP_leace']['mean_ddlogp'])}`, monotonic `ρ = {minus}1.00`) inside the `±0.03` nats/token bystander band. "
-            f"Limitations include a locally timestamped initial `TM {times} SP` plan with one validation override, "
-            f"predictor-derived labels, and 25 downstream layers able to reconstruct erased signals.\n"
+            f"Linear probing of protein language models (PLMs) routinely reports near-perfect accuracy "
+            f"on dual-feature annotations, yet background negatives (`AB vs Neither`) conflate biophysical "
+            f"shortcuts, label circularity, and cross-feature bleed. We audit ESM-2 `650M` (layer 8) across "
+            f"three pure-30%-cluster benchmarks. First, on `TM {times} SP` (`1,658` vs `500`), AUROCs of "
+            f"`{f4(pA['auroc'])}` and `{f4(pB['auroc'])}` fail to beat a 10-feature Kyte–Doolittle baseline "
+            f"(`{f4(b8At['b8_auroc'])}`) or ESM-2 `8M` (`{f4(r['ms_8M_A']['test_auroc'])}`), rely on "
+            f"`{pct1(1 - eco['test_AB_TM']['frac_exp'])}`/`{pct1(1 - eco['test_AB_SP']['frac_exp'])}` "
+            f"non-experimental labels, and bleed across classes (`{f4(r['w5_bleed_A_m']['auroc'])}`/"
+            f"`{f4(r['w5_bleed_B_m']['auroc'])}`); opposing-class `50/50` controls recover "
+            f"`+{f4(gap_op_A)}`/`+{f4(gap_op_B)}` margins, fully replicated in ProtT5-XL (`L6/24`). "
+            f"Second, in an OSF extension (`https://osf.io/kxhsp/overview`), `CARBOHYD_Nlinked` "
+            f"(`n = 2,737`; `ECO:0000269` `n = 245`) beats Context on `AB vs Neither` "
+            f"(`{sf4(r['gp_carb_A']['delta_vs_context'])}`) yet collapses under `AB vs SP_only` "
+            f"(`{f4(r['gb_carb_A_opp']['auroc'])}` vs `0.8294`, `{minus}0.1946`), exposing secretory hitchhiking; "
+            f"`COILED {times} TM` (`n = 409`, `95.84%` predicted) avoids bleed (`{f4(r['gb_coil_A_raw']['auroc'])}`/"
+            f"`{f4(r['gb_coil_B_raw']['auroc'])}`) but ties Context. Third, layer-8 LEACE erasure "
+            f"(`w_res`, `cos <= 0.027`) places `TM` (`{sf5(r['er_TM_leace']['mean_ddlogp'])}`) and `SP` "
+            f"(`{sf5(r['er_SP_leace']['mean_ddlogp'])}`, `ρ = {minus}1.00`) inside the `±0.03` nats/token "
+            f"bystander band. Limitations: locally timestamped initial plan, predictor-derived labels, "
+            f"and 25 downstream layers able to reconstruct erased signals.\n"
         )
         if mode == "md":
             parts.append("## Abstract\n\n" + abs_body)
@@ -993,6 +1044,16 @@ At `α = 1.0` (Table 3, Figure 3), **both features fell strictly inside the prer
         parts.append(tbl[3] + "\n")
         parts.append(fig_ref(3, "fig3_leace_erasure", "Act III OSF-registered Layer-8 LEACE erasure (Colab T4, Gate 4.2 parity Δ=+0.0000): α=1.0 ΔΔlogp across LEACE, Rank-1, and control directions with ±0.03 bystander band and Gate 4.2 inset (Panel A); dose–response curves across α ∈ {0, 0.5, 1.0, 1.5, 2.0} showing monotonic SP LEACE (ρ=−1.00) vs null TM LEACE (Panel B)."))
 
+        s9r = m["stage9_t5"]["run_record"]
+        s9_e2 = s9r["e2_summary"]
+        s9_e4 = s9r["e4_summary"]
+        s9_e1_rows = {(x["probe"], x["regime"], x["model"]): x for x in m["stage9_t5"]["e1_e2"]}
+        s9_e3_rows = {(x["probe"], x["endpoint"], x["regime"], x["model"]): x for x in m["stage9_t5"]["e3"]}
+        parts.append(sec(3, "3.4 ", "Cross-Family Replication with ProtT5-XL"))
+        parts.append(f"""To test whether these conclusions generalize beyond ESM-2, we replicated the `TM {times} SP` audit using the encoder of **ProtT5-XL-U50** (`Rostlab/prot_t5_xl_half_uniref50-enc` @ `94a6abc0`, 24 layers, `d = 1024` {citep(['elnaggar2022prottrans'])}) on identical `data/splits.json` partitions with pre-specified endpoints (`stage9_prereg_t5.md`; Colab T4 `float32` after `fp16` triggered `L12`/`L18` overflow, `min_cos >= 0.99999988` vs local MPS; full details in Note S4 and Table S9). Selecting layers strictly on `main.trainval` CV froze **`A = L6/24` and `B = L6/24` (`25.0%` depth)**—matching ESM-2's **`L8/33` (`24.2%` depth)**—with nearly identical probe geometry (`cos(w_A, w_B) = {f4(s9r['cos_wA_wB']['cos_wA_wB_shared'])}`).
+
+Every core finding **fully replicated** under the pre-specified numeric criterion (`FULL_REPLICATION`; `5-seed` SD `<= 0.008`): on `E3` (`AB vs Neither`), ProtT5-XL failed to separate cleanly from `B8` (`A: {f4(s9_e3_rows[('A','E3_AB_vs_Neither','full','MAIN_prott5')]['auroc'])}` vs `0.9860`, `Δ = {sf4(s9_e3_rows[('A','E3_AB_vs_Neither','full','B8_hydro_window')]['diff_main_minus_base'])}`; `B` opt. `50/50`: `{f4(s9_e3_rows[('B','E3_AB_vs_Neither','optimal_50_50','MAIN_prott5')]['auroc'])}` vs `0.9687`), and **cross-feature bleed was even sharper on Probe A** (`B_only vs Neither`: **`{f4(s9_e3_rows[('A','E3_bleed_other_vs_Nval','val_50_50','MAIN_prott5')]['auroc'])}`**, **`{pct1(s9_e3_rows[('A','E3_bleed_other_vs_Nval','val_50_50','MAIN_prott5')]['pos_gt_thr_pct']/100)} > thr`**; Probe B: `{f4(s9_e3_rows[('B','E3_bleed_other_vs_Nval','val_50_50','MAIN_prott5')]['auroc'])}`). On primary opposing-class **`E1`/`E2` (optimal `50/50`)**, ProtT5-XL decisively beat `B8` and `B2` (**TM**: `{f4(s9_e1_rows[('A','optimal_50_50','MAIN_prott5')]['auroc'])}`, `Δ_B8 = {sf4(s9_e2['A']['B8_hydro_window']['diff'])}` [`{sf4(s9_e2['A']['B8_hydro_window']['ci_lo'])}`, `{sf4(s9_e2['A']['B8_hydro_window']['ci_hi'])}`], `Δ_B2 = {sf4(s9_e2['A']['B2_composition']['diff'])}`; **SP**: `{f4(s9_e1_rows[('B','optimal_50_50','MAIN_prott5')]['auroc'])}`, `Δ_B8 = {sf4(s9_e2['B']['B8_hydro_window']['diff'])}` [`{sf4(s9_e2['B']['B8_hydro_window']['ci_lo'])}`, `{sf4(s9_e2['B']['B8_hydro_window']['ci_hi'])}`], `Δ_B2 = {sf4(s9_e2['B']['B2_composition']['diff'])}`). On **`E4` (`AB` `GS` excision vs opposing class)**, target excision collapsed both probes (**TM**: `{f4(s9_e4['A']['target']['orig'])} → {f4(s9_e4['A']['target']['excised'])}`, drop `+{f4(s9_e4['A']['target']['drop'])}` [`+{f4(s9_e4['A']['target']['ci_lo'])}`, `+{f4(s9_e4['A']['target']['ci_hi'])}`], sham `|{f4(s9_e4['A']['sham']['drop'])}|`; **SP**: `{f4(s9_e4['B']['target']['orig'])} → {f4(s9_e4['B']['target']['excised'])}`, drop `+{f4(s9_e4['B']['target']['drop'])}` [`+{f4(s9_e4['B']['target']['ci_lo'])}`, `+{f4(s9_e4['B']['target']['ci_hi'])}`], sham `|{f4(s9_e4['B']['sham']['drop'])}|`). **Circularity caveat:** because ProtT5-XL is a backbone of SignalP 6.0 {citep(['teufel2022signalp6'])}, TMbed {citep(['bernhofer2022tmbed'])}, and DeepLoc 2.0 {citep(['thumuluri2022deeploc2'])}, its high `AB vs Neither` score reinforces rather than escapes predictor-derived `ECO:0000255` label circularity. Finally, an exploratory expanded `alpha` grid (`0.01`{dash}`10000`) on ESM-2 `L8` lifted optimal `alpha` from `100` to `1000`, raising opposing-class `50/50` AUROCs (`0.9016 → 0.9357` TM, `0.8549 → 0.8808` SP; Table S9).\n""")
+
         # 4. Discussion
         parts.append(sec(2, "4. ", "Discussion"))
         parts.append(sec(3, "4.1 ", "Four Actionable Standards for PLM Probing Benchmarks"))
@@ -1012,7 +1073,7 @@ At `α = 1.0` (Table 3, Figure 3), **both features fell strictly inside the prer
 4. **Mixed-cluster selection bias and pretraining overlap:** Discarding mixed 30% clusters removed `21.6%`{dash}`45.2%` of `AB` proteins across pairs (`78.1%` in Act I). Moreover, `30%` sequence-identity clustering does not block UniRef50 pretraining overlap {citep(['suzek2015uniref', 'bushuiev2024leakage', 'krishnan2026ood'])} (`100/100` sampled `AB` proteins present; random-vs-30% gaps `0.0122`/`0.0113`, Table S4).
 5. **Marginal sample size for `COILED {times} TM`:** Only `409` pure-cluster `AB` pairs entered testing, yielding wider CIs; results therefore rely on the unconditionally registered `5-fold` cluster-CV sensitivity check alongside the primary split.
 6. **Downstream reconstruction and linear-erasure scope:** Layer-8 LEACE erasure leaves 25 subsequent layers intact to reconstruct erased features from context or nonlinear pathways, so null or tiny shifts bound only direct linear usage at layer 8. Gate 4.2 orthogonality (`cos <= 0.027`) further required switching from `w_mean` to `w_res` (Deviation #7).
-7. **Single PLM family and readout restrictions:** Only ESM-2 (`biohub/*` mirrors) was audited; `oracle_span` pooling was omitted; `MLP-128` was untuned; and `alpha = 100` reached the top of the primary regularization grid (extended peak `1000`).
+7. **Two PLM families audited and readout restrictions:** We audited two distinct encoder families (ESM-2 and ProtT5-XL); MSA-based and structure-conditioned PLMs remain untested. On ProtT5-XL, Colab T4 `fp16` overflowed at `L12`/`L18` and auto-fell back to `fp32` (`min_cos >= 0.99999988`). `oracle_span` pooling was omitted, `MLP-128` was untuned, and initial ESM-2 `alpha = 100` hit the grid boundary (expanded peak `1000`, Table S9).
 8. **Multiplicity and seed-validation overlap:** Post-hoc Act I diagnostics (`B8`, specificity, `AB` excision) and exploratory pairs (`ActSite`, `Disulfid`, `ZnBind`) are unadjusted for multiplicity, and Act I multi-seed `val_holdout` splits overlapped layer-selection `trainval` by `78.9%`{dash}`81.2%` (only `test_AB` seed scores are independent).\n""")
 
         parts.append(sec(3, "4.3 ", "Declarations"))
@@ -1111,6 +1172,12 @@ bibliography: refs.bib
 
 - **Extension code-audit verification (`ext_step3_gradient.py`, `ext_step4_erasure.py`):** In `ext_step3_gradient.py`, `MAIN` and all four baseline tiers share identical `exp.run_probe()` 5-fold `StratifiedGroupKFold` selection and paired cluster-bootstrap draws; `CARBOHYD_Nlinked` `Context` (37-D) strictly excludes SP, TM, and localization annotations. In the secondary `COILED {times} TM` 5-fold CV sensitivity check, `alpha` was fixed at `100.0` (ESM-2) and `1.0` (`Context`), and `span_frac_adjusted_probe` adds the annotated `span_frac` strictly as a diagnostic dilution covariate rather than a predictive baseline. In `ext_step4_erasure.py`, closed-form binary LEACE (`fit_leace_binary`) and all direction vectors (`w_res`, `w_hydro`, `w_perm`, `w_resid`) are fit strictly on `trainval` tokens (`400` proteins; zero cluster overlap with `val_holdout`), while Phase 4B erasure evaluates strictly on held-out `val_holdout` clusters (`n = 500` `TM` / `n = 495` `SP`); saved checkpoints (`checkpoint_TM.csv`: `27,500` rows; `checkpoint_SP.csv`: `27,225` rows) reproduce `erasure_summary.csv`, `erasure_dose_response.csv`, and `erasure_random_controls.csv` identically (`0.00e+00` discrepancy).""" + "\n")
 
+        parts.append(sec(2, "S4. ", "Stage 9 Cross-Family Replication: ProtT5-XL-U50 Protocol and Verification"))
+        parts.append(f"""- **Temporal freeze & protocol (`stage9_prereg_t5.md`):** Prior to downloading or extracting ProtT5-XL weights, `stage9_prereg_t5.md` was committed (`a7958dc`; OSF online upload scheduled next morning); pipeline code and T1–T5 tests were committed (`e5da533`); `main.trainval` layer selection froze **`A = L6/24` (`alpha = 1000`, CV `0.980324`) and `B = L6/24` (`alpha = 100`, CV `0.986432`)** and was committed (`6bce634`) strictly before `test_AB` evaluation.
+- **Tokenizer & T1–T5 verification (`results/stage9_t5/tests.txt`):** `T5Tokenizer(legacy=True)` with `[UZOB] -> X`, space-separated residues, trailing `</s>` only (`sentencepiece==0.2.3`, `protobuf==7.37.1`, Deviation #8). T1 (`100/100` exact IDs), T2 (`max_abs_err = 0.000e+00`), T3 (CPU vs MPS `fp32`: `max_abs_diff <= 1.221e-04`, `min_cos >= 0.99999988`; truncation `L6`/`L12`/`L24` exact `0.000e+00`), and T4 (zero NaN/all-zero, `1024`-D, `load_h5_aligned` exact) all passed. T5 (ESM-2 20-seq CPU fp32 vs Colab T4 reference cache) passed `atol=1e-5` at `L0` (`1.490e-08`) with expected cross-device kernel rounding at `L8`{dash}`L33` (`<= 1.984e-04`, `min_cos >= 0.99999964`, accepted by user in Deviation #9).
+- **Colab T4 `fp16 -> fp32` safety fallback (`parity_t4_vs_mps_fp32.json`):** Running `float16` on Tesla T4 triggered `NaN/Inf` overflow on unnormalized intermediate layers `L12` and `L18` (while `L24` post-norm stayed finite); our automated gate immediately fell back to `float32` (`max_abs_diff = 2.980e-08` `L0`, `7.629e-06` `L6`, `6.104e-05` `L12`, `1.221e-04` `L18`, `2.291e-07` `L24`; `min_cos >= 0.99999988` vs local M2 MPS `fp32`).
+- **Complete metrics, 5-seed stability & ESM-2 `alpha` sensitivity:** See Table S9 (`E1`{dash}`E4`, bleed, `cos(w_A, w_B) = 0.3283`, exploratory ESM-2 expanded `alpha` grid). Five-seed `test_AB` `E3` / `E1` ranges on ProtT5-XL: Probe A `0.9867`{dash}`0.9873` / `0.8687`{dash}`0.8897`; Probe B `0.9775`{dash}`0.9818` / `0.9059`{dash}`0.9146`. Note: direct `GS`-edit artifact AUROC on `Neither` alone was `0.5362`/`0.4800` (A) and `0.3300`/`0.3817` (B), confirming no positive `GS`-artifact inflation.\n""")
+
         parts.append(fig_ref("S1", "fig2_leakage_controls", "Act I leakage and confounder controls: doubly-filtered NN at -s 7.5 with qcov >= 0.5 (A), full test_AB vs optimal 1:1 50/50 matched subset n=462 (B), and split comparison annotating the failed < 0.02 gap rule (C)."))
         parts.append(fig_ref("S2", "fig3_robustness_scaling_layers_poolings", "Exploratory ESM-2 scaling (8M beats 650M on TM; Panel A), 650M layer profile (Panel B), and L8 pooling alternatives plus untuned MLP-128 reference (Panel C)."))
         parts.append(fig_ref("S3", "fig4_extra_feature_pairs", "Exploratory B8 comparison across heterogeneous pairs (Panel A; ZnBind B8=0.331 marked as inverted-sign 0.669 and transfer FAIL) and trainval CV depth ordering without CIs (Panel B)."))
@@ -1124,6 +1191,7 @@ bibliography: refs.bib
             (ts6_md if mode == "md" else ts6_tex),
             (ts7_md if mode == "md" else ts7_tex),
             (ts8_md if mode == "md" else ts8_tex),
+            (ts9_md if mode == "md" else ts9_tex),
         ):
             parts.append(tb + "\n")
 

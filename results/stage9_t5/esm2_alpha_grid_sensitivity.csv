@@ -1,0 +1,5 @@
+probe,alpha_grid,best_alpha,cv_auc,test_AB_vs_Neither_auroc,test_ci_lo,test_ci_hi,opposing_opt50_n_pairs,opposing_opt50_auroc
+A,orig_0.01_100,100.0,0.979537,0.9822,0.9727,0.9906,449,0.9016
+A,expanded_0.01_10000,1000.0,0.981141,0.984,0.9745,0.9923,449,0.9357
+B,orig_0.01_100,100.0,0.986295,0.981,0.9736,0.9873,456,0.8549
+B,expanded_0.01_10000,1000.0,0.986784,0.984,0.9777,0.9895,456,0.8808

@@ -26,6 +26,13 @@ Closed-form **LEACE** [@belrose2023leace] constructs the minimal-distortion obli
 
 - **Extension code-audit verification (`ext_step3_gradient.py`, `ext_step4_erasure.py`):** In `ext_step3_gradient.py`, `MAIN` and all four baseline tiers share identical `exp.run_probe()` 5-fold `StratifiedGroupKFold` selection and paired cluster-bootstrap draws; `CARBOHYD_Nlinked` `Context` (37-D) strictly excludes SP, TM, and localization annotations. In the secondary `COILED × TM` 5-fold CV sensitivity check, `alpha` was fixed at `100.0` (ESM-2) and `1.0` (`Context`), and `span_frac_adjusted_probe` adds the annotated `span_frac` strictly as a diagnostic dilution covariate rather than a predictive baseline. In `ext_step4_erasure.py`, closed-form binary LEACE (`fit_leace_binary`) and all direction vectors (`w_res`, `w_hydro`, `w_perm`, `w_resid`) are fit strictly on `trainval` tokens (`400` proteins; zero cluster overlap with `val_holdout`), while Phase 4B erasure evaluates strictly on held-out `val_holdout` clusters (`n = 500` `TM` / `n = 495` `SP`); saved checkpoints (`checkpoint_TM.csv`: `27,500` rows; `checkpoint_SP.csv`: `27,225` rows) reproduce `erasure_summary.csv`, `erasure_dose_response.csv`, and `erasure_random_controls.csv` identically (`0.00e+00` discrepancy).
 
+## S4. Stage 9 Cross-Family Replication: ProtT5-XL-U50 Protocol and Verification
+
+- **Temporal freeze & protocol (`stage9_prereg_t5.md`):** Prior to downloading or extracting ProtT5-XL weights, `stage9_prereg_t5.md` was committed (`a7958dc`; OSF online upload scheduled next morning); pipeline code and T1–T5 tests were committed (`e5da533`); `main.trainval` layer selection froze **`A = L6/24` (`alpha = 1000`, CV `0.980324`) and `B = L6/24` (`alpha = 100`, CV `0.986432`)** and was committed (`6bce634`) strictly before `test_AB` evaluation.
+- **Tokenizer & T1–T5 verification (`results/stage9_t5/tests.txt`):** `T5Tokenizer(legacy=True)` with `[UZOB] -> X`, space-separated residues, trailing `</s>` only (`sentencepiece==0.2.3`, `protobuf==7.37.1`, Deviation #8). T1 (`100/100` exact IDs), T2 (`max_abs_err = 0.000e+00`), T3 (CPU vs MPS `fp32`: `max_abs_diff <= 1.221e-04`, `min_cos >= 0.99999988`; truncation `L6`/`L12`/`L24` exact `0.000e+00`), and T4 (zero NaN/all-zero, `1024`-D, `load_h5_aligned` exact) all passed. T5 (ESM-2 20-seq CPU fp32 vs Colab T4 reference cache) passed `atol=1e-5` at `L0` (`1.490e-08`) with expected cross-device kernel rounding at `L8`—`L33` (`<= 1.984e-04`, `min_cos >= 0.99999964`, accepted by user in Deviation #9).
+- **Colab T4 `fp16 -> fp32` safety fallback (`parity_t4_vs_mps_fp32.json`):** Running `float16` on Tesla T4 triggered `NaN/Inf` overflow on unnormalized intermediate layers `L12` and `L18` (while `L24` post-norm stayed finite); our automated gate immediately fell back to `float32` (`max_abs_diff = 2.980e-08` `L0`, `7.629e-06` `L6`, `6.104e-05` `L12`, `1.221e-04` `L18`, `2.291e-07` `L24`; `min_cos >= 0.99999988` vs local M2 MPS `fp32`).
+- **Complete metrics, 5-seed stability & ESM-2 `alpha` sensitivity:** See Table S9 (`E1`—`E4`, bleed, `cos(w_A, w_B) = 0.3283`, exploratory ESM-2 expanded `alpha` grid). Five-seed `test_AB` `E3` / `E1` ranges on ProtT5-XL: Probe A `0.9867`—`0.9873` / `0.8687`—`0.8897`; Probe B `0.9775`—`0.9818` / `0.9059`—`0.9146`. Note: direct `GS`-edit artifact AUROC on `Neither` alone was `0.5362`/`0.4800` (A) and `0.3300`/`0.3817` (B), confirming no positive `GS`-artifact inflation.
+
 ![Figure S1. Act I leakage and confounder controls: doubly-filtered NN at -s 7.5 with qcov >= 0.5 (A), full test_AB vs optimal 1:1 50/50 matched subset n=462 (B), and split comparison annotating the failed < 0.02 gap rule (C).](figures/fig2_leakage_controls.png)
 
 ![Figure S2. Exploratory ESM-2 scaling (8M beats 650M on TM; Panel A), 650M layer profile (Panel B), and L8 pooling alternatives plus untuned MLP-128 reference (Panel C).](figures/fig3_robustness_scaling_layers_poolings.png)
@@ -235,5 +242,50 @@ Closed-form **LEACE** [@belrose2023leace] constructs the minimal-distortion obli
 | SP | Control: rand_orth | 20 dirs | +0.00004 | min=-0.00067, max=+0.00044 | P95(|x|)=0.00045 | random direction null |
 | TM | Control: rand_iso | 20 dirs | -0.00005 | min=-0.00100, max=+0.00053 | P95(|x|)=0.00100 | random direction null |
 | TM | Control: rand_orth | 20 dirs | -0.00001 | min=-0.00073, max=+0.00044 | P95(|x|)=0.00054 | random direction null |
+
+**Table S9.** Complete ProtT5-XL-U50 cross-family replication summary (Rostlab/prot_t5_xl_half_uniref50-enc @ 94a6abc0, Colab T4 float32 after fp16 L12/L18 overflow fallback; frozen A=L6, B=L6; pre-specified verdict: FULL_REPLICATION) plus exploratory ESM-2 L8 expanded alpha-grid sensitivity.
+
+| Analysis | Probe | Endpoint / Condition | n_pos / n_neg | AUROC [95% CI] | Δ / Note |
+| --- | :---: | --- | ---: | ---: | --- |
+| Layer scan | A | L0, α=100 | 4000 | 0.8541 (CV) | 5-fold trainval |
+| Layer scan | A | L6 (frozen), α=1000 | 4000 | 0.9803 (CV) | 5-fold trainval |
+| Layer scan | A | L12, α=100 | 4000 | 0.9786 (CV) | 5-fold trainval |
+| Layer scan | A | L18, α=1000 | 4000 | 0.9769 (CV) | 5-fold trainval |
+| Layer scan | A | L24, α=100 | 4000 | 0.9775 (CV) | 5-fold trainval |
+| Layer scan | B | L0, α=0.01 | 4000 | 0.7681 (CV) | 5-fold trainval |
+| Layer scan | B | L6 (frozen), α=100 | 4000 | 0.9864 (CV) | 5-fold trainval |
+| Layer scan | B | L12, α=100 | 4000 | 0.9855 (CV) | 5-fold trainval |
+| Layer scan | B | L18, α=100 | 4000 | 0.9829 (CV) | 5-fold trainval |
+| Layer scan | B | L24, α=100 | 4000 | 0.9815 (CV) | 5-fold trainval |
+| E1/E2 opt 50/50 | A | AB_vs_B_only_val (MAIN_prott5) | 449 / 449 | 0.8990 [0.8774, 0.9200] | — |
+| E1/E2 opt 50/50 | A | AB_vs_B_only_val (B8_hydro_window) | 449 / 449 | 0.8156 [0.7874, 0.8440] | MAIN−base=+0.0834 [+0.0601, +0.1061] |
+| E1/E2 opt 50/50 | A | AB_vs_B_only_val (B2_composition) | 449 / 449 | 0.7207 [0.6877, 0.7515] | MAIN−base=+0.1783 [+0.1415, +0.2154] |
+| E1/E2 opt 50/50 | A | AB_vs_B_only_val (B3_shuffle_T5) | 449 / 449 | 0.7165 [0.6818, 0.7492] | MAIN−base=+0.1825 [+0.1469, +0.2211] |
+| E1/E2 opt 50/50 | B | AB_vs_A_only_val (MAIN_prott5) | 456 / 456 | 0.8712 [0.8468, 0.8943] | — |
+| E1/E2 opt 50/50 | B | AB_vs_A_only_val (B8_hydro_window) | 456 / 456 | 0.7629 [0.7319, 0.7947] | MAIN−base=+0.1083 [+0.0778, +0.1401] |
+| E1/E2 opt 50/50 | B | AB_vs_A_only_val (B2_composition) | 456 / 456 | 0.5519 [0.5153, 0.5870] | MAIN−base=+0.3192 [+0.2738, +0.3636] |
+| E1/E2 opt 50/50 | B | AB_vs_A_only_val (B3_shuffle_T5) | 456 / 456 | 0.6799 [0.6453, 0.7147] | MAIN−base=+0.1913 [+0.1551, +0.2297] |
+| E3 AB vs Nte | A | full (MAIN_prott5) | 1658 / 500 | 0.9869 [0.9792, 0.9932] | — |
+| E3 AB vs Nte | A | full (B8_hydro_window) | 1658 / 500 | 0.9860 [0.9800, 0.9910] | MAIN−B8=+0.0009 [-0.0040, +0.0053] |
+| E3 bleed | A | other 1-feat vs Nval | 500 / 500 | 0.9486 [0.9323, 0.9641] | >thr=90.2% |
+| E3 AB vs Nte | B | full (MAIN_prott5) | 1658 / 500 | 0.9793 [0.9713, 0.9863] | — |
+| E3 AB vs Nte | B | full (B8_hydro_window) | 1658 / 500 | 0.9707 [0.9610, 0.9790] | MAIN−B8=+0.0086 [+0.0009, +0.0172] |
+| E3 bleed | B | other 1-feat vs Nval | 500 / 500 | 0.7578 [0.7279, 0.7872] | >thr=20.8% |
+| E4 GS excision | A | orig_AB vs B_only_val | 1631 / 500 | 0.8899 [0.8737, 0.9058] | drop=+0.0000 [+0.0000, +0.0000] |
+| E4 GS excision | A | sham_ab_gs vs B_only_val | 1631 / 500 | 0.8943 [0.8780, 0.9101] | drop=-0.0044 [-0.0061, -0.0027] |
+| E4 GS excision | A | excise_SP_gs vs B_only_val | 1631 / 500 | 0.7557 [0.7314, 0.7806] | drop=+0.1342 [+0.1225, +0.1455] |
+| E4 GS excision | A | excise_TM_gs vs B_only_val | 1631 / 500 | 0.4267 [0.3970, 0.4582] | drop=+0.4632 [+0.4391, +0.4870] |
+| E4 GS excision | A | excise_BOTH_gs vs B_only_val | 1631 / 500 | 0.1169 [0.1003, 0.1335] | drop=+0.7730 [+0.7531, +0.7917] |
+| E4 GS excision | A | excise_BOTH_gs vs Neither_gs_both_len | 1631 / 500 | 0.7831 [0.7592, 0.8049] | drop=+0.2123 [+0.1911, +0.2358] |
+| E4 GS excision | B | orig_AB vs A_only_val | 1631 / 500 | 0.9135 [0.8966, 0.9283] | drop=+0.0000 [+0.0000, +0.0000] |
+| E4 GS excision | B | sham_ab_gs vs A_only_val | 1631 / 500 | 0.9246 [0.9092, 0.9384] | drop=-0.0111 [-0.0138, -0.0087] |
+| E4 GS excision | B | excise_SP_gs vs A_only_val | 1631 / 500 | 0.6038 [0.5740, 0.6320] | drop=+0.3097 [+0.2893, +0.3304] |
+| E4 GS excision | B | excise_TM_gs vs A_only_val | 1631 / 500 | 0.9330 [0.9182, 0.9461] | drop=-0.0195 [-0.0251, -0.0145] |
+| E4 GS excision | B | excise_BOTH_gs vs A_only_val | 1631 / 500 | 0.5170 [0.4875, 0.5449] | drop=+0.3965 [+0.3738, +0.4185] |
+| E4 GS excision | B | excise_BOTH_gs vs Neither_gs_both_len | 1631 / 500 | 0.8220 [0.8015, 0.8407] | drop=+0.1701 [+0.1526, +0.1895] |
+| ESM-2 α sens. | A | orig_0.01_100 (α*=100) | opp 449 | 0.9822 (E3) | opp=0.9016 |
+| ESM-2 α sens. | A | expanded_0.01_10000 (α*=1000) | opp 449 | 0.9840 (E3) | opp=0.9357 |
+| ESM-2 α sens. | B | orig_0.01_100 (α*=100) | opp 456 | 0.9810 (E3) | opp=0.8549 |
+| ESM-2 α sens. | B | expanded_0.01_10000 (α*=1000) | opp 456 | 0.9840 (E3) | opp=0.8808 |
 
 ## References

@@ -1,0 +1,190 @@
+{
+  "stage": "stage9_prott5_xl_replication",
+  "model": "Rostlab/prot_t5_xl_half_uniref50-enc",
+  "revision": "94a6abc029ae13029317b140b7424e012bf8dfbf",
+  "frozen_layers": {
+    "A": 6,
+    "B": 6
+  },
+  "alpha_grid": [
+    0.01,
+    0.1,
+    1.0,
+    10.0,
+    100.0,
+    1000.0,
+    10000.0
+  ],
+  "cos_wA_wB": {
+    "L_A": 6,
+    "L_B": 6,
+    "cos_wA_wB_shared": 0.3283
+  },
+  "e2_summary": {
+    "A": {
+      "B8_hydro_window": {
+        "diff": 0.0834,
+        "ci_lo": 0.0601,
+        "ci_hi": 0.1061
+      },
+      "B2_composition": {
+        "diff": 0.1783,
+        "ci_lo": 0.1415,
+        "ci_hi": 0.2154
+      },
+      "B3_shuffle_T5": {
+        "diff": 0.1825,
+        "ci_lo": 0.1469,
+        "ci_hi": 0.2211
+      }
+    },
+    "B": {
+      "B8_hydro_window": {
+        "diff": 0.1083,
+        "ci_lo": 0.0778,
+        "ci_hi": 0.1401
+      },
+      "B2_composition": {
+        "diff": 0.3192,
+        "ci_lo": 0.2738,
+        "ci_hi": 0.3636
+      },
+      "B3_shuffle_T5": {
+        "diff": 0.1913,
+        "ci_lo": 0.1551,
+        "ci_hi": 0.2297
+      }
+    }
+  },
+  "e4_summary": {
+    "A": {
+      "sham": {
+        "drop": -0.0044,
+        "ci_lo": -0.0061,
+        "ci_hi": -0.0027
+      },
+      "target": {
+        "arm": "excise_TM_gs",
+        "orig": 0.8899,
+        "excised": 0.4267,
+        "drop": 0.4632,
+        "ci_lo": 0.4391,
+        "ci_hi": 0.487
+      }
+    },
+    "B": {
+      "sham": {
+        "drop": -0.0111,
+        "ci_lo": -0.0138,
+        "ci_hi": -0.0087
+      },
+      "target": {
+        "arm": "excise_SP_gs",
+        "orig": 0.9135,
+        "excised": 0.6038,
+        "drop": 0.3097,
+        "ci_lo": 0.2893,
+        "ci_hi": 0.3304
+      }
+    }
+  },
+  "probe_checks": {
+    "A": {
+      "e2_pass_b8_and_b2": true,
+      "e2_b8_ci_lo": 0.0601,
+      "e2_b2_ci_lo": 0.1415,
+      "e4_drop_ci_lo": 0.4391,
+      "e4_pass_gt_020": true,
+      "e4_pass_gt_010": true,
+      "sham_abs_drop": 0.0044
+    },
+    "B": {
+      "e2_pass_b8_and_b2": true,
+      "e2_b8_ci_lo": 0.0778,
+      "e2_b2_ci_lo": 0.2738,
+      "e4_drop_ci_lo": 0.2893,
+      "e4_pass_gt_020": true,
+      "e4_pass_gt_010": true,
+      "sham_abs_drop": 0.0111
+    }
+  },
+  "verdict": "FULL_REPLICATION",
+  "verdict_zh": "复现成立",
+  "parity_t4_vs_mps_fp32": {
+    "chosen_dtype": "float32",
+    "fallback_triggered": true,
+    "float16": {
+      "gpu": "Tesla T4",
+      "torch": "2.14.1+cu130",
+      "transformers": "5.24.1",
+      "dtype": "float16",
+      "revision": "94a6abc029ae13029317b140b7424e012bf8dfbf",
+      "layers": {
+        "layer_0": {
+          "max_abs_diff": 0.007004737854003906,
+          "min_cos_sim": 0.9999998807907104,
+          "nan_or_inf": false
+        },
+        "layer_6": {
+          "max_abs_diff": 0.029827117919921875,
+          "min_cos_sim": 0.9999998807907104,
+          "nan_or_inf": false
+        },
+        "layer_12": {
+          "nan_or_inf": true
+        },
+        "layer_18": {
+          "nan_or_inf": true
+        },
+        "layer_24": {
+          "max_abs_diff": 0.00020226836204528809,
+          "min_cos_sim": 0.9999997615814209,
+          "nan_or_inf": false
+        }
+      }
+    },
+    "float32": {
+      "gpu": "Tesla T4",
+      "torch": "2.14.1+cu130",
+      "transformers": "5.24.1",
+      "dtype": "float32",
+      "revision": "94a6abc029ae13029317b140b7424e012bf8dfbf",
+      "layers": {
+        "layer_0": {
+          "max_abs_diff": 2.9802322387695312e-08,
+          "min_cos_sim": 0.9999999403953552,
+          "nan_or_inf": false
+        },
+        "layer_6": {
+          "max_abs_diff": 7.62939453125e-06,
+          "min_cos_sim": 0.9999999403953552,
+          "nan_or_inf": false
+        },
+        "layer_12": {
+          "max_abs_diff": 6.103515625e-05,
+          "min_cos_sim": 0.9999998807907104,
+          "nan_or_inf": false
+        },
+        "layer_18": {
+          "max_abs_diff": 0.0001220703125,
+          "min_cos_sim": 0.9999998807907104,
+          "nan_or_inf": false
+        },
+        "layer_24": {
+          "max_abs_diff": 2.2910535335540771e-07,
+          "min_cos_sim": 0.9999998807907104,
+          "nan_or_inf": false
+        }
+      }
+    }
+  },
+  "git_commit": "6bce634398b52d8a4c4aeb1af6c297ebcb4dd428",
+  "timestamp_utc": "2026-12-25T22:23:44Z",
+  "env": {
+    "python": "3.12.13",
+    "torch": "2.14.1",
+    "transformers": "5.24.1",
+    "sklearn": "1.10.0"
+  },
+  "circularity_note": "ProtT5-XL is a backbone of SignalP 6.0, TMbed, and DeepLoc 2.0; interpret alongside ECO:0000255 predictor-derived label fractions."
+}
