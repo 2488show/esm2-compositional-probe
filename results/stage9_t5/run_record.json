@@ -178,13 +178,13 @@
       }
     }
   },
-  "git_commit": "6bce634398b52d8a4c4aeb1af6c297ebcb4dd428",
-  "timestamp_utc": "2026-12-25T22:23:44Z",
+  "git_commit": "590340effda5f32fd0ec273b098752fcf991fe71",
+  "timestamp_utc": "2026-12-25T23:11:25Z",
   "env": {
     "python": "3.12.13",
     "torch": "2.14.1",
     "transformers": "5.24.1",
     "sklearn": "1.10.0"
   },
-  "circularity_note": "ProtT5-XL is a backbone of SignalP 6.0, TMbed, and DeepLoc 2.0; interpret alongside ECO:0000255 predictor-derived label fractions."
+  "circularity_note": "ProtT5-XL is a backbone of TMbed and the high-accuracy model of DeepLoc 2.0 (while SignalP 6.0 uses the related ProtTrans ProtBERT encoder); interpret alongside ECO:0000255 label circularity."
 }

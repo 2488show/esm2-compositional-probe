@@ -8964,13 +8964,13 @@
         "n_neg": 500,
         "max_abs_smd": NaN,
         "model": "B1_length",
-        "auroc": 0.7116,
-        "ci_lo": 0.6844,
-        "ci_hi": 0.7371,
-        "auprc": 0.8686,
-        "diff_main_minus_base": 0.1784,
-        "diff_ci_lo": 0.1435,
-        "diff_ci_hi": 0.2138
+        "auroc": 0.6714,
+        "ci_lo": 0.6404,
+        "ci_hi": 0.6999,
+        "auprc": 0.8423,
+        "diff_main_minus_base": 0.2186,
+        "diff_ci_lo": 0.1833,
+        "diff_ci_hi": 0.2566
       },
       {
         "probe": "A",
@@ -9044,13 +9044,13 @@
         "n_neg": 449,
         "max_abs_smd": 0.0732,
         "model": "B1_length",
-        "auroc": 0.4925,
-        "ci_lo": 0.4552,
-        "ci_hi": 0.531,
-        "auprc": 0.4817,
-        "diff_main_minus_base": 0.4065,
-        "diff_ci_lo": 0.3578,
-        "diff_ci_hi": 0.4538
+        "auroc": 0.503,
+        "ci_lo": 0.4644,
+        "ci_hi": 0.5406,
+        "auprc": 0.5041,
+        "diff_main_minus_base": 0.3961,
+        "diff_ci_lo": 0.3489,
+        "diff_ci_hi": 0.4435
       },
       {
         "probe": "B",
@@ -9124,13 +9124,13 @@
         "n_neg": 500,
         "max_abs_smd": NaN,
         "model": "B1_length",
-        "auroc": 0.3517,
-        "ci_lo": 0.3255,
-        "ci_hi": 0.378,
-        "auprc": 0.6863,
-        "diff_main_minus_base": 0.5581,
-        "diff_ci_lo": 0.5265,
-        "diff_ci_hi": 0.5885
+        "auroc": 0.3534,
+        "ci_lo": 0.3269,
+        "ci_hi": 0.3801,
+        "auprc": 0.6867,
+        "diff_main_minus_base": 0.5564,
+        "diff_ci_lo": 0.5239,
+        "diff_ci_hi": 0.5876
       },
       {
         "probe": "B",
@@ -9204,13 +9204,13 @@
         "n_neg": 456,
         "max_abs_smd": 0.1103,
         "model": "B1_length",
-        "auroc": 0.5274,
-        "ci_lo": 0.4901,
-        "ci_hi": 0.5633,
-        "auprc": 0.5167,
-        "diff_main_minus_base": 0.3438,
-        "diff_ci_lo": 0.2987,
-        "diff_ci_hi": 0.391
+        "auroc": 0.5268,
+        "ci_lo": 0.4895,
+        "ci_hi": 0.5625,
+        "auprc": 0.5165,
+        "diff_main_minus_base": 0.3444,
+        "diff_ci_lo": 0.2991,
+        "diff_ci_hi": 0.3917
       }
     ],
     "e3": [
@@ -9285,14 +9285,14 @@
         "n_pos": 1658,
         "n_neg": 500,
         "model": "B1_length",
-        "auroc": 0.6784,
-        "ci_lo": 0.6496,
-        "ci_hi": 0.7047,
-        "auprc": 0.8599,
+        "auroc": 0.6304,
+        "ci_lo": 0.6006,
+        "ci_hi": 0.6602,
+        "auprc": 0.8293,
         "pos_gt_thr_pct": NaN,
-        "diff_main_minus_base": 0.3085,
-        "diff_ci_lo": 0.2811,
-        "diff_ci_hi": 0.338
+        "diff_main_minus_base": 0.3566,
+        "diff_ci_lo": 0.3251,
+        "diff_ci_hi": 0.3877
       },
       {
         "probe": "A",
@@ -9365,14 +9365,14 @@
         "n_pos": 462,
         "n_neg": 462,
         "model": "B1_length",
-        "auroc": 0.484,
-        "ci_lo": 0.4459,
-        "ci_hi": 0.5201,
-        "auprc": 0.4773,
+        "auroc": 0.4976,
+        "ci_lo": 0.4591,
+        "ci_hi": 0.5327,
+        "auprc": 0.5118,
         "pos_gt_thr_pct": NaN,
-        "diff_main_minus_base": 0.5048,
-        "diff_ci_lo": 0.4677,
-        "diff_ci_hi": 0.5447
+        "diff_main_minus_base": 0.4912,
+        "diff_ci_lo": 0.4548,
+        "diff_ci_hi": 0.5309
       },
       {
         "probe": "A",
@@ -9461,14 +9461,14 @@
         "n_pos": 1658,
         "n_neg": 500,
         "model": "B1_length",
-        "auroc": 0.3216,
-        "ci_lo": 0.2953,
-        "ci_hi": 0.3504,
-        "auprc": 0.6678,
+        "auroc": 0.3222,
+        "ci_lo": 0.2961,
+        "ci_hi": 0.3506,
+        "auprc": 0.6679,
         "pos_gt_thr_pct": NaN,
-        "diff_main_minus_base": 0.6577,
-        "diff_ci_lo": 0.6293,
-        "diff_ci_hi": 0.6853
+        "diff_main_minus_base": 0.6572,
+        "diff_ci_lo": 0.6288,
+        "diff_ci_hi": 0.6847
       },
       {
         "probe": "B",
@@ -9541,14 +9541,14 @@
         "n_pos": 462,
         "n_neg": 462,
         "model": "B1_length",
-        "auroc": 0.516,
-        "ci_lo": 0.4799,
-        "ci_hi": 0.5541,
-        "auprc": 0.5003,
+        "auroc": 0.5148,
+        "ci_lo": 0.4785,
+        "ci_hi": 0.5529,
+        "auprc": 0.4999,
         "pos_gt_thr_pct": NaN,
-        "diff_main_minus_base": 0.4453,
-        "diff_ci_lo": 0.4034,
-        "diff_ci_hi": 0.4839
+        "diff_main_minus_base": 0.4466,
+        "diff_ci_lo": 0.4047,
+        "diff_ci_hi": 0.4851
       },
       {
         "probe": "B",
@@ -10267,15 +10267,15 @@
           }
         }
       },
-      "git_commit": "6bce634398b52d8a4c4aeb1af6c297ebcb4dd428",
-      "timestamp_utc": "2026-12-25T22:23:44Z",
+      "git_commit": "590340effda5f32fd0ec273b098752fcf991fe71",
+      "timestamp_utc": "2026-12-25T23:11:25Z",
       "env": {
         "python": "3.12.13",
         "torch": "2.14.1",
         "transformers": "5.24.1",
         "sklearn": "1.10.0"
       },
-      "circularity_note": "ProtT5-XL is a backbone of SignalP 6.0, TMbed, and DeepLoc 2.0; interpret alongside ECO:0000255 predictor-derived label fractions."
+      "circularity_note": "ProtT5-XL is a backbone of TMbed and the high-accuracy model of DeepLoc 2.0 (while SignalP 6.0 uses the related ProtTrans ProtBERT encoder); interpret alongside ECO:0000255 label circularity."
     }
   },
   "_row": {

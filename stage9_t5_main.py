@@ -154,7 +154,7 @@ def _build_feature_matrices(df: pd.DataFrame, model_key: str, t5_h5: Path | None
     if model_key == "B2_composition":
         return _b2_features(df["sequence"].tolist())
     if model_key == "B1_length":
-        return np.log(df["length"].astype(float).to_numpy())[:, None]
+        return exp.make_length_features(df)
     raise ValueError(f"Unknown model_key: {model_key}")
 
 
@@ -549,7 +549,7 @@ def run_full_eval() -> None:
             "transformers": transformers.__version__,
             "sklearn": sklearn.__version__,
         },
-        "circularity_note": "ProtT5-XL is a backbone of SignalP 6.0, TMbed, and DeepLoc 2.0; interpret alongside ECO:0000255 predictor-derived label fractions.",
+        "circularity_note": "ProtT5-XL is a backbone of TMbed and the high-accuracy model of DeepLoc 2.0 (while SignalP 6.0 uses the related ProtTrans ProtBERT encoder); interpret alongside ECO:0000255 label circularity.",
     }
     (OUT_DIR / "run_record.json").write_text(json.dumps(rec, indent=2, ensure_ascii=False) + "\n", encoding="utf-8")
     print(f"\n=== STAGE 9 PROTT5-XL VERDICT: {verdict_zh} ({verdict}) ===")
