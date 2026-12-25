@@ -37,3 +37,21 @@ ESM2_REF_DEV_H5 = (
     config.CACHE_DIR
     / f"esm2_t33_650M_UR50D_{config.ESM2_MODELS['650M']['revision'][:8]}_len50-1022_mean_trainval.h5"
 )
+
+# Stage 10 third model family: Ankh-base (Elnaggar et al., 2023; T5 encoder, 48 layers, d=768)
+ANKH_MODEL = {
+    "key": "ankh_base",
+    "repo": "ElnaggarLab/ankh-base",
+    "revision": "d99cb6b966530dfc2ae96bc69d9255c2a07308b0",
+    "num_layers": 48,
+    "hidden_size": 768,
+    "default_dtype": "float32",
+}
+
+ANKH_LAYER_GRID = [0, 12, 24, 36, 48]
+ANKH_ALPHA_GRID = [0.01, 0.1, 1.0, 10.0, 100.0, 1000.0, 10000.0]
+
+ANKH_CACHE_DIR = config.CACHE_DIR / "ankh"
+ANKH_TEST_AB_CACHE_DIR = ANKH_CACHE_DIR / "test_AB"
+ANKH_SURGERY_CACHE_DIR = ANKH_CACHE_DIR / "surgery"
+ANKH_RESULTS_DIR = config.RESULTS_DIR / "stage10_ankh"
