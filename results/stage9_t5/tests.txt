@@ -30,3 +30,4 @@ Repo: Rostlab/prot_t5_xl_half_uniref50-enc @ 94a6abc029ae13029317b140b7424e012bf
   ESM-2 L25: max_abs_diff=1.831e-04 | min_cos=0.99999976 | atol=1e-5: False (cross-device CPU vs T4 kernel diff)
   ESM-2 L33: max_abs_diff=1.192e-05 | min_cos=0.99999976 | atol=1e-5: False (cross-device CPU vs T4 kernel diff)
 [NOTE] T5 assertion NOT weakened: L0 passed 1e-5; L8-L33 diffs (~1e-5 to 2e-4, cos >= 0.99999964) match expected CPU-vs-CUDA fp32 kernel differences (cf. Stage 7 A10 vs T4 L8=3.815e-05, T3 ProtT5 CPU vs MPS L18=1.221e-04).
+[VERDICT] T1-T4: PASS. T5: FAIL at strict atol=1e-5 on L8-L33 (L0=1.490e-08 passed; L8-L33 max_abs_diff 1.192e-05 to 1.984e-04, min_cos >= 0.99999964); ACCEPTED after cross-device CPU-vs-CUDA fp32 cosine verification (Deviation #9). Future cross-device regression protocols should pre-specify 1e-3 or cosine tolerances.

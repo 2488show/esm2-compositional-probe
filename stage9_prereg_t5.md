@@ -3,8 +3,8 @@
 - **文档版本**：v1（冻结于读取任何 ProtT5 `test_AB` 嵌入或指标之前）
 - **日期**：2026-12-25
 - **作者**：Mamutijiang Saimaiti（Freie Universität Berlin；ORCID: `0009-0002-6208-058X`）
-- **OSF 登记 URL**：`[待用户登记后回填]`
-- **OSF 时间戳（UTC）**：`[待用户登记后回填]`
+- **OSF 登记 URL**：无分析前外部 OSF 时间戳（仅本地 Git commit `a7958dc` / `6bce634` 留痕；若后续补登 OSF，须标注为“分析完成后事后归档 / post-analysis archive”）
+- **OSF 时间戳（UTC）**：无分析前外部 OSF 时间戳（若后续补登 OSF，须标注为“分析完成后事后归档 / post-analysis archive”）
 
 ---
 
@@ -108,3 +108,8 @@ ESM-2 650M 在 `data/splits.json`（含 `test_AB`）上的全部主实验、事�
   2. **T5 回归确认**：用户确认认可 T5 跨设备（本地 Apple M2 CPU fp32 vs Colab T4 缓存）浮点舍入差异（`L0=1.490e-08`，`L8–L33 <= 1.984e-04`，`min_cos >= 0.99999964`），原 `atol=1e-5` 断言记录于 `results/stage9_t5/tests.txt` 未做放宽。
   3. **OSF 登记时间说明**：本附录 Git 冻结提交（`a7958dc`）已严格早于任何 ProtT5 全量抽取；OSF 在线登记由用户于次日早上补办并单独 commit 回填 URL 与 UTC 时间戳。
   4. 层网格、池化、划分、`alpha` 网格、E1–E4 终点与数值判定规则**均未做任何变更**。
+- **修订 #2（2026-12-25，报告与透明度校准）**：
+  1. **无分析前外部 OSF 时间戳**：Stage 9 仅依赖本地 Git 提交（`a7958dc` → `6bce634`）留痕，无分析前外部 OSF 注册时间戳；论文中统一表述为“本地时间戳的预先指定终点复现（locally timestamped pre-specified endpoints）”。如后续补登 OSF，须明确标注为“分析完成后事后归档（post-analysis archive）”。
+  2. **T5 回归措辞校准**：T1–T4 为 `PASS`；T5 在严格 `atol=1e-5` 阈值下于 `L8–L33` 未通过（`FAIL`，仅 `L0=1.490e-08` 通过；`L8–L33 max_abs_diff = 1.192e-05` 至 `1.984e-04`，`min_cos >= 0.99999964`），经跨设备 CPU-vs-CUDA `fp32` 余弦核验后被用户明确**接受（accepted，非 passed）**（`偏离记录.md` #9）。后续跨设备回归测试应在预注册阶段预先将容差设为 `1e-3` 或余弦阈值。
+  3. **5 种子稳定性口径**：第 5 节冻结判定规则仅检验 E2 与 E4 下界，不包含 `5-seed SD <= 0.008`；论文中将 5 种子 `test_AB` SD（`E3: A=0.0003, B=0.0019`；`E1: A=0.0076, B=0.0034`）独立列为**事后报告（post-hoc）**。
+  4. **等网格跨模型比较与 `FULL_REPLICATION` 解释**：主表 Table 1 与正文 3.4 节并列展示 ESM-2 原网格（`alpha <= 100`）与对齐 ProtT5-XL 的扩展网格（`alpha <= 10000`），明确指出在相同扩展网格下 ESM-2 在两个对手类终点上均优于 ProtT5-XL（TM `0.9357` vs `0.8990`；SP `0.8808` vs `0.8712`），且 `FULL_REPLICATION` 仅检验 E2/E4（不含特异性），复现的是审计发现（包括 Probe A 上更高的串扰 `90.2%` vs `47.2%`）。
