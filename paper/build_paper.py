@@ -695,6 +695,7 @@ bibliography: refs.bib
 \usepackage{{graphicx}}
 \usepackage[authoryear,round]{{natbib}}
 \usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{{hyperref}}
+\emergencystretch=2em
 \title{{{title_text}}}
 \author{{[TODO: Author Name(s), Affiliation(s), Corresponding Author Email, ORCID]}}
 \date{{December 23, 2026}}
@@ -834,6 +835,10 @@ Governance file map: `preregistration.md` = `{('预注册.md' if mode == 'md' el
     md_text = render("md")
     tex_raw = (
         render("tex")
+        .replace(" (`preregistration.md`; Chinese filename `预注册.md`, local Git commit", " (`preregistration.md`, local Git commit")
+        .replace(" (`model_info_sheet.md`, `泄漏自查表.md`)", " (`model_info_sheet.md`)")
+        .replace(" (`leakage_audit.md`, `泄漏审查.md`)", " (`leakage_audit.md`)")
+        .replace(" (`偏离记录.md`)", "")
         .replace("`预注册.md`", "`preregistration.md`")
         .replace("`偏离记录.md`", "`deviations.md`")
         .replace("`泄漏审查.md`", "`leakage_audit.md`")
@@ -844,6 +849,7 @@ Governance file map: `preregistration.md` = `{('预注册.md' if mode == 'md' el
     tex_lines_out = []
     in_table = False
     in_item = False
+    in_enum = False
     for ln in tex_raw.splitlines():
         st = ln.strip()
         if st.startswith("\\begin{table}"):
@@ -857,28 +863,39 @@ Governance file map: `preregistration.md` = `{('预注册.md' if mode == 'md' el
             "\\documentclass", "\\usepackage", "\\title", "\\author", "\\date",
             "\\bibliography", "\\bibliographystyle", "\\section", "\\subsection",
             "\\maketitle", "\\begin{document}", "\\end{document}", "\\begin{abstract}",
-            "\\end{abstract}", "\\end{figure}",
+            "\\end{abstract}", "\\end{figure}", "\\emergencystretch",
         )):
             if in_item:
                 tex_lines_out.append("\\end{itemize}")
                 in_item = False
+            if in_enum:
+                tex_lines_out.append("\\end{enumerate}")
+                in_enum = False
             tex_lines_out.append(ln)
             continue
         is_bullet = ln.startswith("- ")
+        is_num = bool(re.match(r"^\d+\.\s+", ln))
         if is_bullet:
             ln = "\\item " + ln[2:]
+        elif is_num:
+            ln = "\\item " + re.sub(r"^\d+\.\s+", "", ln)
         code_spans: list[str] = []
 
         def _keep_code(mobj):
             inner = mobj.group(1)
-            esc = inner.replace("_", "\\_").replace("%", "\\%").replace("&", "\\&").replace("#", "\\#").replace("{", "\\{").replace("}", "\\}")
-            code_spans.append(f"\\texttt{{{_to_ascii_tex(esc)}}}")
+            if inner.startswith(("http://", "https://")):
+                code_spans.append(f"\\url{{{inner}}}")
+            else:
+                esc = inner.replace("_", "\\_").replace("%", "\\%").replace("&", "\\&").replace("#", "\\#").replace("{", "\\{").replace("}", "\\}")
+                code_spans.append(f"\\texttt{{{_to_ascii_tex(esc)}}}")
             return f"@@CODE{len(code_spans) - 1}@@"
 
         ln = re.sub(r"`([^`]+)`", _keep_code, ln)
-        ln = re.sub(r"\*\*([^*]+)\*\*", r"\\textbf{\1}", ln)
+        ln = re.sub(r"\*\*(.+?)\*\*", r"\\textbf{\1}", ln)
         ln = re.sub(r"\*([^*]+)\*", r"\\textit{\1}", ln)
         ln = re.sub(r"(?<!\\)%", r"\\%", ln)
+        ln = re.sub(r"(?<!\\)&", r"\\&", ln)
+        ln = re.sub(r"(?<!\\)#", r"\\#", ln)
         math_spans: list[str] = []
 
         def _keep_math(mobj):
@@ -893,17 +910,33 @@ Governance file map: `preregistration.md` = `{('预注册.md' if mode == 'md' el
         for idx, val in enumerate(code_spans):
             ln = ln.replace(f"@@CODE{idx}@@", val)
         if is_bullet:
+            if in_enum:
+                tex_lines_out.append("\\end{enumerate}")
+                in_enum = False
             if not in_item:
                 tex_lines_out.append("\\begin{itemize}")
                 in_item = True
+            tex_lines_out.append(ln)
+        elif is_num:
+            if in_item:
+                tex_lines_out.append("\\end{itemize}")
+                in_item = False
+            if not in_enum:
+                tex_lines_out.append("\\begin{enumerate}")
+                in_enum = True
             tex_lines_out.append(ln)
         else:
             if in_item:
                 tex_lines_out.append("\\end{itemize}")
                 in_item = False
+            if in_enum:
+                tex_lines_out.append("\\end{enumerate}")
+                in_enum = False
             tex_lines_out.append(ln)
     if in_item:
         tex_lines_out.append("\\end{itemize}")
+    if in_enum:
+        tex_lines_out.append("\\end{enumerate}")
 
     tex_text = "\n".join(tex_lines_out) + "\n"
     (PAPER_DIR / "manuscript.md").write_text(md_text, encoding="utf-8")
