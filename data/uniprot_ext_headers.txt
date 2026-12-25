@@ -1,0 +1,18 @@
+Vary: accept,accept-encoding,x-uniprot-release,x-api-deployment-date, User-Agent, Accept-Encoding
+Cache-Control: public, max-age=43200
+Content-Type: text/plain;format=tsv
+Content-Encoding: gzip
+Access-Control-Allow-Credentials: true
+Access-Control-Expose-Headers: Link, X-Total-Results, X-UniProt-Release, X-UniProt-Release-Date, X-API-Deployment-Date
+X-API-Deployment-Date: 15-December-2026
+strict-transport-security: max-age=31536000; includeSubDomains; preload
+Date: Fri, 25 Dec 2026 12:09:22 GMT
+Access-Control-Max-Age: 1728000
+X-UniProt-Release: 2026_04
+Transfer-Encoding: chunked
+Access-Control-Allow-Origin: *
+Connection: keep-alive
+Access-Control-Allow-Methods: GET, PUT, POST, DELETE, PATCH, OPTIONS
+Access-Control-Allow-Headers: DNT,Keep-Alive,User-Agent,X-Requested-With,If-Modified-Since,Cache-Control,Content-Type,Range,Authorization
+X-UniProt-Release-Date: 04-November-2026
+X-Total-Results: 538507

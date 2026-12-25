@@ -10,6 +10,7 @@ marking ZnBind B8=0.331 as inverted (1-AUROC=0.669).
 from __future__ import annotations
 
 import json
+import re
 from pathlib import Path
 
 import matplotlib
@@ -26,6 +27,8 @@ FINAL_DIR = ROOT / "results" / "final" / "run_20261223_104715"
 S5_DIR = ROOT / "results" / "stage5_probes"
 S7_DIR = ROOT / "results" / "stage7_robustness"
 S8_DIR = ROOT / "results" / "stage8_revision"
+EXT_GRAD_DIR = ROOT / "results" / "extension" / "gradient"
+EXT_ERAS_DIR = ROOT / "results" / "extension" / "erasure"
 
 # Okabe-Ito colorblind-safe palette
 C_A = "#0072B2"      # Blue (Probe A / TM)
@@ -409,7 +412,7 @@ def make_fig4() -> None:
     pair_pretty = {
         "ActSite_x_SP": ("ActSite", "SP", "OR=1.11, n=1021"),
         "Disulfid_x_TM": ("Disulfid", "TM", "OR=2.66, n=1113"),
-        "ZnBind_x_TM": ("Zn(2+)", "TM", "OR=0.35, n=151, Case-2 FAIL"),
+        "ZnBind_x_TM": ("Zn(2+)", "TM", "OR=0.35, n=151, transfer FAIL"),
     }
     for pname in ("ActSite_x_SP", "Disulfid_x_TM", "ZnBind_x_TM"):
         la, lb, info = pair_pretty[pname]
@@ -438,7 +441,7 @@ def make_fig4() -> None:
             r[2], y[i], xerr=[[r[2] - r[3]], [r[4] - r[2]]],
             fmt="s" if is_fail else "o", color=C_RED if is_fail else C_A,
             ecolor=C_RED if is_fail else C_A, elinewidth=1.45, capsize=2.8, markersize=5.4,
-            label=("MAIN ESM-2 (Case-2 FAIL)" if is_fail else ("MAIN ESM-2 650M (95% CI)" if i == 0 else None)), zorder=5,
+            label=("MAIN ESM-2 (transfer FAIL)" if is_fail else ("MAIN ESM-2 650M (95% CI)" if i == 0 else None)), zorder=5,
         )
         rx = max(r[4], r[1], r[5]) + 0.014
         if is_fail:
@@ -451,7 +454,7 @@ def make_fig4() -> None:
             ax1.text(rx, y[i], f"ΔB8={r[7]:+.3f}", va="center", ha="left", fontsize=6.7, color=gap_col, fontweight="bold")
     ax1.scatter([r[5] for r in records], y - 0.15, marker="v", s=36, color=C_TEAL, label="B8 Hydropathy window (10-D)", zorder=4)
     ax1.scatter([r[6] for r in records], y - 0.27, marker="^", s=28, color=C_GRAY, label="B3 Shuffled seq + ESM-2", zorder=3)
-    ax1.axvline(0.60, color=C_RED, linestyle="--", linewidth=0.9, alpha=0.65, label="Case-2 AUROC CI-low bar (0.60)")
+    ax1.axvline(0.60, color=C_RED, linestyle="--", linewidth=0.9, alpha=0.65, label="Exploratory AUROC bar (0.60)")
     ax1.set_yticks(y)
     ax1.set_yticklabels([r[0] for r in records], fontsize=7.2)
     ax1.set_xlim(0.26, 1.19)
@@ -486,8 +489,279 @@ def make_fig4() -> None:
     _save(fig, "fig4_extra_feature_pairs")
 
 
+def make_fig_gradient() -> None:
+    """Main Figure 2: OSF-registered locality gradient (CARBOHYD_Nlinked x SP & COILED x TM)."""
+    gp = pd.read_csv(EXT_GRAD_DIR / "gradient_primary_summary.csv")
+    gb = pd.read_csv(EXT_GRAD_DIR / "gradient_bleed_and_conditional.csv")
+    gc = pd.read_csv(EXT_GRAD_DIR / "gradient_controls_and_sensitivity.csv")
+    grep = json.loads((EXT_GRAD_DIR / "gradient_report.json").read_text(encoding="utf-8"))
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(14.0, 5.45), gridspec_kw={"width_ratios": [1.18, 1.15]})
+
+    # Panel A: 4-tier baseline ladder on matched AB vs Neither
+    order_rows = [
+        ("CARBOHYD_Nlinked_x_SP", "A", "CARBOHYD_Nlinked (primary)\n[n=2,737; span=0.73%]"),
+        ("CARBOHYD_Nlinked_x_SP", "B", "SP in CARB x SP (primary)\n[n=2,737; span=14.35%]"),
+        ("COILED_x_TM", "A", "COILED (sec., 95.84% pred.)\n[n=409; span=22.92%]"),
+        ("COILED_x_TM", "B", "TM in COILED x TM (sec.)\n[n=409; span=27.36%]"),
+    ]
+    y = np.arange(len(order_rows))[::-1]
+
+    tier_defs = [
+        ("Floor", "floor_auroc", C_GRAY, "s", -0.22, "Floor (20-D AA comp.)"),
+        ("Motif", "motif_auroc", C_GOLD, "^", -0.11, "Motif (sequon / heptad / KD)"),
+        ("Context", "context_auroc", C_TEAL, "D", 0.0, "Context (primary baseline)"),
+        ("MAIN", "main_test_auroc", C_A, "o", +0.13, "MAIN ESM-2 650M (L8, 95% CI)"),
+        ("Skyline", "skyline_auroc", C_DARK, "*", +0.25, "Skyline (cheating ceiling)"),
+    ]
+
+    for i, (pair, probe, lbl) in enumerate(order_rows):
+        row = gp[(gp["pair"] == pair) & (gp["probe"] == probe)].iloc[0]
+        # Connect Context -> MAIN
+        ctx_v = float(row["context_auroc"])
+        main_v = float(row["main_test_auroc"])
+        ax1.plot([ctx_v, main_v], [y[i] + 0.06, y[i] + 0.06], color=C_A, linewidth=1.1, alpha=0.55, zorder=2)
+
+        for tname, col, color, mk, off, mlbl in tier_defs:
+            v = float(row[col])
+            if tname == "MAIN":
+                lo = v - float(row["main_ci95_lo"])
+                hi = float(row["main_ci95_hi"]) - v
+                ax1.errorbar(
+                    v, y[i] + off, xerr=[[lo], [hi]], fmt=mk, color=color, ecolor=color,
+                    elinewidth=1.5, capsize=2.8, markersize=5.6, label=mlbl if i == 0 else None, zorder=5,
+                )
+            elif tname == "Skyline":
+                ax1.scatter(
+                    [v], [y[i] + off], marker=mk, s=55, facecolors="none", edgecolors=color,
+                    linewidths=1.1, label=mlbl if i == 0 else None, zorder=4,
+                )
+            else:
+                ax1.scatter(
+                    [v], [y[i] + off], marker=mk, s=38, color=color,
+                    label=mlbl if i == 0 else None, zorder=4,
+                )
+
+        # Overlay ECO:0000269 (n=245) for CARB x SP, CV5 for COILED x TM
+        if pair == "CARBOHYD_Nlinked_x_SP":
+            er = gc[(gc["pair"] == pair) & (gc["probe"] == probe) & (gc["control"] == "ECO269_high_conf_directional_only")].iloc[0]
+            ax1.scatter(
+                [float(er["value"])], [y[i] + 0.13], marker="P", s=44, color=C_PURPLE,
+                label="ECO:0000269 (n=245/side)" if i == 0 else None, zorder=6,
+            )
+        else:
+            cr = gc[(gc["pair"] == pair) & (gc["probe"] == probe) & (gc["control"] == "CV5_cluster_sensitivity_AB_vs_Neither")].iloc[0]
+            ax1.scatter(
+                [float(cr["value"])], [y[i] + 0.13], marker="X", s=44, color=C_B,
+                label="5-fold cluster CV (COILED x TM)" if i == 2 else None, zorder=6,
+            )
+
+        dv = float(row["delta_vs_context"])
+        ax1.text(
+            1.015, y[i], f"Δ={dv:+.3f}\np_H={float(row['p_holm_4tests']):.3f}",
+            va="center", ha="left", fontsize=6.9, color=C_A, fontweight="bold",
+        )
+
+    ax1.set_yticks(y)
+    ax1.set_yticklabels([r[2] for r in order_rows], fontsize=7.6)
+    ax1.set_xlim(0.49, 1.11)
+    ax1.set_xlabel("AUROC on matched AB vs Neither (max|SMD|=0.0)")
+    ax1.set_title("A. Four-tier baseline ladder (OSF-registered gradient)")
+    ax1.grid(axis="x", linestyle="-", alpha=0.8)
+    ax1.legend(loc="lower center", bbox_to_anchor=(0.48, -0.29), ncol=2, frameon=True, facecolor="white", edgecolor="#D1D5DB", fontsize=6.9)
+
+    # Panel B: Bleed (raw & conditional) + opposing-class opt 50/50 (MAIN vs Context)
+    bleed_rows = [
+        ("CARBOHYD_Nlinked_x_SP", "A", "CARBOHYD: raw bleed\n(SP_only vs Neither)"),
+        ("CARBOHYD_Nlinked_x_SP", "A", "CARBOHYD: cond. bleed\n(matched sequon, n=291)"),
+        ("CARBOHYD_Nlinked_x_SP", "B", "SP: raw bleed\n(CARB_only vs Neither)"),
+        ("CARBOHYD_Nlinked_x_SP", "B", "SP: cond. bleed\n(matched hcore9, n=227)"),
+        ("COILED_x_TM", "A", "COILED: raw bleed\n(TM_only vs Neither)"),
+        ("COILED_x_TM", "B", "TM: raw bleed\n(COILED_only vs Neither)"),
+    ]
+    opp_rows = [
+        ("CARBOHYD_Nlinked_x_SP", "A", "CARBOHYD: AB vs SP_only\n(opt 50/50, n=244)"),
+        ("CARBOHYD_Nlinked_x_SP", "B", "SP: AB vs CARB_only\n(opt 50/50, n=422)"),
+        ("COILED_x_TM", "A", "COILED: AB vs TM_only\n(opt 50/50, n=341)"),
+        ("COILED_x_TM", "B", "TM: AB vs COILED_only\n(opt 50/50, n=360)"),
+    ]
+    all_b = bleed_rows + opp_rows
+    yb = np.arange(len(all_b))[::-1]
+
+    # Plot bleed rows (top 6)
+    test_map = [
+        "raw_bleed_other_vs_Nval",
+        "conditional_bleed_match_sequon_density",
+        "raw_bleed_other_vs_Nval",
+        "conditional_bleed_match_hcore9",
+        "raw_bleed_other_vs_Nval",
+        "raw_bleed_other_vs_Nval",
+    ]
+    for i, ((pair, probe, lbl), tkey) in enumerate(zip(bleed_rows, test_map)):
+        r = gb[(gb["pair"] == pair) & (gb["probe"] == probe) & (gb["test"] == tkey)].iloc[0]
+        v = float(r["auroc"]); lo = v - float(r["ci95_lo"]); hi = float(r["ci95_hi"]) - v
+        col = C_RED if v > 0.70 else C_TEAL
+        ax2.errorbar(
+            v, yb[i], xerr=[[lo], [hi]], fmt="o", color=col, ecolor=col,
+            elinewidth=1.4, capsize=2.5, markersize=5.0,
+            label=("Bleed >0.70 (fail)" if i == 0 else ("Bleed <=0.60 (acceptable)" if i == 4 else None)), zorder=4,
+        )
+        ax2.text(float(r["ci95_hi"]) + 0.014, yb[i], f"{v:.3f} ({float(r['pos_gt_thr_pct']):.1f}%>thr)",
+                 va="center", ha="left", fontsize=6.4, color=col)
+
+    # Plot opposing-class rows (bottom 4): MAIN vs Context
+    for j, (pair, probe, lbl) in enumerate(opp_rows):
+        idx = len(bleed_rows) + j
+        r = gb[(gb["pair"] == pair) & (gb["probe"] == probe) & (gb["test"] == "opposing_AB_vs_other_opt50")].iloc[0]
+        v = float(r["auroc"]); lo = v - float(r["ci95_lo"]); hi = float(r["ci95_hi"]) - v
+        ctx_v = float(re.search(r"ctx=([0-9.]+)", str(r["tier"])).group(1))
+        diff_v = v - ctx_v
+        is_collapse = diff_v < -0.10
+        col = C_RED if is_collapse else C_A
+        ax2.errorbar(
+            v, yb[idx] + 0.14, xerr=[[lo], [hi]], fmt="o", color=col, ecolor=col,
+            elinewidth=1.45, capsize=2.6, markersize=5.2,
+            label=("Opposing MAIN (collapse)" if is_collapse else ("Opposing MAIN" if j == 1 else None)), zorder=5,
+        )
+        ax2.scatter(
+            [ctx_v], [yb[idx] - 0.14], marker="D", s=34, color=C_TEAL,
+            label="Opposing Context" if j == 0 else None, zorder=4,
+        )
+        ax2.plot([ctx_v, v], [yb[idx], yb[idx]], color=col, linewidth=1.0, alpha=0.55, zorder=2)
+        rx = max(float(r["ci95_hi"]), ctx_v) + 0.014
+        ax2.text(rx, yb[idx], f"Δ={diff_v:+.3f}", va="center", ha="left", fontsize=6.8, color=col, fontweight="bold")
+
+    ax2.axhline(3.5, color="#9CA3AF", linestyle="-", linewidth=0.9)
+    ax2.axvline(0.60, color=C_TEAL, linestyle="--", linewidth=0.9, alpha=0.75, ymin=0.40, ymax=1.0)
+    ax2.axvline(0.70, color=C_RED, linestyle="--", linewidth=0.9, alpha=0.75, ymin=0.40, ymax=1.0)
+    ax2.text(0.60, 9.52, "0.60", ha="center", va="bottom", fontsize=6.4, color=C_TEAL)
+    ax2.text(0.70, 9.52, "0.70", ha="center", va="bottom", fontsize=6.4, color=C_RED)
+    ax2.axvline(0.50, color="#9CA3AF", linestyle=":", linewidth=0.8)
+    ax2.set_yticks(yb)
+    ax2.set_yticklabels([x[2] for x in all_b], fontsize=7.0)
+    ax2.set_xlim(0.33, 1.13)
+    ax2.set_ylim(-0.7, 9.95)
+    ax2.set_xlabel("AUROC (95% cluster-bootstrap CI)")
+    ax2.set_title("B. Bleed thresholds & opposing-class collapse")
+    ax2.grid(axis="x", linestyle="-", alpha=0.8)
+    ax2.legend(loc="lower center", bbox_to_anchor=(0.48, -0.29), ncol=2, frameon=True, facecolor="white", edgecolor="#D1D5DB", fontsize=6.9)
+
+    fig.tight_layout(w_pad=2.1)
+    fig.subplots_adjust(bottom=0.25)
+    _save(fig, "fig2_locality_gradient")
+
+
+def make_fig_erasure() -> None:
+    """Main Figure 3: OSF-registered Layer-8 LEACE directional erasure."""
+    es = pd.read_csv(EXT_ERAS_DIR / "erasure_summary.csv")
+    ed = pd.read_csv(EXT_ERAS_DIR / "erasure_dose_response.csv")
+    g42 = json.loads((EXT_ERAS_DIR / "direction_validation_gate42.json").read_text(encoding="utf-8"))
+
+    fig, (ax1, ax2) = plt.subplots(1, 2, figsize=(13.8, 5.1), gridspec_kw={"width_ratios": [1.18, 1.05]})
+
+    # Panel A: Forest plot at alpha=1.0 across erasure & control directions
+    conds = [
+        ("leace_a1.0", "LEACE (w_res, primary)"),
+        ("rank1_a1.0", "Rank-1 proj. (w_res)"),
+        ("rank1_wmean_a1", "Rank-1 proj. (w_mean)"),
+        ("opp_leace_a1", "Opposing dir. LEACE"),
+        ("perm_leace_a1", "Permuted-label LEACE"),
+        ("hydro_rank1_a1", "Pure hydro. (Rank-1)"),
+        ("resid_rank1_a1", "Residual dir. (Rank-1)"),
+    ]
+    y = np.arange(len(conds))[::-1]
+    off = 0.16
+
+    ax1.axvspan(-0.03, 0.03, color="#E5E7EB", alpha=0.55, zorder=0, label="Bystander band (±0.03)")
+    ax1.axvline(0.0, color="#374151", linestyle="--", linewidth=0.9, zorder=1)
+
+    for feat, color, sign, lbl in (("TM", C_A, +1, "TM (n=500; P95_rand=0.0010)"), ("SP", C_B, -1, "SP (n=495; P95_rand=0.0006)")):
+        sub = es[es["feature"] == feat].set_index("condition")
+        vals = [float(sub.loc[c, "mean_ddlogp"]) for c, _ in conds]
+        lo = [float(sub.loc[c, "mean_ddlogp"] - sub.loc[c, "ci95_lo"]) for c, _ in conds]
+        hi = [float(sub.loc[c, "ci95_hi"] - sub.loc[c, "mean_ddlogp"]) for c, _ in conds]
+        ax1.errorbar(
+            vals, y + sign * off, xerr=[lo, hi], fmt="o", color=color, ecolor=color,
+            elinewidth=1.45, capsize=2.8, markersize=5.2, label=lbl, zorder=4,
+        )
+        # Annotate LEACE exact values & ratio vs P95
+        le = sub.loc["leace_a1.0"]
+        ax1.text(
+            float(le["ci95_hi"]) + 0.0016 if feat == "TM" else float(le["ci95_lo"]) - 0.0016,
+            y[0] + sign * off,
+            f"{float(le['mean_ddlogp']):+.4f} ({float(le['ratio_vs_3x_p95']):.1f}x P95)",
+            va="center", ha="left" if feat == "TM" else "right",
+            fontsize=6.4, color=color, fontweight="bold",
+        )
+
+    # Gate 4.2 summary box inside panel A (lower-left corner)
+    gate_txt = (
+        "Gate 4.2 (w_mean vs w_res):\n"
+        f"TM: AUC {g42['TM']['w_mean_token_val_auroc']:.3f} vs {g42['TM']['w_res_token_val_auroc']:.3f} | cos={g42['TM']['cos_w_mean_w_res']:.3f}\n"
+        f"SP: AUC {g42['SP']['w_mean_token_val_auroc']:.3f} vs {g42['SP']['w_res_token_val_auroc']:.3f} | cos={g42['SP']['cos_w_mean_w_res']:.3f}\n"
+        "Both auto-switched to w_res"
+    )
+    ax1.text(
+        0.02, 0.04, gate_txt, transform=ax1.transAxes,
+        ha="left", va="bottom", fontsize=6.5, color=C_DARK,
+        bbox=dict(boxstyle="round,pad=0.35", facecolor="#F9FAFB", edgecolor="#D1D5DB", linewidth=0.8),
+    )
+
+    ax1.set_yticks(y)
+    ax1.set_yticklabels([c[1] for c in conds], fontsize=7.6)
+    ax1.set_xlim(-0.036, 0.036)
+    ax1.set_xlabel("ΔΔlogp at α=1.0 (nats/token, 95% cluster-bootstrap CI)")
+    ax1.set_title("A. Layer-8 erasure & controls (α=1.0, w_res)")
+    ax1.grid(axis="x", linestyle="-", alpha=0.7)
+    ax1.legend(loc="lower center", bbox_to_anchor=(0.48, -0.25), ncol=2, frameon=True, facecolor="white", edgecolor="#D1D5DB", fontsize=7.0)
+
+    # Panel B: Dose-response across alpha in {0, 0.5, 1.0, 1.5, 2.0}
+    ax2.axhspan(-0.03, 0.03, color="#E5E7EB", alpha=0.55, zorder=0, label="Bystander band (±0.03)")
+    ax2.axhline(0.0, color="#374151", linestyle="--", linewidth=0.85, zorder=1)
+    ax2.axhline(-0.10, color=C_RED, linestyle=":", linewidth=1.1, zorder=1, label="Usage threshold (−0.10)")
+
+    curves = [
+        ("SP", "leace", C_B, "o", "-", "SP LEACE (ρ = −1.00)"),
+        ("TM", "leace", C_A, "s", "-", "TM LEACE (ρ = −0.30)"),
+        ("SP", "rank1", C_GOLD, "^", "--", "SP Rank-1 (ρ = +0.90)"),
+        ("TM", "rank1", C_TEAL, "D", "--", "TM Rank-1 (ρ = +0.30)"),
+    ]
+    for feat, method, color, mk, ls, lbl in curves:
+        sub = ed[(ed["feature"] == feat) & (ed["method"] == method)].sort_values("alpha")
+        alphas = np.concatenate([[0.0], sub["alpha"].to_numpy(dtype=float)])
+        means = np.concatenate([[0.0], sub["mean_ddlogp"].to_numpy(dtype=float)])
+        lo = np.concatenate([[0.0], sub["ci95_lo"].to_numpy(dtype=float)])
+        hi = np.concatenate([[0.0], sub["ci95_hi"].to_numpy(dtype=float)])
+        ax2.plot(alphas, means, marker=mk, linestyle=ls, color=color, linewidth=1.55, markersize=5.0, label=lbl, zorder=4)
+        ax2.fill_between(alphas, lo, hi, color=color, alpha=0.14, zorder=2)
+
+    # Annotate SP LEACE at alpha=2.0
+    sp2 = ed[(ed["feature"] == "SP") & (ed["method"] == "leace") & (ed["alpha"] == 2.0)].iloc[0]
+    ax2.annotate(
+        f"α=2.0: {float(sp2['mean_ddlogp']):+.4f}\n[{float(sp2['ci95_lo']):+.4f}, {float(sp2['ci95_hi']):+.4f}]",
+        xy=(2.0, float(sp2["mean_ddlogp"])), xytext=(1.22, -0.090),
+        arrowprops=dict(arrowstyle="->", color=C_B, lw=0.9),
+        fontsize=6.5, color=C_B, fontweight="bold", ha="center",
+    )
+
+    ax2.set_xticks([0.0, 0.5, 1.0, 1.5, 2.0])
+    ax2.set_xlim(-0.08, 2.12)
+    ax2.set_ylim(-0.112, 0.036)
+    ax2.set_xlabel("Erasure strength α")
+    ax2.set_ylabel("ΔΔlogp (nats/token, 95% CI ribbon)")
+    ax2.set_title("B. Dose-response (Colab T4, parity Δ=+0.0000)")
+    ax2.grid(axis="y", linestyle="-", alpha=0.8)
+    ax2.legend(loc="lower center", bbox_to_anchor=(0.48, -0.25), ncol=2, frameon=True, facecolor="white", edgecolor="#D1D5DB", fontsize=6.9)
+
+    fig.tight_layout(w_pad=2.1)
+    fig.subplots_adjust(bottom=0.22)
+    _save(fig, "fig3_leace_erasure")
+
+
 if __name__ == "__main__":
     make_fig1()
     make_fig2()
     make_fig3()
     make_fig4()
+    make_fig_gradient()
+    make_fig_erasure()

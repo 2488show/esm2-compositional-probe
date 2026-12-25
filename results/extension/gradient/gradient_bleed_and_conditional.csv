@@ -1,0 +1,15 @@
+pair,probe,feature,test,n_pos,n_neg,auroc,ci95_lo,ci95_hi,pos_gt_thr_pct,tier
+CARBOHYD_Nlinked_x_SP,A,CARBOHYD_Nlinked,raw_bleed_other_vs_Nval,500,500,0.7288,0.6984,0.7598,25.2,specificity_failure_gt_0.70
+CARBOHYD_Nlinked_x_SP,A,CARBOHYD_Nlinked,conditional_bleed_match_sequon_density,291,291,0.7296,0.6889,0.7674,25.43,specificity_failure_gt_0.70
+CARBOHYD_Nlinked_x_SP,A,CARBOHYD_Nlinked,opposing_AB_vs_other_unmatched,2737,500,0.8938,0.8776,0.9093,87.58,ctx=0.8402; Δ=+0.0535
+CARBOHYD_Nlinked_x_SP,A,CARBOHYD_Nlinked,opposing_AB_vs_other_opt50,244,244,0.6348,0.5875,0.6787,59.02,ctx=0.8294; Δ=-0.1946
+CARBOHYD_Nlinked_x_SP,B,SP,raw_bleed_other_vs_Nval,422,500,0.855,0.8297,0.8775,28.2,specificity_failure_gt_0.70
+CARBOHYD_Nlinked_x_SP,B,SP,conditional_bleed_match_hcore9,227,227,0.8438,0.8063,0.878,19.82,specificity_failure_gt_0.70
+CARBOHYD_Nlinked_x_SP,B,SP,opposing_AB_vs_other_unmatched,2737,422,0.9362,0.9229,0.9481,95.29,ctx=0.8238; Δ=+0.1124
+CARBOHYD_Nlinked_x_SP,B,SP,opposing_AB_vs_other_opt50,422,422,0.9258,0.9059,0.9434,92.42,ctx=0.8230; Δ=+0.1028
+COILED_x_TM,A,COILED,raw_bleed_other_vs_Nval,500,500,0.3953,0.36,0.4296,6.0,acceptable_le_0.60
+COILED_x_TM,A,COILED,opposing_AB_vs_other_unmatched,409,500,0.9278,0.9103,0.9446,67.24,ctx=0.9313; Δ=-0.0035
+COILED_x_TM,A,COILED,opposing_AB_vs_other_opt50,341,341,0.9382,0.9195,0.9556,70.09,ctx=0.9299; Δ=+0.0083
+COILED_x_TM,B,TM,raw_bleed_other_vs_Nval,500,500,0.5457,0.5099,0.582,6.8,acceptable_le_0.60
+COILED_x_TM,B,TM,opposing_AB_vs_other_unmatched,409,500,0.9734,0.9638,0.9817,92.67,ctx=0.9726; Δ=+0.0009
+COILED_x_TM,B,TM,opposing_AB_vs_other_opt50,360,360,0.9738,0.9634,0.9832,92.22,ctx=0.9697; Δ=+0.0040

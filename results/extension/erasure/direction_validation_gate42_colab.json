@@ -1,0 +1,26 @@
+{
+  "TM": {
+    "n_tokens_tr": 9566,
+    "n_tokens_va": 7164,
+    "w_mean_token_val_auroc": 0.6371,
+    "w_res_token_val_auroc": 0.9522,
+    "cos_w_mean_w_res": 0.0268,
+    "gate_4_2_pass": false,
+    "primary_direction_used": "w_res",
+    "leace_cov_after_norm": 0.0,
+    "hydro_ridge_val_r2": 0.9635,
+    "cos_primary_w_hydro": 0.0279
+  },
+  "SP": {
+    "n_tokens_tr": 9452,
+    "n_tokens_va": 7072,
+    "w_mean_token_val_auroc": 0.864,
+    "w_res_token_val_auroc": 0.9984,
+    "cos_w_mean_w_res": 0.0206,
+    "gate_4_2_pass": false,
+    "primary_direction_used": "w_res",
+    "leace_cov_after_norm": 0.0,
+    "hydro_ridge_val_r2": 0.966,
+    "cos_primary_w_hydro": 0.0176
+  }
+}

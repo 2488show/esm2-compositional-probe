@@ -1,0 +1,73 @@
+{
+  "uniprot_release": "2026_04",
+  "x_total_results": 538507,
+  "ext_file": "swissprot_2026_04_ext_coiled_carbohyd.tsv.gz",
+  "ext_sha256": "88103eeafa009aafdfaa9d7e8f4290deada0e99154851c4402db8706ac11475d",
+  "mmseqs_params": "mmseqs2 18-8cc5c easy-cluster --min-seq-id 0.3 -c 0.8 --cov-mode 0",
+  "carbohyd_filter": {
+    "rule": "Split Glycosylation field into individual CARBOHYD annotations; retain only entries whose /note contains 'N-linked' (case-insensitive). ECO codes extracted strictly from retained N-linked entries.",
+    "raw_538507_any_carbohyd_proteins": 28329,
+    "raw_538507_nlinked_proteins": 27311,
+    "raw_538507_dropped_non_nlinked": 1018,
+    "raw_linkage_entry_counts": {
+      "N-linked": 90899,
+      "O-linked": 4489,
+      "other": 91,
+      "C-linked": 337,
+      "S-linked": 9
+    },
+    "raw_linkage_protein_counts_overlapping": {
+      "N-linked": 27311,
+      "O-linked": 1553,
+      "other": 34,
+      "C-linked": 58,
+      "S-linked": 9
+    },
+    "clean_452500_any_carbohyd_proteins": 27533,
+    "clean_452500_nlinked_proteins": 26584,
+    "clean_452500_dropped_non_nlinked": 949,
+    "clean_linkage_protein_counts_overlapping": {
+      "N-linked": 26584,
+      "O-linked": 1473,
+      "other": 28,
+      "C-linked": 58,
+      "S-linked": 8
+    }
+  },
+  "decision_gate_1_1_coiled_eco": {
+    "threshold_pct": 80.0,
+    "coiled_pct_has_eco_255": 95.84,
+    "coiled_pct_only_pred_255_family": 95.71,
+    "coiled_pct_eco_269_exp": 0.8,
+    "triggered_gt_80pct": true
+  },
+  "decision_gate_1_3_power": {
+    "COILED_x_TM": {
+      "pure_A_only": 2696,
+      "pure_B_only": 11825,
+      "pure_AB": 409,
+      "pure_Neither": 48859,
+      "gate_full_AB_ge_200_main": true,
+      "gate_full_AB_ge_400_tost001": true,
+      "note": "PASS_tost001"
+    },
+    "CARBOHYD_all_x_SP": {
+      "pure_A_only": 1447,
+      "pure_B_only": 5394,
+      "pure_AB": 2830,
+      "pure_Neither": 53630,
+      "gate_full_AB_ge_200_main": true,
+      "gate_full_AB_ge_400_tost001": true,
+      "note": "PASS_tost001"
+    },
+    "CARBOHYD_Nlinked_x_SP": {
+      "pure_A_only": 1422,
+      "pure_B_only": 5497,
+      "pure_AB": 2737,
+      "pure_Neither": 53712,
+      "gate_full_AB_ge_200_main": true,
+      "gate_full_AB_ge_400_tost001": true,
+      "note": "PASS_tost001"
+    }
+  }
+}

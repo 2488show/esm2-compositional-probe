@@ -1,0 +1,5 @@
+pair,raw_n,raw_A_only,raw_B_only,raw_AB,raw_Neither,clean_n,clean_A_only,clean_B_only,clean_AB,clean_Neither,total_clusters,n_mixed_clusters,n_mixed_proteins,n_AB_in_mixed,frac_AB_dropped,pure_A_only,pure_B_only,pure_AB,pure_Neither,cooccurrence_or,min_pure_quad,gate_full_AB_ge_200_main,gate_full_AB_ge_400_tost001,gate_20pct_all_quads_ge_200,gate_30pct_all_quads_ge_200,note
+TM_x_SP_sanity,538507,65964,34511,7834,430198,452500,56581,31819,7571,356529,65333,1240,24442,1637,0.2162,10579,7026,1658,44830,1.0,1658,True,True,True,True,PASS_tost001
+COILED_x_TM,538507,11012,71754,2044,453697,452500,10211,62306,1846,378137,65333,1544,23873,656,0.3554,2696,11825,409,48859,0.6268,409,True,True,False,False,PASS_tost001
+CARBOHYD_all_x_SP,538507,10995,25011,17334,485167,452500,10625,22482,16908,402485,65333,2032,38848,7549,0.4465,1447,5394,2830,53630,19.4453,1447,True,True,True,True,PASS_tost001
+CARBOHYD_Nlinked_x_SP,538507,10367,25401,16944,485795,452500,10048,22854,16536,403062,65333,1965,34905,7475,0.452,1422,5497,2737,53712,18.8071,1422,True,True,True,True,PASS_tost001

@@ -1,0 +1,352 @@
+\documentclass[10pt,a4paper]{article}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{textcomp}
+\usepackage[margin=1.9cm]{geometry}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage[authoryear,round]{natbib}
+\usepackage[colorlinks=true,linkcolor=blue,citecolor=blue,urlcolor=blue]{hyperref}
+\emergencystretch=2em
+\setlength{\bibsep}{2.0pt}
+\renewcommand{\thetable}{S\arabic{table}}
+\renewcommand{\thefigure}{S\arabic{figure}}
+\renewcommand{\thesection}{S\arabic{section}}
+\title{Supplementary Information: High Linear-Probe Accuracy Overstates Compositional Representations in ESM-2: Baselines, Locality Gradients, and Layer-8 Concept Erasure}
+\author{Mamutijiang Saimaiti \\ Freie Universit\"at Berlin \\ ORCID: \href{https://orcid.org/0009-0002-6208-058X}{0009-0002-6208-058X}}
+\date{December 25, 2026}
+\begin{document}
+\maketitle
+
+\section{Protocol Provenance, Complete 7-Item Deviation Ledger, and Parity}
+
+\begin{itemize}
+\item \textbf{Timestamp provenance:} Act I (\texttt{TM $\times$ SP}) hypotheses and primary \texttt{B3} baseline rules were recorded in an internal analysis plan (local Git commit \texttt{a01d15a}) before embedding caching. Acts II--III (\texttt{CARBOHYD\_\allowbreak{}Nlinked $\times$ SP}, \texttt{COILED $\times$ TM}, and Layer-8 LEACE erasure) were prospectively registered using the van den Akker et al. 25-question template \citep{vandenakker2021prereg} on OSF at \url{https://osf.io/kxhsp/overview} (\texttt{2026-12-25T14:24:00Z}).
+\item \textbf{Complete 7-item deviation ledger:} (1) Act I \texttt{B/\allowbreak{}V1\_\allowbreak{}excision} (\texttt{$\Delta$\_\allowbreak{}real = +0.1760} [\texttt{+0.1529}, \texttt{+0.2015}]) fell below the internal \texttt{0.20} CI-low gate and was manually overridden; \texttt{A/\allowbreak{}V1\_\allowbreak{}excision} (\texttt{0.2314}, \texttt{n = 413}) lay in \texttt{[0.20, 0.25]}. (2) Earlier internal note misdiagnosing \texttt{final\_\allowbreak{}eval.py:346} (\texttt{delta\_\allowbreak{}ci\_\allowbreak{}low > -0.10 or delta\_\allowbreak{}ci\_\allowbreak{}high >= 0}) was retracted because it is logically equivalent to \texttt{(low <= 0 <= high) or (low > -0.10)}. (3) \texttt{B7\_\allowbreak{}no\_\allowbreak{}loc\_\allowbreak{}confounders}, \texttt{B8\_\allowbreak{}hydro\_\allowbreak{}window}, cross-feature specificity, and dual-feature \texttt{AB} excision were added post-hoc without multiplicity correction. (4) \texttt{oracle\_\allowbreak{}span} pooling was omitted from scaling/pooling runs. (5) Scaling and extra-pair extraction moved from Colab T4 (HTTP 503) to ModelScope NVIDIA A10 (\texttt{PyTorch 2.13.0+cu130}, \texttt{transformers 5.16.1}, \texttt{scikit-learn 1.10.0}). (6) In Act II (\texttt{CARBOHYD\_\allowbreak{}Nlinked}), the pre-representative Step 1 audit counted \texttt{398} \texttt{ECO:0000269} pure-cluster \texttt{AB} proteins (taking first row per cluster); applying the frozen OSF Q9 representative rule (\texttt{accession == cluster\_\allowbreak{}id}, else lexicographically first) retained \textbf{\texttt{245} matched \texttt{ECO:0000269} pairs} (\texttt{245/\allowbreak{}245}). All manuscript claims use \textbf{\texttt{245}}. (7) In Act III (Gate 4.2), both \texttt{TM} (\texttt{w\_\allowbreak{}mean} token AUROC \texttt{0.6371}, \texttt{cos = 0.0268}) and \texttt{SP} (\texttt{0.8640}, \texttt{cos = 0.0206}) failed the \texttt{AUROC >= 0.75} and \texttt{cos >= 0.50} criteria and auto-switched to \texttt{w\_\allowbreak{}res} per OSF Q19--Q20.
+\item \textbf{Hashes \& software environments:} Act I \texttt{splits\_\allowbreak{}sha256} = \texttt{6eb0e0cec7881e72\allowbreak{}f6586d2e885a73c1\allowbreak{}820edf1093f28c41\allowbreak{}9120f981b473a277}; Extension raw download \texttt{swissprot\_\allowbreak{}2026\_\allowbreak{}04\_\allowbreak{}ext\_\allowbreak{}coiled\_\allowbreak{}carbohyd.tsv.gz} SHA-256 = \texttt{88103eeafa009aaf\allowbreak{}dfaa9d7e8f4290de\allowbreak{}ada0e99154851c44\allowbreak{}02db8706ac11475d}; \texttt{data/\allowbreak{}ext\_\allowbreak{}splits.json} SHA-256 = \texttt{85ec7cd9c30aca07\allowbreak{}7a64e54bfa4dcd9b\allowbreak{}160bba13d44d35ab\allowbreak{}46517dac8d0cf75a}. Local environment: \texttt{Python 3.12.13}, \texttt{NumPy 2.4.6}, \texttt{pandas 2.2.3}, \texttt{scikit-learn 1.10.0}, \texttt{PyTorch 2.14.1}, \texttt{transformers 5.24.1}, \texttt{h5py 3.14.0}, \texttt{MMseqs2 18-8cc5c}.
+\item \textbf{Cross-machine parity:} Act III Colab T4 (\texttt{torch 2.14.1+cu130}, \texttt{transformers 5.24.1}, \texttt{scikit-learn 1.10.0}) vs local M2 MPS on Gate 4.2: exact \textbf{\texttt{$\Delta$ = +0.0000}} across all metrics for both \texttt{TM} and \texttt{SP}. Split-forward logits (\texttt{L0}---\texttt{L8} then \texttt{L9}---\texttt{L33}) matched full forward with \texttt{max\_\allowbreak{}abs\_\allowbreak{}diff = 0.000e+00}. ModelScope A10 vs T4 (\texttt{650M}, 10 sequences): L8 \texttt{max\_\allowbreak{}abs\_\allowbreak{}diff = 3.815e-05}, \texttt{min\_\allowbreak{}cos\_\allowbreak{}sim = 0.99999982}; L33 \texttt{max\_\allowbreak{}abs\_\allowbreak{}diff = 3.815e-06}.
+\end{itemize}
+
+\section{Exact Baseline Specifications, ECO Audit, and Matching Stability}
+
+\begin{itemize}
+\item \textbf{\texttt{B8\_\allowbreak{}hydro\_\allowbreak{}window} (10-D, zero tuning):} \texttt{[kd19\_\allowbreak{}max, kd19\_\allowbreak{}top3\_\allowbreak{}nonoverlap, n\_\allowbreak{}nonoverlap\_\allowbreak{}windows\_\allowbreak{}gt\_\allowbreak{}1p6, rel\_\allowbreak{}pos\_\allowbreak{}max\_\allowbreak{}w19, nt30\_\allowbreak{}mean\_\allowbreak{}kd, nt35\_\allowbreak{}max\_\allowbreak{}hcore9, nt10\_\allowbreak{}KR\_\allowbreak{}frac, c15\_\allowbreak{}35\_\allowbreak{}AGST\_\allowbreak{}frac, nt30\_\allowbreak{}minus\_\allowbreak{}rest\_\allowbreak{}kd, log\_\allowbreak{}len]}, fit via 5-fold cluster-grouped CV (\texttt{alpha = 0.01}).
+\item \textbf{Extension 4-tier ladder:} \texttt{Floor} = 20-D amino-acid frequencies; \texttt{Motif} = sequon count/density + N-X-T ratio (\texttt{CARBOHYD\_\allowbreak{}Nlinked}), heptad \texttt{a/\allowbreak{}d} hydrophobic window (\texttt{COILED}), KD window (\texttt{TM}/\texttt{SP}); \texttt{Context} = \texttt{Motif} + positional/charge/length statistics (37-D for \texttt{CARBOHYD\_\allowbreak{}Nlinked}, strictly excluding SP/TM/localization annotations; 28-D with 3.5-period Fourier harmonics for \texttt{COILED}); \texttt{Skyline} = annotation-keyword upper ceiling (reference only).
+\item \textbf{Step 1 ECO audit \& N-linked filter:} Clean \texttt{452,500}-protein rates (\texttt{ECO:0000255} predicted / \texttt{ECO:0000269} experimental): \texttt{COILED} \texttt{95.84\% /\allowbreak{} 0.80\%} (\texttt{97.07\% /\allowbreak{} 1.22\%} in pure AB, triggering Gate 1.1 demotion); \texttt{CARBOHYD\_\allowbreak{}Nlinked} \texttt{92.91\% /\allowbreak{} 8.40\%} (raw \texttt{28,329 $\to$ 27,311}, clean \texttt{27,533 $\to$ 26,584}); \texttt{TM} \texttt{91.84\% /\allowbreak{} 0.99\%}; \texttt{SP} \texttt{78.49\% /\allowbreak{} 9.24\%}. Mixed-cluster exclusions removed \texttt{21.62\%} (\texttt{TM $\times$ SP}), \texttt{35.54\%} (\texttt{COILED $\times$ TM}), and \texttt{45.20\%} (\texttt{CARBOHYD\_\allowbreak{}Nlinked $\times$ SP}) of clean \texttt{AB} proteins.
+\item \textbf{Act I \texttt{B3} cosine \& 20-order greedy matching stability:} Full-set \texttt{B3} cosine L8 (\texttt{trainval} \texttt{n = 7,500}: \texttt{mean = 0.9617}, \texttt{>0.99 = 1.31\%}; \texttt{test\_\allowbreak{}AB} \texttt{n = 2,158}: \texttt{mean = 0.9586}). 20-order random greedy caliper matching: \texttt{AB vs Neither} \texttt{n = 443}---\texttt{446}, \texttt{A = 0.9818 $\pm$ 0.0006}, \texttt{B = 0.9756 $\pm$ 0.0014}; \texttt{AB vs B\_\allowbreak{}only} \texttt{A = 0.8961 $\pm$ 0.0044}; \texttt{AB vs A\_\allowbreak{}only} \texttt{B = 0.8617 $\pm$ 0.0042}.
+\item \textbf{Randomization \& convergence:} Label-shuffled \texttt{B6} (200 draws) averaged \texttt{0.5003} (A) and \texttt{0.5010} (B); Hewitt \& Liang selectivity \texttt{0.4831} (A) and \texttt{0.4842} (B). \texttt{TM $\times$ SP} full \texttt{AB vs Neither} MCC at frozen thresholds: \texttt{A = 0.9049}, \texttt{B = 0.7757}.
+\end{itemize}
+
+\section{LEACE Erasure Formulation and Extension Controls}
+
+Closed-form \textbf{LEACE} \citep{belrose2023leace} constructs the minimal-distortion oblique projection $P$ zeroing the cross-covariance $\Sigma_{XZ}$ between layer-8 token representations $X \in \mathbb{R}^{1280}$ and binary residue labels $Z \in \{0,1\}$. Post-erasure cross-covariance norm equaled \texttt{0.0} for both \texttt{TM} (\texttt{9,566} train / \texttt{7,164} val tokens) and \texttt{SP} (\texttt{9,452} train / \texttt{7,072} val tokens). Dose scaling applies $X' = X + \alpha(P(X) - X)$ at layer 8 across $\alpha \in \{0, 0.5, 1.0, 1.5, 2.0\}$. Complete dose--response and random-direction null distributions appear in Table S8; complete Step 3 confounding controls (\texttt{span\_\allowbreak{}frac}, residue-level probes, online MDL, 5-seed stability, \texttt{5-fold} CV) appear in Table S7.
+
+\begin{itemize}
+\item \textbf{Extension code-audit verification (\texttt{ext\_\allowbreak{}step3\_\allowbreak{}gradient.py}, \texttt{ext\_\allowbreak{}step4\_\allowbreak{}erasure.py}):} In \texttt{ext\_\allowbreak{}step3\_\allowbreak{}gradient.py}, \texttt{MAIN} and all four baseline tiers share identical \texttt{exp.run\_\allowbreak{}probe()} 5-fold \texttt{StratifiedGroupKFold} selection and paired cluster-bootstrap draws; \texttt{CARBOHYD\_\allowbreak{}Nlinked} \texttt{Context} (37-D) strictly excludes SP, TM, and localization annotations. In the secondary \texttt{COILED $\times$ TM} 5-fold CV sensitivity check, \texttt{alpha} was fixed at \texttt{100.0} (ESM-2) and \texttt{1.0} (\texttt{Context}), and \texttt{span\_\allowbreak{}frac\_\allowbreak{}adjusted\_\allowbreak{}probe} adds the annotated \texttt{span\_\allowbreak{}frac} strictly as a diagnostic dilution covariate rather than a predictive baseline. In \texttt{ext\_\allowbreak{}step4\_\allowbreak{}erasure.py}, closed-form binary LEACE (\texttt{fit\_\allowbreak{}leace\_\allowbreak{}binary}) and all direction vectors (\texttt{w\_\allowbreak{}res}, \texttt{w\_\allowbreak{}hydro}, \texttt{w\_\allowbreak{}perm}, \texttt{w\_\allowbreak{}resid}) are fit strictly on \texttt{trainval} tokens (\texttt{400} proteins; zero cluster overlap with \texttt{val\_\allowbreak{}holdout}), while Phase 4B erasure evaluates strictly on held-out \texttt{val\_\allowbreak{}holdout} clusters (\texttt{n = 500} \texttt{TM} / \texttt{n = 495} \texttt{SP}); saved checkpoints (\texttt{checkpoint\_\allowbreak{}TM.csv}: \texttt{27,500} rows; \texttt{checkpoint\_\allowbreak{}SP.csv}: \texttt{27,225} rows) reproduce \texttt{erasure\_\allowbreak{}summary.csv}, \texttt{erasure\_\allowbreak{}dose\_\allowbreak{}response.csv}, and \texttt{erasure\_\allowbreak{}random\_\allowbreak{}controls.csv} identically (\texttt{0.00e+00} discrepancy).
+\end{itemize}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.97\textwidth]{figures/fig2_leakage_controls.pdf}
+\caption{Act I leakage and confounder controls: doubly-filtered NN at -s 7.5 with qcov >= 0.5 (A), full test\_AB vs optimal 1:1 50/50 matched subset n=462 (B), and split comparison annotating the failed < 0.02 gap rule (C).}
+\label{fig:S1}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.97\textwidth]{figures/fig3_robustness_scaling_layers_poolings.pdf}
+\caption{Exploratory ESM-2 scaling (8M beats 650M on TM; Panel A), 650M layer profile (Panel B), and L8 pooling alternatives plus untuned MLP-128 reference (Panel C).}
+\label{fig:S2}
+\end{figure}
+
+\begin{figure}[htbp]
+\centering
+\includegraphics[width=0.97\textwidth]{figures/fig4_extra_feature_pairs.pdf}
+\caption{Exploratory B8 comparison across heterogeneous pairs (Panel A; ZnBind B8=0.331 marked as inverted-sign 0.669 and transfer FAIL) and trainval CV depth ordering without CIs (Panel B).}
+\label{fig:S3}
+\end{figure}
+
+\begin{table}[htbp]
+\centering
+\caption{Complete TM $\times$ SP baseline panel on matched val\_holdout (500 vs 500, prev.=0.50) and full unseen test\_AB (1,658 vs 500, prev.=0.768; frozen layer 8; 2,000 cluster-bootstrap draws). In scikit-learn 1.10.0, alpha multiplies the L2 penalty (larger = stronger regularization).}
+\label{tab:S1}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lllrrrrl}
+\toprule
+Split & Probe & Model / Baseline & AUROC [95\% CI] & AUPRC & TPR@1\%FPR & MAIN $-$ Base [95\% CI] & alpha \\
+\midrule
+val & A & B0\_random & 0.5017 [0.4657, 0.5377] & 0.4965 & 0.0000 & +0.4821 [+0.4442, +0.5175] & --- \\
+val & A & MAIN\_esm2\_650M & 0.9834 [0.9764, 0.9896] & 0.9817 & 0.7060 & --- & 100 \\
+val & A & B1\_length & 0.5459 [0.5102, 0.5814] & 0.5304 & 0.0160 & +0.4375 [+0.4008, +0.4727] & 0.01 \\
+val & A & B2\_composition & 0.8656 [0.8422, 0.8873] & 0.8794 & 0.3860 & +0.1179 [+0.0967, +0.1401] & 100 \\
+val & A & B3\_shuffle\_esm2 & 0.8802 [0.8596, 0.9008] & 0.8945 & 0.3720 & +0.1031 [+0.0841, +0.1232] & 100 \\
+val & A & B4\_3mer & 0.8719 [0.8510, 0.8933] & 0.8721 & 0.3080 & +0.1113 [+0.0903, +0.1316] & 100 \\
+val & A & B5\_random\_init\_esm2 & 0.8928 [0.8738, 0.9123] & 0.9032 & 0.3940 & +0.0905 [+0.0727, +0.1086] & 10 \\
+val & A & B7\_confounders & 0.9940 [0.9895, 0.9975] & 0.9925 & 0.7920 & -0.0107 [-0.0184, -0.0038] & 10 \\
+val & B & B0\_random & 0.4904 [0.4534, 0.5266] & 0.4864 & 0.0120 & +0.4942 [+0.4573, +0.5325] & --- \\
+val & B & MAIN\_esm2\_650M & 0.9852 [0.9777, 0.9915] & 0.9850 & 0.7060 & --- & 100 \\
+val & B & B1\_length & 0.5449 [0.5076, 0.5794] & 0.5420 & 0.0200 & +0.4408 [+0.4054, +0.4776] & 0.1 \\
+val & B & B2\_composition & 0.7906 [0.7623, 0.8185] & 0.7795 & 0.0320 & +0.1945 [+0.1670, +0.2234] & 1 \\
+val & B & B3\_shuffle\_esm2 & 0.8453 [0.8221, 0.8701] & 0.8504 & 0.2280 & +0.1396 [+0.1156, +0.1624] & 100 \\
+val & B & B4\_3mer & 0.8065 [0.7797, 0.8330] & 0.7979 & 0.0900 & +0.1785 [+0.1539, +0.2043] & 100 \\
+val & B & B5\_random\_init\_esm2 & 0.8800 [0.8584, 0.9011] & 0.8880 & 0.2800 & +0.1051 [+0.0838, +0.1256] & 1 \\
+val & B & B7\_confounders & 0.9550 [0.9418, 0.9677] & 0.9514 & 0.4800 & +0.0301 [+0.0168, +0.0440] & 10 \\
+val & A & B8\_hydro\_window & 0.9749 [0.9650, 0.9832] & 0.9648 & 0.5940 & +0.0084 [+0.0017, +0.0158] & 0.01 \\
+val & B & B8\_hydro\_window & 0.9693 [0.9572, 0.9796] & 0.9646 & 0.3360 & +0.0159 [+0.0066, +0.0258] & 0.01 \\
+test\_AB & A & MAIN\_esm2\_650M & 0.9822 [0.9727, 0.9906] & 0.9888 & 0.3667 & --- & --- \\
+test\_AB & A & B0\_random & 0.5364 [0.5062, 0.5663] & 0.7811 & 0.0115 & +0.4459 [+0.4150, +0.4767] & --- \\
+test\_AB & A & B1\_length & 0.6304 [0.6006, 0.6602] & 0.8293 & 0.0338 & +0.3516 [+0.3194, +0.3846] & --- \\
+test\_AB & A & B2\_composition & 0.7932 [0.7712, 0.8136] & 0.9223 & 0.1906 & +0.1892 [+0.1679, +0.2107] & --- \\
+test\_AB & A & B3\_shuffle\_esm2 & 0.8204 [0.7992, 0.8403] & 0.9327 & 0.2014 & +0.1618 [+0.1418, +0.1824] & --- \\
+test\_AB & A & B4\_3mer & 0.7871 [0.7635, 0.8101] & 0.9107 & 0.0380 & +0.1956 [+0.1724, +0.2172] & --- \\
+test\_AB & A & B5\_random\_init\_esm2 & 0.8223 [0.8029, 0.8411] & 0.9337 & 0.2322 & +0.1598 [+0.1405, +0.1792] & --- \\
+test\_AB & A & B7\_confounders & 0.9916 [0.9864, 0.9956] & 0.9967 & 0.7334 & -0.0094 [-0.0194, +0.0004] & --- \\
+test\_AB & A & B7\_no\_loc\_confounders & 0.8081 [0.7867, 0.8282] & 0.9280 & 0.1604 & +0.1745 [+0.1543, +0.1945] & --- \\
+test\_AB & B & MAIN\_esm2\_650M & 0.9810 [0.9736, 0.9873] & 0.9930 & 0.5694 & --- & --- \\
+test\_AB & B & B0\_random & 0.5364 [0.5062, 0.5663] & 0.7811 & 0.0115 & +0.4447 [+0.4138, +0.4757] & --- \\
+test\_AB & B & B1\_length & 0.3221 [0.2961, 0.3506] & 0.6679 & 0.0012 & +0.6589 [+0.6306, +0.6863] & --- \\
+test\_AB & B & B2\_composition & 0.7808 [0.7544, 0.8037] & 0.8980 & 0.0368 & +0.2006 [+0.1774, +0.2256] & --- \\
+test\_AB & B & B3\_shuffle\_esm2 & 0.7428 [0.7182, 0.7665] & 0.8963 & 0.1007 & +0.2383 [+0.2147, +0.2629] & --- \\
+test\_AB & B & B4\_3mer & 0.7919 [0.7667, 0.8162] & 0.9000 & 0.0139 & +0.1895 [+0.1669, +0.2136] & --- \\
+test\_AB & B & B5\_random\_init\_esm2 & 0.8044 [0.7818, 0.8266] & 0.9144 & 0.0283 & +0.1767 [+0.1556, +0.1977] & --- \\
+test\_AB & B & B7\_confounders & 0.9528 [0.9397, 0.9654] & 0.9789 & 0.1779 & +0.0283 [+0.0144, +0.0418] & --- \\
+test\_AB & B & B7\_no\_loc\_confounders & 0.7772 [0.7514, 0.8004] & 0.8960 & 0.0193 & +0.2043 [+0.1806, +0.2286] & --- \\
+test\_AB & A & B8\_hydro\_window & 0.9860 [0.9800, 0.9910] & 0.9950 & 0.7352 & -0.0038 [-0.0112, +0.0032] & 0.01 \\
+test\_AB & B & B8\_hydro\_window & 0.9707 [0.9610, 0.9790] & 0.9888 & 0.4361 & +0.0104 [+0.0040, +0.0173] & 0.01 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Validation-only single-feature sequence interventions (V1--V4) and post-hoc filler/donor controls on TM $\times$ SP (truncated L8 650M). *B/V1\_excision failed the internal 0.20 CI-low stop rule (0.1529) and was manually overridden; A/V1\_excision (0.2314, n=413) fell inside [0.20, 0.25]. Shuffled V2 TM donors reproduced 100\% of intact insertion boost ($\Delta$=$-$0.0032); shuffled SP donors retained ~70\% ($\Delta$=+0.1341).}
+\label{tab:S2}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrrl}
+\toprule
+Probe & Intervention / Control & Orig / Ref & Edited AUROC & Sham AUROC & Effect [95\% CI] & $\Delta$\_sham [95\% CI] & n & Status \\
+\midrule
+A & Init. V4\_unseen\_clusters & --- & 0.9834 & --- & AUROC 0.9834 [0.9764, 0.9896] & --- & 500 & Pass \\
+A & Init. V3\_shuffle & 0.9834 & 0.8155 & --- & $\Delta$=+0.1678 [+0.1431, +0.1937] & --- & 500 & Pass \\
+A & Init. V1\_excision & 0.9810 & 0.7190 & 0.9866 & $\Delta$=+0.2621 [+0.2314, +0.2925] & -0.0056 [-0.0081, -0.0035] & 413 & Pass (borderline) \\
+A & Init. V2\_insertion & 0.5000 (ref.) & 0.8358 & 0.5364 & AUC$-$0.5=+0.3358 [+0.3165, +0.3555] & +0.0364 [+0.0271, +0.0478] & 497 & Pass \\
+B & Init. V4\_unseen\_clusters & --- & 0.9852 & --- & AUROC 0.9852 [0.9777, 0.9915] & --- & 500 & Pass \\
+B & Init. V3\_shuffle & 0.9852 & 0.7559 & --- & $\Delta$=+0.2285 [+0.1993, +0.2597] & --- & 500 & Pass \\
+B & Init. V1\_excision & 0.9859 & 0.8099 & 0.9823 & $\Delta$=+0.1760 [+0.1529, +0.2015] & +0.0036 [+0.0013, +0.0066] & 496 & FAIL* \\
+B & Init. V2\_insertion & 0.5000 (ref.) & 0.9487 & 0.5211 & AUC$-$0.5=+0.4487 [+0.4365, +0.4612] & +0.0211 [+0.0084, +0.0354] & 497 & Pass \\
+B & Ctrl. B V1 N-term pos-sham (Neither) & 0.9852 & 0.9926 & --- & $\Delta$=-0.0074 [-0.0125, -0.0035]; art=0.4637 & --- & 500 & post-hoc \\
+B & Ctrl. B V1 Met1 only (M$\to$D) & 0.9859 & 0.9812 & --- & $\Delta$=+0.0047 [+0.0027, +0.0071] & --- & 496 & post-hoc \\
+A & Ctrl. A V1 GS filler (real) & 0.9810 & 0.6715 & --- & $\Delta$=+0.3096 [+0.2773, +0.3421] & --- & 413 & post-hoc \\
+A & Ctrl. A V1 GS filler (sham) & 0.9810 & 0.9863 & --- & $\Delta$=-0.0053 [-0.0083, -0.0027] & --- & 413 & post-hoc \\
+B & Ctrl. B V1 GS filler (real) & 0.9859 & 0.8761 & --- & $\Delta$=+0.1097 [+0.0915, +0.1287] & --- & 496 & post-hoc \\
+B & Ctrl. B V1 GS filler (sham) & 0.9859 & 0.9853 & --- & $\Delta$=+0.0006 [-0.0011, +0.0023] & --- & 496 & post-hoc \\
+A & Ctrl. A V2 shuffled donor & 0.8358 (intact) & 0.8391 & --- & AUC$-$0.5=+0.3391 [+0.3192, +0.3593]; vs intact $\Delta$=-0.0032 & --- & 497 & post-hoc \\
+B & Ctrl. B V2 shuffled donor & 0.9487 (intact) & 0.8146 & --- & AUC$-$0.5=+0.3146 [+0.2966, +0.3340]; vs intact $\Delta$=+0.1341 & --- & 497 & post-hoc \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Five-seed stability evaluated on unseen TM $\times$ SP test\_AB (frozen layer 8). Each seed's internal val\_holdout overlaps main.trainval (layer-selection set) by 1,184--1,218 of 1,500 sequences (78.9\%--81.2\%), so only test\_AB seed scores are independent of layer selection.}
+\label{tab:S3}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llrrrrrrr}
+\toprule
+Probe & Model & AUROC Mean $\pm$ SD & TPR@1\% Mean $\pm$ SD (range) & Seed 0 & Seed 1 & Seed 2 & Seed 3 & Seed 4 \\
+\midrule
+A & MAIN\_esm2\_650M & 0.9824 $\pm$ 0.0007 & 0.3123 $\pm$ 0.0548 (0.265--0.384) & 0.9812 & 0.9825 & 0.9832 & 0.9826 & 0.9824 \\
+A & B3\_shuffle\_esm2 & 0.8192 $\pm$ 0.0063 & 0.2063 $\pm$ 0.0166 (0.183--0.224) & 0.8170 & 0.8213 & 0.8169 & 0.8119 & 0.8287 \\
+B & MAIN\_esm2\_650M & 0.9832 $\pm$ 0.0011 & 0.6283 $\pm$ 0.0407 (0.576--0.690) & 0.9843 & 0.9814 & 0.9840 & 0.9832 & 0.9831 \\
+B & B3\_shuffle\_esm2 & 0.7518 $\pm$ 0.0075 & 0.0780 $\pm$ 0.0171 (0.058--0.103) & 0.7604 & 0.7448 & 0.7531 & 0.7435 & 0.7573 \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Complete homology, creation-date, split-scheme, and ECO:0000269 experimental-evidence diagnostics on TM $\times$ SP test\_AB. UniRef50 membership query found 100/100 sampled AB proteins present.}
+\label{tab:S4}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lllrrl}
+\toprule
+Diagnostic & Probe & Subset / Scheme & n\_AB / n\_Neg & AUROC [95\% CI] & Key Metric / Note \\
+\midrule
+NN (-s 7.5, qcov$\ge$0.5) & A & both\_no\_hit\_qcov50 & 1401 / 359 & 0.9800 [0.9670, 0.9909] & TPR@1\%=0.1406 \\
+NN (-s 7.5, qcov$\ge$0.5) & A & both\_le\_0.30\_qcov50 & 1582 / 443 & 0.9810 [0.9698, 0.9902] & TPR@1\%=0.2642 \\
+NN (-s 7.5, qcov$\ge$0.5) & A & both\_gt\_0.30\_qcov50 & 76 / 57 & 0.9922 [0.9781, 0.9996] & TPR@1\%=0.7105 \\
+NN (-s 7.5, qcov$\ge$0.5) & B & both\_no\_hit\_qcov50 & 1401 / 359 & 0.9824 [0.9741, 0.9890] & TPR@1\%=0.5517 \\
+NN (-s 7.5, qcov$\ge$0.5) & B & both\_le\_0.30\_qcov50 & 1582 / 443 & 0.9817 [0.9745, 0.9877] & TPR@1\%=0.5702 \\
+NN (-s 7.5, qcov$\ge$0.5) & B & both\_gt\_0.30\_qcov50 & 76 / 57 & 0.9725 [0.9373, 0.9957] & TPR@1\%=0.2500 \\
+Creation date & A & created\_lt\_2022 & 1564 / 500 & 0.9819 [0.9727, 0.9902] & Rec=96.55\% (shared Neg) \\
+Creation date & A & created\_ge\_2022 & 94 / 500 & 0.9857 [0.9768, 0.9934] & Rec=95.74\% (shared Neg) \\
+Creation date & A & created\_ge\_2023 & 68 / 500 & 0.9844 [0.9747, 0.9926] & Rec=95.59\% (shared Neg) \\
+Creation date & B & created\_lt\_2022 & 1564 / 500 & 0.9813 [0.9739, 0.9873] & Rec=88.55\% (shared Neg) \\
+Creation date & B & created\_ge\_2022 & 94 / 500 & 0.9763 [0.9634, 0.9866] & Rec=82.98\% (shared Neg) \\
+Creation date & B & created\_ge\_2023 & 68 / 500 & 0.9798 [0.9653, 0.9912] & Rec=88.24\% (shared Neg) \\
+Split scheme & A & cluster\_30pct\_main & 1658 / 500 & 0.9822 [0.9727, 0.9906] & Overlap=0.0\% \\
+Split scheme & B & cluster\_30pct\_main & 1658 / 500 & 0.9810 [0.9736, 0.9873] & Overlap=0.0\% \\
+Split scheme & A & split\_40pct & 1000 / 500 & 0.9795 [0.9696, 0.9882] & Overlap=0.0\% \\
+Split scheme & B & split\_40pct & 1000 / 500 & 0.9844 [0.9762, 0.9910] & Overlap=0.0\% \\
+Split scheme & A & split\_random\_homolog & 1000 / 500 & 0.9944 [0.9891, 0.9983] & Overlap=4.1\%; gap=0.0122 (<0.02) \\
+Split scheme & B & split\_random\_homolog & 1000 / 500 & 0.9923 [0.9876, 0.9959] & Overlap=4.1\%; gap=0.0113 (<0.02) \\
+ECO:0000269 audit & A & TM\_exp\_269 & 14 / 500 & 0.9813 [0.9674, 0.9927] & Rec=85.71\% \\
+ECO:0000269 audit & A & SP\_exp\_269 & 78 / 500 & 0.9813 [0.9703, 0.9908] & Rec=96.15\% \\
+ECO:0000269 audit & A & either\_exp\_269 & 87 / 500 & 0.9811 [0.9700, 0.9905] & Rec=94.25\% \\
+ECO:0000269 audit & A & both\_exp\_269 & 5 / 500 & 0.9860 [0.9742, 0.9954] & Rec=100.00\% \\
+ECO:0000269 audit & A & neither\_exp\_non269 & 1571 / 500 & 0.9822 [0.9725, 0.9906] & Rec=96.63\% \\
+ECO:0000269 audit & B & TM\_exp\_269 & 14 / 500 & 0.9896 [0.9807, 0.9968] & Rec=92.86\% \\
+ECO:0000269 audit & B & SP\_exp\_269 & 78 / 500 & 0.9825 [0.9640, 0.9950] & Rec=97.44\% \\
+ECO:0000269 audit & B & either\_exp\_269 & 87 / 500 & 0.9831 [0.9659, 0.9947] & Rec=96.55\% \\
+ECO:0000269 audit & B & both\_exp\_269 & 5 / 500 & 0.9928 [0.9821, 1.0000] & Rec=100.00\% \\
+ECO:0000269 audit & B & neither\_exp\_non269 & 1571 / 500 & 0.9809 [0.9738, 0.9872] & Rec=87.78\% \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Exploratory ESM-2 scaling (8M--650M), 650M layer scan (L0--L33), L8 pooling alternatives, and single untuned MLP-128 reference on TM $\times$ SP.}
+\label{tab:S5}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lllrrr}
+\toprule
+Analysis & Probe & Setting & val AUROC & test\_AB AUROC [95\% CI] & TPR@1\%FPR / $\Delta$ \\
+\midrule
+Model size & A & 650M (L8) & 0.9834 & 0.9822 [0.9727, 0.9906] & TPR@1\%=0.3667; cos=0.362 \\
+Model size & B & 650M (L8) & 0.9852 & 0.9810 [0.9736, 0.9873] & TPR@1\%=0.5694; cos=0.362 \\
+Model size & A & 8M (L2) & 0.9826 & 0.9891 [0.9823, 0.9944] & TPR@1\%=0.7690; cos=0.416 \\
+Model size & B & 8M (L2) & 0.9865 & 0.9763 [0.9679, 0.9833] & TPR@1\%=0.6671; cos=0.416 \\
+Model size & A & 35M (L3) & 0.9826 & 0.9863 [0.9797, 0.9919] & TPR@1\%=0.6321; cos=0.427 \\
+Model size & B & 35M (L3) & 0.9891 & 0.9812 [0.9734, 0.9877] & TPR@1\%=0.6538; cos=0.427 \\
+Model size & A & 150M (L8) & 0.9858 & 0.9829 [0.9744, 0.9899] & TPR@1\%=0.4125; cos=0.440 \\
+Model size & B & 150M (L8) & 0.9887 & 0.9789 [0.9709, 0.9862] & TPR@1\%=0.6707; cos=0.440 \\
+Layer scan & A & 650M L0 & 0.8580 & 0.7491 [0.7255, 0.7716] & TPR@1\%=0.0899 \\
+Layer scan & A & 650M L8 & 0.9834 & 0.9822 [0.9727, 0.9906] & TPR@1\%=0.3667 \\
+Layer scan & A & 650M L16 & 0.9804 & 0.9744 [0.9640, 0.9835] & TPR@1\%=0.3179 \\
+Layer scan & A & 650M L25 & 0.9780 & 0.9769 [0.9667, 0.9852] & TPR@1\%=0.3233 \\
+Layer scan & A & 650M L33 & 0.9819 & 0.9831 [0.9739, 0.9907] & TPR@1\%=0.4077 \\
+Layer scan & B & 650M L0 & 0.7905 & 0.7832 [0.7570, 0.8060] & TPR@1\%=0.0386 \\
+Layer scan & B & 650M L8 & 0.9852 & 0.9810 [0.9736, 0.9873] & TPR@1\%=0.5694 \\
+Layer scan & B & 650M L16 & 0.9862 & 0.9667 [0.9551, 0.9771] & TPR@1\%=0.2304 \\
+Layer scan & B & 650M L25 & 0.9816 & 0.9571 [0.9430, 0.9693] & TPR@1\%=0.1840 \\
+Layer scan & B & 650M L33 & 0.9849 & 0.9681 [0.9574, 0.9768] & TPR@1\%=0.3510 \\
+Pooling (L8) & A & mean\_main & 0.9834 & 0.9822 [0.9727, 0.9906] & $\Delta$=+0.0000 (main) \\
+Pooling (L8) & A & cls & 0.9839 & 0.9850 [0.9779, 0.9909] & $\Delta$=+0.0027 (not rec.) \\
+Pooling (L8) & A & n\_term\_70 & 0.9843 & 0.9805 [0.9725, 0.9876] & $\Delta$=-0.0017 (alt) \\
+Pooling (L8) & A & max & 0.9793 & 0.9721 [0.9643, 0.9794] & $\Delta$=-0.0101 (alt) \\
+Pooling (L8) & B & mean\_main & 0.9852 & 0.9810 [0.9736, 0.9873] & $\Delta$=+0.0000 (main) \\
+Pooling (L8) & B & cls & 0.9898 & 0.9863 [0.9790, 0.9917] & $\Delta$=+0.0052 (not rec.) \\
+Pooling (L8) & B & n\_term\_70 & 0.9893 & 0.9841 [0.9775, 0.9896] & $\Delta$=+0.0031 (alt) \\
+Pooling (L8) & B & max & 0.9816 & 0.9725 [0.9644, 0.9795] & $\Delta$=-0.0085 (alt) \\
+Untuned MLP ref. & A & MLP-128 (L8) & 0.9816 & 0.9824 [0.9732, 0.9903] & MLP$-$lin=+0.0003 [-0.0020, +0.0027] \\
+Untuned MLP ref. & B & MLP-128 (L8) & 0.9876 & 0.9754 [0.9673, 0.9826] & MLP$-$lin=-0.0056 [-0.0082, -0.0031] \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\caption{Exploratory evaluation of three additional pure-30\%-cluster feature pairs (500 matched Neither controls each). *ZnBind\_x\_TM Probe A failed the internal transfer-delta criterion ($\Delta$=$-$0.0710). $^\dagger$ZnBind B8=0.3307 reflects inverted sign under distribution shift (1$-$AUROC=0.6693, gap +0.2145). Cross-pair B8 gaps are unpaired exploratory comparisons.}
+\label{tab:S6}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lclrrlrl}
+\toprule
+Pair (OR; n\_AB) & Probe & L & MAIN [95\% CI] & $\Delta$\_single & B8 (MAIN$-$B8) & ECO269 & Status \\
+\midrule
+ActSite\_x\_SP (1.106; 1021) & A & L16 & 0.9218 [0.9054, 0.9360] & -0.0011 & 0.6393 (+0.2825) & 49 (4.8\%) & Pass (expl.) \\
+ActSite\_x\_SP (1.106; 1021) & B & L8 & 0.9763 [0.9673, 0.9845] & -0.0058 & 0.9349 (+0.0414) & 131 (12.8\%) & Pass (expl.) \\
+Disulfid\_x\_TM (2.657; 1113) & A & L33 & 0.9389 [0.9257, 0.9514] & -0.0199 & 0.8044 (+0.1345) & 154 (13.8\%) & Pass (expl.) \\
+Disulfid\_x\_TM (2.657; 1113) & B & L8 & 0.9770 [0.9673, 0.9854] & +0.0076 & 0.9745 (+0.0025) & 17 (1.5\%) & Pass (expl.) \\
+ZnBind\_x\_TM (0.351; 151) & A & L25 & 0.8837 [0.8508, 0.9146] & -0.0710 & 0.3307$^\dagger$ (inv=0.6693) & 10 (6.6\%) & FAIL $\Delta$* \\
+ZnBind\_x\_TM (0.351; 151) & B & L8 & 0.9681 [0.9533, 0.9799] & -0.0006 & 0.9569 (+0.0112) & 4 (2.6\%) & FAIL $\Delta$* \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Complete OSF-registered Step 3 confounding controls and sensitivity analyses across CARBOHYD\_Nlinked $\times$ SP (primary) and COILED $\times$ TM (secondary): ECO:0000269 directional subset (n=245/side under frozen representative rule), span\_frac adjustment, residue-level L8 probe, 200-permutation selectivity, 5-seed stability, online MDL (bits vs Context), and unconditional 5-fold cluster CV for COILED $\times$ TM.}
+\label{tab:S7}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lclrrrl}
+\toprule
+Pair & Probe & Control / Sensitivity & Value & Ref / Context & $\Delta$ / Diff & Details \\
+\midrule
+CARBOHYD\_Nlinked\_x\_SP & A & ECO269\_high\_conf\_directional\_only & 0.9646 & 0.8251 & +0.1396 & n=245/side; sign\_match=True (NO TOST 0.01 claim) \\
+CARBOHYD\_Nlinked\_x\_SP & A & span\_frac\_adjusted\_probe & 0.9807 & 0.9495 & +0.0311 & mean\_span\_frac\_pos\_tr=0.0073 \\
+CARBOHYD\_Nlinked\_x\_SP & A & residue\_level\_L8\_probe & 0.9989 & 0.9495 & +0.0494 & CI=[0.9966,1.0000], n\_tok\_te=1178 \\
+CARBOHYD\_Nlinked\_x\_SP & A & perm200\_selectivity & 0.4487 & 0.5213 & +0.0297 & val\_true=0.9699, perm\_max=0.5889 \\
+CARBOHYD\_Nlinked\_x\_SP & A & five\_seed\_test\_AB & 0.9533 & 0.0037 & +0.0077 & seeds=0.9497,0.9568,0.9534,0.9572,0.9495 \\
+CARBOHYD\_Nlinked\_x\_SP & A & MDL\_online\_bits\_vs\_Context & 1102.2800 & 2564.6900 & -1462.4100 & ratio=0.430 (<1 = ESM-2 simpler/better) \\
+CARBOHYD\_Nlinked\_x\_SP & B & ECO269\_high\_conf\_directional\_only & 0.9921 & 0.9729 & +0.0192 & n=245/side; sign\_match=True (NO TOST 0.01 claim) \\
+CARBOHYD\_Nlinked\_x\_SP & B & span\_frac\_adjusted\_probe & 0.9948 & 0.9908 & +0.0040 & mean\_span\_frac\_pos\_tr=0.1435 \\
+CARBOHYD\_Nlinked\_x\_SP & B & residue\_level\_L8\_probe & 0.9984 & 0.9908 & +0.0076 & CI=[0.9968,0.9995], n\_tok\_te=6200 \\
+CARBOHYD\_Nlinked\_x\_SP & B & perm200\_selectivity & 0.4803 & 0.4985 & +0.0290 & val\_true=0.9788, perm\_max=0.5683 \\
+CARBOHYD\_Nlinked\_x\_SP & B & five\_seed\_test\_AB & 0.9908 & 0.0007 & +0.0017 & seeds=0.9903,0.9912,0.9912,0.9915,0.9899 \\
+CARBOHYD\_Nlinked\_x\_SP & B & MDL\_online\_bits\_vs\_Context & 1150.8200 & 1690.0200 & -539.2000 & ratio=0.681 (<1 = ESM-2 simpler/better) \\
+COILED\_x\_TM & A & span\_frac\_adjusted\_probe & 0.9276 & 0.8901 & +0.0374 & mean\_span\_frac\_pos\_tr=0.2292 \\
+COILED\_x\_TM & A & residue\_level\_L8\_probe & 0.9585 & 0.8901 & +0.0684 & CI=[0.9490,0.9670], n\_tok\_te=7172 \\
+COILED\_x\_TM & A & perm200\_selectivity & 0.4434 & 0.4980 & +0.0282 & val\_true=0.9414, perm\_max=0.5798 \\
+COILED\_x\_TM & A & five\_seed\_test\_AB & 0.9016 & 0.0087 & +0.0204 & seeds=0.8913,0.8949,0.9117,0.9089,0.9012 \\
+COILED\_x\_TM & A & MDL\_online\_bits\_vs\_Context & 1967.3200 & 2269.3200 & -302.0000 & ratio=0.867 (<1 = ESM-2 simpler/better) \\
+COILED\_x\_TM & B & span\_frac\_adjusted\_probe & 0.9858 & 0.9824 & +0.0034 & mean\_span\_frac\_pos\_tr=0.2736 \\
+COILED\_x\_TM & B & residue\_level\_L8\_probe & 0.9827 & 0.9824 & +0.0003 & CI=[0.9764,0.9881], n\_tok\_te=6578 \\
+COILED\_x\_TM & B & perm200\_selectivity & 0.4873 & 0.4988 & +0.0279 & val\_true=0.9860, perm\_max=0.5825 \\
+COILED\_x\_TM & B & five\_seed\_test\_AB & 0.9807 & 0.0008 & +0.0021 & seeds=0.9799,0.9801,0.9807,0.9820,0.9808 \\
+COILED\_x\_TM & B & MDL\_online\_bits\_vs\_Context & 1086.7400 & 1398.3300 & -311.5900 & ratio=0.777 (<1 = ESM-2 simpler/better) \\
+COILED\_x\_TM & A & CV5\_cluster\_sensitivity\_AB\_vs\_Neither & 0.8931 & 0.8047 & +0.0884 & n\_AB=409, n\_N=2909 (unconditional sensitivity) \\
+COILED\_x\_TM & B & CV5\_cluster\_sensitivity\_AB\_vs\_Neither & 0.9756 & 0.9334 & +0.0422 & n\_AB=409, n\_N=2909 (unconditional sensitivity) \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+\begin{table}[htbp]
+\centering
+\small
+\caption{Complete OSF-registered Step 4 dose-response table ($\alpha$ $\in$ {0.5, 1.0, 1.5, 2.0}) and random-direction control distributions (20 norm-matched isotropic + 20 orthogonal directions per feature; Colab T4 execution, exact +0.0000 parity with local M2 MPS on Gate 4.2).}
+\label{tab:S8}
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lllrrrl}
+\toprule
+Feature & Method / Control & $\alpha$ / n & Mean $\Delta$$\Delta$logp & 95\% CI & 90\% CI & Note \\
+\midrule
+SP & Dose: leace & 0.5 (n=495) & -0.00149 & [-0.00466, +0.00185] & [-0.00403, +0.00127] & bystander $\le$$\pm$0.03 \\
+SP & Dose: leace & 1.0 (n=495) & -0.01010 & [-0.01658, -0.00399] & [-0.01547, -0.00492] & bystander $\le$$\pm$0.03 \\
+SP & Dose: leace & 1.5 (n=495) & -0.02905 & [-0.04271, -0.01652] & [-0.04044, -0.01815] & bystander $\le$$\pm$0.03 \\
+SP & Dose: leace & 2.0 (n=495) & -0.06218 & [-0.08049, -0.04470] & [-0.07750, -0.04729] & exceeds $\pm$0.03 \\
+SP & Dose: rank1 & 0.5 (n=495) & +0.00071 & [-0.00002, +0.00139] & [+0.00013, +0.00129] & bystander $\le$$\pm$0.03 \\
+SP & Dose: rank1 & 1.0 (n=495) & +0.00111 & [-0.00035, +0.00253] & [-0.00013, +0.00230] & bystander $\le$$\pm$0.03 \\
+SP & Dose: rank1 & 1.5 (n=495) & +0.00134 & [-0.00104, +0.00382] & [-0.00063, +0.00342] & bystander $\le$$\pm$0.03 \\
+SP & Dose: rank1 & 2.0 (n=495) & +0.00112 & [-0.00216, +0.00462] & [-0.00156, +0.00392] & bystander $\le$$\pm$0.03 \\
+TM & Dose: leace & 0.5 (n=500) & +0.00125 & [-0.00088, +0.00335] & [-0.00056, +0.00298] & bystander $\le$$\pm$0.03 \\
+TM & Dose: leace & 1.0 (n=500) & +0.00149 & [-0.00281, +0.00563] & [-0.00215, +0.00508] & bystander $\le$$\pm$0.03 \\
+TM & Dose: leace & 1.5 (n=500) & +0.00063 & [-0.00594, +0.00761] & [-0.00493, +0.00627] & bystander $\le$$\pm$0.03 \\
+TM & Dose: leace & 2.0 (n=500) & -0.00397 & [-0.01412, +0.00547] & [-0.01216, +0.00419] & bystander $\le$$\pm$0.03 \\
+TM & Dose: rank1 & 0.5 (n=500) & +0.00015 & [-0.00025, +0.00055] & [-0.00019, +0.00049] & bystander $\le$$\pm$0.03 \\
+TM & Dose: rank1 & 1.0 (n=500) & +0.00023 & [-0.00052, +0.00103] & [-0.00041, +0.00091] & bystander $\le$$\pm$0.03 \\
+TM & Dose: rank1 & 1.5 (n=500) & +0.00020 & [-0.00095, +0.00139] & [-0.00079, +0.00120] & bystander $\le$$\pm$0.03 \\
+TM & Dose: rank1 & 2.0 (n=500) & +0.00011 & [-0.00142, +0.00163] & [-0.00120, +0.00143] & bystander $\le$$\pm$0.03 \\
+SP & Control: rand\_iso & 20 dirs & -0.00004 & min=-0.00083, max=+0.00057 & P95(|x|)=0.00059 & random direction null \\
+SP & Control: rand\_orth & 20 dirs & +0.00004 & min=-0.00067, max=+0.00044 & P95(|x|)=0.00045 & random direction null \\
+TM & Control: rand\_iso & 20 dirs & -0.00005 & min=-0.00100, max=+0.00053 & P95(|x|)=0.00100 & random direction null \\
+TM & Control: rand\_orth & 20 dirs & -0.00001 & min=-0.00073, max=+0.00044 & P95(|x|)=0.00054 & random direction null \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+{\small
+\bibliographystyle{plainnat}
+\bibliography{refs}
+}
+\end{document}

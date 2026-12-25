@@ -10,6 +10,7 @@ data/mmseqs_clu30*
 data/mmseqs_clu40*
 data/uniprot_headers.txt
 data/groups.tsv
+data/ext_metadata.tsv
 data/embed_input_*.tsv
 data/nn_search*
 tmp/

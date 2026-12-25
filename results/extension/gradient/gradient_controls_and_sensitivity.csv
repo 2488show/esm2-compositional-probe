@@ -1,0 +1,25 @@
+pair,probe,control,value,ref_or_ctx,delta,note
+CARBOHYD_Nlinked_x_SP,A,ECO269_high_conf_directional_only,0.9646,0.8251,0.1396,n=245/side; sign_match=True (NO TOST 0.01 claim)
+CARBOHYD_Nlinked_x_SP,A,span_frac_adjusted_probe,0.9807,0.9495,0.0311,mean_span_frac_pos_tr=0.0073
+CARBOHYD_Nlinked_x_SP,A,residue_level_L8_probe,0.9989,0.9495,0.0494,"CI=[0.9966,1.0000], n_tok_te=1178"
+CARBOHYD_Nlinked_x_SP,A,perm200_selectivity,0.4487,0.5213,0.0297,"val_true=0.9699, perm_max=0.5889"
+CARBOHYD_Nlinked_x_SP,A,five_seed_test_AB,0.9533,0.0037,0.0077,"seeds=0.9497,0.9568,0.9534,0.9572,0.9495"
+CARBOHYD_Nlinked_x_SP,A,MDL_online_bits_vs_Context,1102.28,2564.69,-1462.41,ratio=0.430 (<1 = ESM-2 simpler/better)
+CARBOHYD_Nlinked_x_SP,B,ECO269_high_conf_directional_only,0.9921,0.9729,0.0192,n=245/side; sign_match=True (NO TOST 0.01 claim)
+CARBOHYD_Nlinked_x_SP,B,span_frac_adjusted_probe,0.9948,0.9908,0.004,mean_span_frac_pos_tr=0.1435
+CARBOHYD_Nlinked_x_SP,B,residue_level_L8_probe,0.9984,0.9908,0.0076,"CI=[0.9968,0.9995], n_tok_te=6200"
+CARBOHYD_Nlinked_x_SP,B,perm200_selectivity,0.4803,0.4985,0.029,"val_true=0.9788, perm_max=0.5683"
+CARBOHYD_Nlinked_x_SP,B,five_seed_test_AB,0.9908,0.0007,0.0017,"seeds=0.9903,0.9912,0.9912,0.9915,0.9899"
+CARBOHYD_Nlinked_x_SP,B,MDL_online_bits_vs_Context,1150.82,1690.02,-539.2,ratio=0.681 (<1 = ESM-2 simpler/better)
+COILED_x_TM,A,span_frac_adjusted_probe,0.9276,0.8901,0.0374,mean_span_frac_pos_tr=0.2292
+COILED_x_TM,A,residue_level_L8_probe,0.9585,0.8901,0.0684,"CI=[0.9490,0.9670], n_tok_te=7172"
+COILED_x_TM,A,perm200_selectivity,0.4434,0.498,0.0282,"val_true=0.9414, perm_max=0.5798"
+COILED_x_TM,A,five_seed_test_AB,0.9016,0.0087,0.0204,"seeds=0.8913,0.8949,0.9117,0.9089,0.9012"
+COILED_x_TM,A,MDL_online_bits_vs_Context,1967.32,2269.32,-302.0,ratio=0.867 (<1 = ESM-2 simpler/better)
+COILED_x_TM,B,span_frac_adjusted_probe,0.9858,0.9824,0.0034,mean_span_frac_pos_tr=0.2736
+COILED_x_TM,B,residue_level_L8_probe,0.9827,0.9824,0.0003,"CI=[0.9764,0.9881], n_tok_te=6578"
+COILED_x_TM,B,perm200_selectivity,0.4873,0.4988,0.0279,"val_true=0.9860, perm_max=0.5825"
+COILED_x_TM,B,five_seed_test_AB,0.9807,0.0008,0.0021,"seeds=0.9799,0.9801,0.9807,0.9820,0.9808"
+COILED_x_TM,B,MDL_online_bits_vs_Context,1086.74,1398.33,-311.59,ratio=0.777 (<1 = ESM-2 simpler/better)
+COILED_x_TM,A,CV5_cluster_sensitivity_AB_vs_Neither,0.8931,0.8047,0.0884,"n_AB=409, n_N=2909 (unconditional sensitivity)"
+COILED_x_TM,B,CV5_cluster_sensitivity_AB_vs_Neither,0.9756,0.9334,0.0422,"n_AB=409, n_N=2909 (unconditional sensitivity)"
