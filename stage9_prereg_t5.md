@@ -1,0 +1,106 @@
+# Stage 9 预注册附录：ProtT5-XL-U50 跨模型家族复现分析
+
+- **文档版本**：v1（冻结于读取任何 ProtT5 `test_AB` 嵌入或指标之前）
+- **日期**：2026-12-25
+- **作者**：Mamutijiang Saimaiti（Freie Universität Berlin；ORCID: `0009-0002-6208-058X`）
+- **OSF 登记 URL**：`[待用户登记后回填]`
+- **OSF 时间戳（UTC）**：`[待用户登记后回填]`
+
+---
+
+## 1. 前置先验声明（Prior-Knowledge Disclosure）
+
+ESM-2 650M 在 `data/splits.json`（含 `test_AB`）上的全部主实验、事后诊断（`B8_hydro_window`、交叉串扰、对手单特征类对照、双特征 `GS` 切除）及扩展实验（OSF `https://osf.io/kxhsp/overview`）均已完成并分析。因此，本阶段（Stage 9）是**预先指定终点的跨模型家族复现（pre-specified-endpoint replication）**，**不是**对 `test_AB` 的首次确证性盲测。本附录在**任何 ProtT5 嵌入抽取及任何 `cache/t5/test_AB/` 读取之前**冻结并提交 Git。
+
+---
+
+## 2. 冻结模型、环境与分词规范
+
+- **模型仓库**：`Rostlab/prot_t5_xl_half_uniref50-enc`
+- **完整 revision SHA**：`94a6abc029ae13029317b140b7424e012bf8dfbf`（运行时强制断言 `HfApi().model_info(repo).sha == revision`）
+- **架构规格**：`num_layers = 24`（`hidden_states` 共 `25` 项，`0..24`），`hidden_size = 1024`
+- **权重与推理精度（dtype）**：
+  - 本地 M2 MPS / CPU 默认使用 **`float32`**（将 HF `fp16` 权重显式转为 `fp32` 推理）。
+  - 若 100 条冒烟吞吐评估后用户批准切换至 Colab GPU（`cuda`），则 `fp16` 或 `fp32` 选择与平台变更将在全量运行前单独追加至 `偏离记录.md` 及本文件末尾“修订”节。
+- **软件环境版本**（锁定于 `env.lock`）：
+  - `torch == 2.14.1`
+  - `transformers == 5.24.1`
+  - `scikit-learn == 1.10.0`
+  - `sentencepiece == 0.2.3`（记录于偏离记录 #8）
+- **分词规范（`T5Tokenizer`）**：
+  - 显式固定 `legacy=True`
+  - 序列转大写 `.upper()`
+  - 稀有/模糊残基 `U`, `Z`, `O`, `B` 统一映射为 `X`
+  - 残基间以单个空格分隔（`" ".join(seq)`）
+  - 截断 `max_length=1024`；仅含末尾 `</s>`，无 `<cls>`；运行时断言每条序列有效 token 数 `== len(seq) + 1`
+
+---
+
+## 3. 层网格、池化、划分与探针配置
+
+- **层网格**：`{0, 6, 12, 18, 24}`（严禁沿用 ESM-2 的 `L8`）。
+  - 说明：`hidden_states[0]` 为词嵌入输出；`hidden_states[1..23]` 为前 `k` 个 `encoder.block` 输出（**不含** `final_layer_norm`）；`hidden_states[24]` 为完整 24 层**经 `final_layer_norm` 后**的输出。
+  - 选层规则：仅在 `main.trainval`（`7,500` 条，复用 `data/splits.json`）上用 5 折 `StratifiedGroupKFold` 分别选出 Probe A（TM）与 Probe B（SP）最优层，写入 `results/stage9_t5/layer_scan.csv` 与 `results/stage9_t5/frozen_layers.json` 并 **commit 冻结后再读取 `test_AB`**。
+- **池化方式**：仅对真实残基 token（排除末尾 `</s>` 与 `<pad>`）做均值池化（`mean`），运行时断言每条序列参与平均的 token 数 `== len(seq)`。
+- **数据划分与种子**：严格复用 `data/splits.json`（`main.trainval` / `val_holdout` / `test_AB`，零重划）；`MAIN_SEED = 42`，`SEEDS = [0, 1, 2, 3, 4]`。
+- **物理隔离路径**：`cache/t5/`（开发集）与 `cache/t5/test_AB/`（终测集，在本附录 commit 前严禁加载或评估）。
+- **探针与正则化**：沿用 `experiment.run_probe`（`StandardScaler` + L2 `LogisticRegression`，`class_weight="balanced"`），`alpha` 网格扩展为 **`{0.01, 0.1, 1.0, 10.0, 100.0, 1000.0, 10000.0}`**（`sklearn 1.10.0` 中 `alpha` 乘 L2 惩罚项，越大正则越强）。
+  - 同步在既有 ESM-2 650M L8 缓存上补充同一扩展 `alpha` 网格的敏感性分析，明确标注为**探索性**（不修改 `results/final/`）。
+- **基线对比（共用同一 `run_probe` 与划分）**：
+  - `B1_length`、`B2_composition`（20-D 氨基酸组成 + `log(length)`）
+  - `B3_shuffle_T5`（使用与 `scripts/prep_b3.py` 完全相同的组成保持打乱序列，rng 种子 42，重经 ProtT5 编码）
+  - `B8_hydro_window`（固定 10 维 Kyte–Doolittle 疏水窗口基线，零调参）
+  - `B5_random_init`（可选 Tier 2：随机初始化 ProtT5-XL 编码器）
+
+---
+
+## 4. 主要与次要终点（按优先级）
+
+所有 AUROC 置信区间均使用 **2,000 次簇 bootstrap**（`cluster_id` 粒度）；所有配对差值 ΔAUROC 共用同一批 bootstrap draws。
+
+1. **E1（主要终点）— 对方单特征类区分 AUROC**：
+   - Probe A（TM）：`AB` vs `B_only_val`
+   - Probe B（SP）：`AB` vs `A_only_val`
+   - 同时报告未匹配与**顺序无关最优 1:1 50/50 caliper 匹配**（`caliper=0.15` within domain，复用 `stage8_wave5_polish._optimal_1d_caliper_match`）；**以最优 50/50 作为判定规则主口径**。
+2. **E2（主要终点）— E1 上的配对优势 ΔAUROC [95% CI]**：
+   - `MAIN − B8_hydro_window`
+   - `MAIN − B2_composition`
+   - `MAIN − B3_shuffle_T5`
+   - （同步报告 `MAIN − B1_length` 及 `B5` 若运行 Tier 2。）
+3. **E3（探索性延续性终点）**：
+   - `AB` vs `Neither_final_neg`（全量 1,658 vs 500 + 最优 50/50）
+   - 交叉串扰（A 探针对 `B_only_val` vs `Neither_val`；B 探针对 `A_only_val` vs `Neither_val` 的 AUROC 与超冻结阈值比例）
+   - 探针方向余弦 `cos(w_A, w_B)`
+4. **E4（Tier 1 主要因果终点）— `AB` 蛋白双特征 `GS` 切除**：
+   - 复用 `stage8_wave5_ab_ablation.build_ab_ablation_inputs`（`1,631` 条有效 `AB`）与 `stage8_wave5_polish.build_neither_gs_inputs`（`500` 条对称编辑 `Neither`），仅运行冻结层截断前向。
+   - Probe A（vs `B_only_val`）：`excise_TM_gs`（目标）vs `excise_SP_gs`（非目标）vs `sham_ab_gs`（假手术）
+   - Probe B（vs `A_only_val`）：`excise_SP_gs`（目标）vs `excise_TM_gs`（非目标）vs `sham_ab_gs`（假手术）
+   - 同时报告对对称编辑 `Neither` 的对照。
+
+---
+
+## 5. 数值判定规则（冻结，严禁事后修改）
+
+设 E2 最优 50/50 配对差值的 95% CI 下界为 `CI_lo(MAIN−B8)` 与 `CI_lo(MAIN−B2)`；设 E4 目标片段切除造成的 AUROC 下降 `Δ = AUROC(orig_AB) − AUROC(target_excised)` 的 95% CI 下界为 `CI_lo(Δ_E4)`，并同时报告假手术变化 `Δ_sham = AUROC(orig_AB) − AUROC(sham_ab_gs)`（参考阈值 `|Δ_sham| <= 0.05`）：
+
+- **复现成立（Full Replication）**：
+  对 **A 和 B 两个探针同时满足**：
+  `CI_lo(MAIN−B8) > 0` **AND** `CI_lo(MAIN−B2) > 0` **AND** `CI_lo(Δ_E4) > 0.20`。
+- **部分复现（Partial Replication）**：
+  不满足“复现成立”，但满足以下任一：
+  - 至少一个探针同时满足 `CI_lo(MAIN−B8) > 0`、`CI_lo(MAIN−B2) > 0` 与 `CI_lo(Δ_E4) > 0.20`；**OR**
+  - 两个探针均满足 `CI_lo(MAIN−B8) > 0` 与 `CI_lo(MAIN−B2) > 0`，且至少一个探针满足 `CI_lo(Δ_E4) > 0.10`。
+- **未复现（Non-Replication）**：
+  两个探针均未同时满足 `CI_lo(MAIN−B8) > 0` 与 `CI_lo(MAIN−B2) > 0`；**OR** 两个探针均未满足 `CI_lo(Δ_E4) > 0.10`。
+
+---
+
+## 6. 标签循环论证解释说明
+
+**ProtT5-XL 是 SignalP 6.0、TMbed 等蛋白注释工具的骨干编码器之一**。因此，若 ProtT5 在 E3（`AB vs Neither`）或 E1 上得分高于 ESM-2，不能直接解释为“更深的生物学理解”，必须结合 `ECO:0000255` 自动预测标签占比（TM `99.2%`、SP `95.3%`）讨论**标签循环论证风险**。
+
+---
+
+## 7. 修订记录
+
+*（冻结前无修订；任何后续变更必须先记入 `偏离记录.md`，再追加至本节。）*
