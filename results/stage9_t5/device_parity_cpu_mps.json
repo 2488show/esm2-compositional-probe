@@ -1,0 +1,44 @@
+{
+  "n_seqs": 10,
+  "seq_lens": [
+    50,
+    58,
+    79,
+    102,
+    151,
+    211,
+    281,
+    371,
+    483,
+    698
+  ],
+  "dtype": "float32",
+  "tol_max_abs_diff": 0.0005,
+  "tol_min_cos_sim": 0.99999,
+  "layers": {
+    "layer_0": {
+      "max_abs_diff": 5.960464477539063e-08,
+      "min_cos_sim": 0.9999999403953552
+    },
+    "layer_6": {
+      "max_abs_diff": 1.1444091796875e-05,
+      "min_cos_sim": 0.9999998807907104
+    },
+    "layer_12": {
+      "max_abs_diff": 6.103515625e-05,
+      "min_cos_sim": 0.9999998807907104
+    },
+    "layer_18": {
+      "max_abs_diff": 0.0001220703125,
+      "min_cos_sim": 0.9999998807907104
+    },
+    "layer_24": {
+      "max_abs_diff": 1.5832483768463135e-07,
+      "min_cos_sim": 0.9999999403953552
+    }
+  },
+  "truncation_parity_mps": {
+    "L12": 0.0,
+    "L24": 0.0
+  }
+}

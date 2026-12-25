@@ -1,0 +1,26 @@
+{
+  "input_tsv": "tmp/smoke_t5_100.tsv",
+  "out_h5": "tmp/smoke_t5_100.h5",
+  "repo": "Rostlab/prot_t5_xl_half_uniref50-enc",
+  "revision": "94a6abc029ae13029317b140b7424e012bf8dfbf",
+  "actual_sha": "94a6abc029ae13029317b140b7424e012bf8dfbf",
+  "layers": [
+    0,
+    6,
+    12,
+    18,
+    24
+  ],
+  "pooling": "mean",
+  "random_init": false,
+  "shuffled": false,
+  "truncate_layer": null,
+  "trunc_max_abs_diff": null,
+  "n_sequences": 100,
+  "hidden_size": 1024,
+  "device": "mps",
+  "dtype": "float32",
+  "tokenizer_legacy": true,
+  "elapsed_sec": 77.48,
+  "rate_seq_per_sec": 1.291
+}

@@ -103,4 +103,8 @@ ESM-2 650M 在 `data/splits.json`（含 `test_AB`）上的全部主实验、事�
 
 ## 7. 修订记录
 
-*（冻结前无修订；任何后续变更必须先记入 `偏离记录.md`，再追加至本节。）*
+- **修订 #1（2026-12-25，全量抽取前，对应 `偏离记录.md` #9）**：
+  1. **平台与精度**：经用户批准（“直接用 colab”），全量 ProtT5-XL 抽取由本地 M2 MPS（`fp32`，实测 `1.29 seq/s`）切换至 **Colab NVIDIA T4**，优先使用模型原生 **`fp16`** 权重；运行前先对 10 条 `trainval` 序列与本地 MPS `fp32` 参考做一致性与 NaN 校验（`min_cos_sim >= 0.999` 且无 NaN），若不通过则自动退回 T4 `fp32`。校验结果存入 `results/stage9_t5/parity_t4_vs_mps_fp32.json`。
+  2. **T5 回归确认**：用户确认认可 T5 跨设备（本地 Apple M2 CPU fp32 vs Colab T4 缓存）浮点舍入差异（`L0=1.490e-08`，`L8–L33 <= 1.984e-04`，`min_cos >= 0.99999964`），原 `atol=1e-5` 断言记录于 `results/stage9_t5/tests.txt` 未做放宽。
+  3. **OSF 登记时间说明**：本附录 Git 冻结提交（`a7958dc`）已严格早于任何 ProtT5 全量抽取；OSF 在线登记由用户于次日早上补办并单独 commit 回填 URL 与 UTC 时间戳。
+  4. 层网格、池化、划分、`alpha` 网格、E1–E4 终点与数值判定规则**均未做任何变更**。

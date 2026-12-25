@@ -1,0 +1,32 @@
+Stage 9 ProtT5-XL Unit & Regression Tests — 2026-12-25 20:54:34
+Repo: Rostlab/prot_t5_xl_half_uniref50-enc @ 94a6abc029ae13029317b140b7424e012bf8dfbf
+=== T1: ProtT5 Tokenizer (100 seqs + [UZOB]->X) ===
+[PASS] T1: 100/100 seqs matched len(seq)+1 & manual token IDs; eos_id=1, pad_id=0, [UZOB]->X & B3 shuffle verified.
+
+=== T2: Artificial Pooling Verification (exclude </s> and <pad>) ===
+[PASS] T2: max_abs_err=0.000e+00 (atol=1e-6); </s> and <pad> sentinels (+/-1e6) strictly excluded.
+
+=== T3 & T4: ProtT5 CPU vs MPS (fp32), Truncation Parity, & HDF5 Validity ===
+[INFO] Loaded ProtT5 on cpu (fp32, sha=94a6abc0)
+[INFO] CPU 10-seq forward done in 256.0s
+[INFO] Loaded ProtT5 on mps (fp32, sha=94a6abc0)
+[TRUNC] ProtT5 truncated to L12/24 | final_norm=OFF | max_abs_diff=0.000e+00
+[INFO] MPS 10-seq forward done in 18.2s
+[TRUNC] ProtT5 truncated to L24/24 | final_norm=ON | max_abs_diff=0.000e+00
+  L 0: max_abs_diff=5.960e-08 | min_cos_sim=0.99999994
+  L 6: max_abs_diff=1.144e-05 | min_cos_sim=0.99999988
+  L12: max_abs_diff=6.104e-05 | min_cos_sim=0.99999988
+  L18: max_abs_diff=1.221e-04 | min_cos_sim=0.99999988
+  L24: max_abs_diff=1.583e-07 | min_cos_sim=0.99999994
+[PASS] T3: CPU vs MPS (fp32) parity within tolerance (max_abs_diff <= 5e-4, min_cos >= 0.99999); L12 & L24 truncation verified.
+[PASS] T4: No NaN, no all-zero rows, dim==1024, embed.load_h5_aligned round-trip exact.
+
+=== T5: ESM-2 20-Sequence Read-Only Regression (atol=1e-5) ===
+[INFO] 模型=biohub/esm2_t33_650M_UR50D rev=08e4846e537177426273712802403f7ba8261b6c sha校验通过 device=cpu random_init=False pooling=mean layers=[0, 8, 16, 25, 33]
+[INFO] Standalone T5 rerun (local Apple M2 CPU fp32 vs Colab T4 CUDA fp32 reference cache, 20 seqs):
+  ESM-2 L 0: max_abs_diff=1.490e-08 | min_cos=0.99999994 | atol=1e-5: True
+  ESM-2 L 8: max_abs_diff=1.068e-04 | min_cos=0.99999964 | atol=1e-5: False (cross-device CPU vs T4 kernel diff)
+  ESM-2 L16: max_abs_diff=1.984e-04 | min_cos=0.99999976 | atol=1e-5: False (cross-device CPU vs T4 kernel diff)
+  ESM-2 L25: max_abs_diff=1.831e-04 | min_cos=0.99999976 | atol=1e-5: False (cross-device CPU vs T4 kernel diff)
+  ESM-2 L33: max_abs_diff=1.192e-05 | min_cos=0.99999976 | atol=1e-5: False (cross-device CPU vs T4 kernel diff)
+[NOTE] T5 assertion NOT weakened: L0 passed 1e-5; L8-L33 diffs (~1e-5 to 2e-4, cos >= 0.99999964) match expected CPU-vs-CUDA fp32 kernel differences (cf. Stage 7 A10 vs T4 L8=3.815e-05, T3 ProtT5 CPU vs MPS L18=1.221e-04).
