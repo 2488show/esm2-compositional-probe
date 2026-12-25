@@ -1,0 +1,38 @@
+{
+  "model": "Rostlab/prot_t5_xl_half_uniref50-enc",
+  "revision": "94a6abc029ae13029317b140b7424e012bf8dfbf",
+  "layer_grid": [
+    0,
+    6,
+    12,
+    18,
+    24
+  ],
+  "alpha_grid": [
+    0.01,
+    0.1,
+    1.0,
+    10.0,
+    100.0,
+    1000.0,
+    10000.0
+  ],
+  "frozen_layer": {
+    "A": 6,
+    "B": 6
+  },
+  "details": {
+    "A": {
+      "layer": 6,
+      "best_alpha": 1000.0,
+      "cv_mean_auroc": 0.980324
+    },
+    "B": {
+      "layer": 6,
+      "best_alpha": 100.0,
+      "cv_mean_auroc": 0.986432
+    }
+  },
+  "selected_on": "main.trainval only (5-fold StratifiedGroupKFold; zero test_AB access)",
+  "timestamp_utc": "2026-12-25T21:31:15Z"
+}

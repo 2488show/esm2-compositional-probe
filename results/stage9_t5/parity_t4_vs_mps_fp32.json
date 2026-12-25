@@ -1,0 +1,68 @@
+{
+  "chosen_dtype": "float32",
+  "fallback_triggered": true,
+  "float16": {
+    "gpu": "Tesla T4",
+    "torch": "2.14.1+cu130",
+    "transformers": "5.24.1",
+    "dtype": "float16",
+    "revision": "94a6abc029ae13029317b140b7424e012bf8dfbf",
+    "layers": {
+      "layer_0": {
+        "max_abs_diff": 0.007004737854003906,
+        "min_cos_sim": 0.9999998807907104,
+        "nan_or_inf": false
+      },
+      "layer_6": {
+        "max_abs_diff": 0.029827117919921875,
+        "min_cos_sim": 0.9999998807907104,
+        "nan_or_inf": false
+      },
+      "layer_12": {
+        "nan_or_inf": true
+      },
+      "layer_18": {
+        "nan_or_inf": true
+      },
+      "layer_24": {
+        "max_abs_diff": 0.00020226836204528809,
+        "min_cos_sim": 0.9999997615814209,
+        "nan_or_inf": false
+      }
+    }
+  },
+  "float32": {
+    "gpu": "Tesla T4",
+    "torch": "2.14.1+cu130",
+    "transformers": "5.24.1",
+    "dtype": "float32",
+    "revision": "94a6abc029ae13029317b140b7424e012bf8dfbf",
+    "layers": {
+      "layer_0": {
+        "max_abs_diff": 2.9802322387695312e-08,
+        "min_cos_sim": 0.9999999403953552,
+        "nan_or_inf": false
+      },
+      "layer_6": {
+        "max_abs_diff": 7.62939453125e-06,
+        "min_cos_sim": 0.9999999403953552,
+        "nan_or_inf": false
+      },
+      "layer_12": {
+        "max_abs_diff": 6.103515625e-05,
+        "min_cos_sim": 0.9999998807907104,
+        "nan_or_inf": false
+      },
+      "layer_18": {
+        "max_abs_diff": 0.0001220703125,
+        "min_cos_sim": 0.9999998807907104,
+        "nan_or_inf": false
+      },
+      "layer_24": {
+        "max_abs_diff": 2.2910535335540771e-07,
+        "min_cos_sim": 0.9999998807907104,
+        "nan_or_inf": false
+      }
+    }
+  }
+}
