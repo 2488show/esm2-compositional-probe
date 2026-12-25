@@ -51,3 +51,10 @@ ESM-2 `650M` 主实验与扩展实验（OSF `https://osf.io/kxhsp/overview`）�
 - **复现成立（`FULL_REPLICATION`）**：A 和 B 两个探针同时满足 `CI_lo(MAIN−B8) > 0` AND `CI_lo(MAIN−B2) > 0` AND `CI_lo(Δ_E4) > 0.20`。
 - **部分复现（`PARTIAL_REPLICATION`）**：不满足全成立，但至少一个探针同时满足上述三条，或双探针满足 E2 且至少一探针 `CI_lo(Δ_E4) > 0.10`。
 - **未复现（`NON_REPLICATION`）**：双探针均未同时满足 E2 两条，或双探针均未满足 `CI_lo(Δ_E4) > 0.10`。
+
+---
+
+## 5. 修订记录
+
+- **修订 #1（2026-12-26，权重抽取前）**：在 `transformers 5.24.1` 中，`AutoTokenizer.from_pretrained("ElnaggarLab/ankh-base")` 会包装为 `T5Tokenizer` 并在每个字符前插入映射为 `<unk>`（id=`2`）的 `▁` token（长度变为 `2L+1`）。经直接核查官方 `tokenizer.json`（`pre_tokenizer=None, normalizer=None`），改为 `PreTrainedTokenizerFast(tokenizer_file=hf_hub_download(..., "tokenizer.json"), pad_token="<pad>", eos_token="</s>", unk_token="<unk>")`，确保 `"MACDEF"` 编码为精确 `[19, 3, 22, 10, 9, 15, 1]`（零 `<unk>`，有效长度严格为 `len(seq)+1`）。层网格、池化、正则网格与 E1–E4 判据均未变更。
+- **修订 #2（2026-12-26，T3 核验后、全量抽取前）**：Ankh-base 未归一化中间层激活幅值极大（`L12=61,280`, `L24=81,581`, **`L36=406,842`**, 远超 `fp16` 上限 `65,504`）。因此：(1) 全量抽取**强制使用 `float32`**；(2) T3 绝对阈值 `max_abs_diff <= 1e-3` 在 `L12/L24/L36` 为 `FAIL`（`1.17e-2 / 7.81e-3 / 3.44e-1`），但相对误差 **`rel_diff <= 1.53e-6`**、**`min_cos >= 0.99999982`**，按 `float32` 数值精度明确**接受（accepted，非 passed）**。不修改任何层网格或 E1–E4 判据。
