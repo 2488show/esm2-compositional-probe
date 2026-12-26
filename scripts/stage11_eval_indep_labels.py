@@ -181,9 +181,18 @@ def main() -> None:
         cnn_chk[p] = au_c
         print(f"[CHECK] SmallCNN deterministic parity Probe {p}: {au_c:.4f} (Stage 10 ref={exp_v:.4f})")
 
-    # Pre-score ALL unique independent sequences ONCE per model/probe!
-    all_accs = seq_df.index.tolist()
+    # Pre-score ONLY the exact 7,580-sequence matched+disagreement union ONCE per model/probe!
+    matched_union: set[str] = set()
+    for c in cohorts.values():
+        matched_union.update(c["pos_accs_matched"])
+        matched_union.update(c["neg_accs_matched"])
+    dis_union: set[str] = set()
+    for acc_list in dis_accs.values():
+        dis_union.update(acc_list)
+    all_accs = sorted(matched_union | dis_union)
+    seq_df = seq_df.loc[all_accs]
     all_seqs = seq_df["sequence"].tolist()
+    print(f"[INFO] Evaluating exact union: {len(all_accs)} unique sequences (matched={len(matched_union)}, disagreement={len(dis_union)})")
     X_esm_all = load_h5_aligned(H5_ESM, all_accs, 8)
     X_t5_all = load_h5_aligned(H5_T5, all_accs, 6)
     X_ankh_12 = load_h5_aligned(H5_ANKH, all_accs, 12)
@@ -250,26 +259,27 @@ def main() -> None:
             })
         return rows
 
-    # ---------- P1: Opposing specificity ----------
+    # ---------- P1: Opposing specificity (matched 50/50 primary) ----------
     p1_rows = []
     for cname, probe in (
         ("C3_OPP_OPM_TM_vs_SP_ECO269", "A"),
         ("C4_OPP_A_AB_OPM_vs_SP_ECO269", "A"),
         ("C4_OPP_B_AB_OPM_vs_OPM_TM_only", "B"),
     ):
-        for reg in ("matched", "raw"):
-            rr = _eval_cohort(cname, probe, reg)
-            if rr:
-                p1_rows.extend(rr)
+        rr = _eval_cohort(cname, probe, "matched")
+        if rr:
+            p1_rows.extend(rr)
     p1_df = pd.DataFrame(p1_rows)
     if len(p1_df) > 0:
         plm_mask = (p1_df["regime"] == "matched") & (p1_df["model"].isin(["ESM2_L8_a100", "ESM2_L8_a1000", "ProtT5_L6", "Ankh_L12_L24"]))
         p1_df["p_vs_B8_holm"] = np.nan
+        p1_df["p_vs_SmallCNN_holm"] = np.nan
         if plm_mask.sum() > 0:
             p1_df.loc[plm_mask, "p_vs_B8_holm"] = _holm_adjust(p1_df.loc[plm_mask, "p_vs_B8"].tolist())
+            p1_df.loc[plm_mask, "p_vs_SmallCNN_holm"] = _holm_adjust(p1_df.loc[plm_mask, "p_vs_SmallCNN"].tolist())
     p1_df.to_csv(OUT_DIR / "p1_opposing.csv", index=False)
 
-    # ---------- P2 + 2.4 TOST: Background evaluations ----------
+    # ---------- P2 + 2.4 TOST: Background evaluations (matched 50/50 primary) ----------
     p2_rows = []
     for cname, probes_to_run in (
         ("C1_OPM_TM_vs_PDB_Neither", ("A",)),
@@ -282,11 +292,17 @@ def main() -> None:
         ("C4b_AB_OPM_x_SP269_vs_PDB_Neither", ("A", "B")),
     ):
         for pr in probes_to_run:
-            for reg in ("matched", "raw"):
-                rr = _eval_cohort(cname, pr, reg)
-                if rr:
-                    p2_rows.extend(rr)
+            rr = _eval_cohort(cname, pr, "matched")
+            if rr:
+                p2_rows.extend(rr)
     p2_df = pd.DataFrame(p2_rows)
+    if len(p2_df) > 0:
+        plm_mask2 = (p2_df["regime"] == "matched") & (p2_df["model"].isin(["ESM2_L8_a100", "ESM2_L8_a1000", "ProtT5_L6", "Ankh_L12_L24"]))
+        p2_df["p_vs_B8_holm"] = np.nan
+        p2_df["p_vs_SmallCNN_holm"] = np.nan
+        if plm_mask2.sum() > 0:
+            p2_df.loc[plm_mask2, "p_vs_B8_holm"] = _holm_adjust(p2_df.loc[plm_mask2, "p_vs_B8"].tolist())
+            p2_df.loc[plm_mask2, "p_vs_SmallCNN_holm"] = _holm_adjust(p2_df.loc[plm_mask2, "p_vs_SmallCNN"].tolist())
     p2_df.to_csv(OUT_DIR / "p2_background_tost.csv", index=False)
 
     # ---------- P3: Cross-feature bleed on independent true labels ----------
@@ -317,11 +333,20 @@ def main() -> None:
     p4_df = pd.DataFrame(p4_rows)
     p4_df.to_csv(OUT_DIR / "p4_struct_vs_pred.csv", index=False)
 
+    import h5py
+
+    ext_devs = {}
+    for mk_lbl, hp in (("esm2", H5_ESM), ("prott5", H5_T5), ("ankh", H5_ANKH)):
+        with h5py.File(hp, "r") as hf:
+            ext_devs[mk_lbl] = str(hf.attrs.get("device", "unknown"))
+
     rec = {
         "analysis": "stage11_osf_v2_independent_structural_and_experimental_benchmark",
         "osf_url": OSF_URL,
         "osf_timestamp_utc": OSF_TS,
         "eval_timestamp_utc": datetime.datetime.now(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%SZ"),
+        "eval_scope": "matched_50_50_plus_full_disagreement_union_7580",
+        "extraction_device": ext_devs,
         "indep_sequences_sha256": _sha256(INDEP_DIR / "indep_sequences.tsv"),
         "indep_cohorts_sha256": _sha256(INDEP_DIR / "indep_cohorts.json"),
         "smallcnn_deterministic_check": cnn_chk,
@@ -329,7 +354,7 @@ def main() -> None:
         "pool_counts": coh_data["pool_counts"],
         "disagreement_counts": {k: len(v) for k, v in dis_accs.items()},
         "single_shot_confirmatory": True,
-        "note": "Zero retraining/tuning on independent structural or experimental cohorts. Q16 power gates strictly enforced on TOST verdicts.",
+        "note": "Zero retraining/tuning on independent structural or experimental cohorts. Q16 power gates strictly enforced on TOST verdicts. Raw unmatched 4k-6k negative pools omitted for compute efficiency without affecting any primary matched or P4 disagreement endpoint.",
     }
     (OUT_DIR / "run_record.json").write_text(json.dumps(rec, indent=2) + "\n", encoding="utf-8")
 
