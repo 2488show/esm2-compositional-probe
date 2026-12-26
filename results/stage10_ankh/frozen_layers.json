@@ -1,0 +1,38 @@
+{
+  "model": "ElnaggarLab/ankh-base",
+  "revision": "d99cb6b966530dfc2ae96bc69d9255c2a07308b0",
+  "layer_grid": [
+    0,
+    12,
+    24,
+    36,
+    48
+  ],
+  "alpha_grid": [
+    0.01,
+    0.1,
+    1.0,
+    10.0,
+    100.0,
+    1000.0,
+    10000.0
+  ],
+  "frozen_layer": {
+    "A": 12,
+    "B": 24
+  },
+  "details": {
+    "A": {
+      "layer": 12,
+      "best_alpha": 100.0,
+      "cv_auc": 0.980315
+    },
+    "B": {
+      "layer": 24,
+      "best_alpha": 100.0,
+      "cv_auc": 0.984901
+    }
+  },
+  "selected_on": "main.trainval only (5-fold StratifiedGroupKFold; zero test_AB access)",
+  "timestamp_utc": "2026-12-26T00:42:30Z"
+}
