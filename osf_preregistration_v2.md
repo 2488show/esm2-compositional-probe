@@ -1,7 +1,7 @@
 # OSF v2 二次数据预注册稿（van den Akker et al., 2021 25 问模板）
 
-> **提交状态**：草稿已就绪，**严禁在拿到 OSF v2 公开时间戳前运行 `prep_blind_v2.py --execute`、`prep_pdbtm_opm.py --execute` 或任何新盲测/PDBTM 测试评估**。
-> **提交前自检**：待 Stage 10 夜间实验（任务 1–5）完成后，最终数字将同步补入 **B 节前置先验披露**。
+> **提交状态**：已于 **`2026-12-26T09:10:36Z`** 公开提交至 **`https://osf.io/8tbes/overview`**（API `HTTP 200 OK` 核验通过），启动轨道 B（`1.2` OPM/PDBTM + `ECO:0000269` 独立标签基准 + `2.4` 预注册 TOST）单次确证评估。
+> **提交前自检**：Stage 10 夜间实验（任务 1–5）精确数字已同步写入 **B 节前置先验披露**。
 
 ---
 
@@ -120,5 +120,5 @@
 24. **AI 辅助流程披露**：延续论文 Declarations，如实披露 AI 编码与研究助手参与范围，全部科学决策与最终审核由人类作者 Mamutijiang Saimaiti 负责。
 25. **最终签名**：
     - 提交人：Mamutijiang Saimaiti（ORCID: `0009-0002-6208-058X`）
-    - OSF v2 URL：`[提交后回填]`
-    - OSF v2 UTC 时间戳：`[提交后回填]`
+    - OSF v2 URL：`https://osf.io/8tbes/overview`
+    - OSF v2 UTC 时间戳：`2026-12-26T09:10:36Z`

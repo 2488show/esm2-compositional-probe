@@ -85,8 +85,8 @@ def execute_build(osf_url: str, osf_timestamp: str, out_dir: Path) -> None:
     assert len(osf_timestamp) >= 10, "Valid UTC timestamp required!"
     out_dir.mkdir(parents=True, exist_ok=True)
 
-    # Fetch OPM primary structures index (paginated REST API)
-    opm_pdb_ids = set()
+    # Fetch OPM primary structures index (paginated REST API) with type_id / classtype_id / uniprotcodes
+    opm_pdb_meta: dict[str, dict] = {}
     page = 1
     while True:
         url = f"https://opm-back.cc.lehigh.edu/opm-backend/primary_structures?pageSize=1000&pageNum={page}"
@@ -96,12 +96,31 @@ def execute_build(osf_url: str, osf_timestamp: str, out_dir: Path) -> None:
         if not objs:
             break
         for o in objs:
-            if o.get("pdbid"):
-                opm_pdb_ids.add(str(o["pdbid"]).upper())
+            pid = o.get("pdbid")
+            if pid:
+                opm_pdb_meta[str(pid).upper()] = {
+                    "type_id": o.get("type_id"),
+                    "classtype_id": o.get("classtype_id"),
+                    "resolution": o.get("resolution"),
+                    "subunit_segments": o.get("subunit_segments"),
+                    "thickness": o.get("thickness"),
+                    "uniprotcodes": list(o.get("uniprotcodes") or []),
+                }
         if len(objs) < 1000:
             break
         page += 1
+    opm_pdb_ids = set(opm_pdb_meta.keys())
+    opm_tm_ids = {k for k, v in opm_pdb_meta.items() if v["type_id"] == 1}
+    opm_alpha_tm_ids = {k for k, v in opm_pdb_meta.items() if v["type_id"] == 1 and v["classtype_id"] in (1, 11)}
     (out_dir / "opm_pdb_ids.json").write_text(json.dumps(sorted(opm_pdb_ids)) + "\n", encoding="utf-8")
+    (out_dir / "opm_pdb_meta.json").write_text(json.dumps(opm_pdb_meta) + "\n", encoding="utf-8")
+
+    # Fetch OPM type/classtype lookup tables for provenance
+    with urllib.request.urlopen("https://opm-back.cc.lehigh.edu/opm-backend/types", timeout=20) as resp:
+        opm_types = json.loads(resp.read().decode("utf-8")).get("objects", [])
+    with urllib.request.urlopen("https://opm-back.cc.lehigh.edu/opm-backend/classtypes", timeout=20) as resp:
+        opm_classtypes = json.loads(resp.read().decode("utf-8")).get("objects", [])
+    (out_dir / "opm_taxonomy.json").write_text(json.dumps({"types": opm_types, "classtypes": opm_classtypes}, indent=2) + "\n", encoding="utf-8")
 
     # Cross-reference PDB-linked reviewed UniProt entries against OPM PDB IDs
     q_pdb = "reviewed:true AND length:[50 TO 1022] AND xref:pdb-*"
@@ -111,20 +130,43 @@ def execute_build(osf_url: str, osf_timestamp: str, out_dir: Path) -> None:
     sha = hashlib.sha256(raw_tsv.read_bytes()).hexdigest()
 
     df = pd.read_csv(raw_tsv, sep="\t", low_memory=False)
-    df["in_opm"] = df["PDB"].fillna("").map(lambda s: any(p.strip().upper() in opm_pdb_ids for p in str(s).split(";") if p.strip()))
-    opm_df = df[df["in_opm"]].copy().reset_index(drop=True)
+    def _match_info(pdb_str):
+        pids = [p.strip().upper() for p in str(pdb_str).split(";") if p.strip()]
+        in_any = [p for p in pids if p in opm_pdb_meta]
+        in_tm = [p for p in in_any if opm_pdb_meta[p]["type_id"] == 1]
+        in_alpha = [p for p in in_tm if opm_pdb_meta[p]["classtype_id"] in (1, 11)]
+        in_beta = [p for p in in_tm if opm_pdb_meta[p]["classtype_id"] == 2]
+        in_mono = [p for p in in_any if opm_pdb_meta[p]["type_id"] == 2]
+        return pd.Series({
+            "in_opm_any": bool(in_any),
+            "in_opm_tm": bool(in_tm),
+            "in_opm_alpha_tm": bool(in_alpha),
+            "in_opm_beta_tm": bool(in_beta),
+            "in_opm_monotopic_only": bool(in_mono) and not bool(in_tm),
+            "opm_tm_pdbs": ";".join(in_tm[:5]),
+        })
+    mi = df["PDB"].fillna("").apply(_match_info)
+    df = pd.concat([df, mi], axis=1)
+    opm_df = df[df["in_opm_any"]].copy().reset_index(drop=True)
     opm_df.to_csv(out_dir / "uniprot_opm_matched.tsv", sep="\t", index=False)
+    df.to_csv(out_dir / "uniprot_pdb_annotated.tsv", sep="\t", index=False)
 
     meta = {
         "osf_url": osf_url,
         "osf_timestamp_utc": osf_timestamp,
-        "n_opm_pdb_ids": int(len(opm_pdb_ids)),
+        "n_opm_pdb_ids_total": int(len(opm_pdb_ids)),
+        "n_opm_tm_pdbs": int(len(opm_tm_ids)),
+        "n_opm_alpha_tm_pdbs": int(len(opm_alpha_tm_ids)),
         "raw_tsv_sha256": sha,
         "n_uniprot_pdb_linked": int(len(df)),
-        "n_uniprot_opm_matched": int(len(opm_df)),
+        "n_uniprot_opm_any": int(len(opm_df)),
+        "n_uniprot_opm_tm": int(df["in_opm_tm"].sum()),
+        "n_uniprot_opm_alpha_tm": int(df["in_opm_alpha_tm"].sum()),
+        "n_uniprot_opm_beta_tm": int(df["in_opm_beta_tm"].sum()),
+        "n_uniprot_opm_monotopic_only": int(df["in_opm_monotopic_only"].sum()),
     }
     (out_dir / "build_meta.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
-    print(f"[OK] Built OPM/PDBTM-ready structural label table: {len(opm_df)} UniProt entries matched to {len(opm_pdb_ids)} OPM PDB IDs.")
+    print(f"[OK] Built OPM structural label table: {json.dumps(meta, indent=2)}")
 
 
 def main() -> None:
