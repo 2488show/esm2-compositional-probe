@@ -248,7 +248,7 @@ def extract_prott5(
     rev = cm.PROTT5_MODEL["revision"]
     actual_sha, local_only = _verify_sha_or_offline(repo, rev)
 
-    tok, model, dev, loaded_sha = et5.load_t5_encoder(
+    model, tok, loaded_sha, dev = et5.load_t5_encoder(
         repo=repo,
         revision=rev,
         device=device,

@@ -1,0 +1,17 @@
+disagreement_group,n_proteins,model,probeA_mean_prob,probeA_pred_pos_pct,probeB_mean_prob,probeB_pred_pos_pct
+OPMpos_Unineg,486,ESM2_L8_a100,0.195,19.75,0.3398,32.51
+OPMpos_Unineg,486,ESM2_L8_a1000,0.211,21.19,0.3598,33.33
+OPMpos_Unineg,486,ProtT5_L6,0.2438,32.72,0.3295,31.28
+OPMpos_Unineg,486,Ankh_L12_L24,0.1798,13.37,0.3382,32.1
+OPMpos_Unineg,486,SmallCNN_onehot,0.1839,15.02,0.3407,31.48
+OPMpos_Unineg,486,B8_hydro_window,0.2341,21.6,0.3318,31.48
+OPMpos_Unineg,486,B2_composition,0.3389,6.79,0.4713,31.69
+OPMpos_Unineg,486,B1_length,0.4872,46.3,0.5065,55.56
+OPMneg_Unipos,1344,ESM2_L8_a100,0.8739,95.01,0.5603,55.58
+OPMneg_Unipos,1344,ESM2_L8_a1000,0.8145,96.21,0.5525,54.24
+OPMneg_Unipos,1344,ProtT5_L6,0.8432,97.84,0.5661,57.44
+OPMneg_Unipos,1344,Ankh_L12_L24,0.8986,94.42,0.5783,55.43
+OPMneg_Unipos,1344,SmallCNN_onehot,0.9258,96.43,0.8066,85.12
+OPMneg_Unipos,1344,B8_hydro_window,0.8816,93.15,0.5991,63.39
+OPMneg_Unipos,1344,B2_composition,0.5447,33.41,0.5324,41.74
+OPMneg_Unipos,1344,B1_length,0.5189,87.87,0.4767,12.8

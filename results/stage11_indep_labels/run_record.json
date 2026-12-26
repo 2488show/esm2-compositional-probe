@@ -1,0 +1,36 @@
+{
+  "analysis": "stage11_osf_v2_independent_structural_and_experimental_benchmark",
+  "osf_url": "https://osf.io/8tbes/overview",
+  "osf_timestamp_utc": "2026-12-26T09:10:36Z",
+  "eval_timestamp_utc": "2026-12-26T10:22:13Z",
+  "eval_scope": "matched_50_50_plus_full_disagreement_union_7580",
+  "extraction_device": {
+    "esm2": "mps",
+    "prott5": "mps",
+    "ankh": "mps"
+  },
+  "indep_sequences_sha256": "39331558fc21eb9806af70348551fd12ac427b3b47b3ad285144104bacd430d1",
+  "indep_cohorts_sha256": "570e6d03b5670ab331a4a6f731c072da38a99356286333265ff4743405a5a673",
+  "smallcnn_deterministic_check": {
+    "A": 0.9894,
+    "B": 0.9899
+  },
+  "n_unique_evaluated": 7580,
+  "pool_counts": {
+    "OPM_TM_only": 1042,
+    "OPM_AlphaTM_only": 1012,
+    "SP_ECO269_only": 1077,
+    "AB_OPM_TM_x_SP": 308,
+    "AB_OPM_TM_x_SP269": 118,
+    "PDB_Neither": 11667,
+    "Swiss_Neither": 43170,
+    "Disagree_OPMpos_Unineg": 486,
+    "Disagree_OPMneg_Unipos": 1344
+  },
+  "disagreement_counts": {
+    "OPMpos_Unineg": 486,
+    "OPMneg_Unipos": 1344
+  },
+  "single_shot_confirmatory": true,
+  "note": "Zero retraining/tuning on independent structural or experimental cohorts. Q16 power gates strictly enforced on TOST verdicts. Raw unmatched 4k-6k negative pools omitted for compute efficiency without affecting any primary matched or P4 disagreement endpoint."
+}
