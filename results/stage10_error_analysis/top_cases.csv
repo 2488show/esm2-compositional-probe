@@ -1,0 +1,9 @@
+case_category,accession,id,group,tax_domain,length,n_tm,first_tm_start,is_type2_sa_proxy,sp_len,kd19_max,nt35_max_hcore9,esm_A_prob,esm_B_prob,t5_A_prob,t5_B_prob,loc_bucket
+B_only_ProbeA_FP_extreme_both,P43497,CWP2_YEAST,B_only,Eukaryota,92,0,,False,20,1.7,2.644,0.9997,0.9922,0.9051,0.9984,Secreted/Extracellular
+B_only_ProbeA_FP_extreme_both,Q6ASY2,NLTL1_ORYSJ,B_only,Eukaryota,178,0,,False,26,2.337,3.122,0.9964,0.9998,0.9335,0.9987,ER/Golgi/Endomembrane
+A_only_ProbeB_FP_signal_anchor,A2AWH2,NALF2_DANRE,A_only,Eukaryota,401,2,42,True,,2.037,0.511,0.9835,0.9981,0.7773,0.985,Membrane/Cell membrane
+A_only_ProbeB_FP_signal_anchor,Q54QR5,Y5621_DICDI,A_only,Eukaryota,392,2,7,True,,2.437,3.978,0.7336,0.9958,0.8192,0.9798,Membrane/Cell membrane
+AB_ProbeA_FN_missed_TM,O85228,HCNC_PSEPH,AB,Bacteria,417,1,46,False,18,1.437,2.467,0.0334,0.0176,0.1025,0.026,Membrane/Cell membrane
+AB_ProbeA_FN_missed_TM,Q9IAT6,DLLC_DANRE,AB,Eukaryota,664,1,512,False,20,2.711,3.089,0.0504,0.8354,0.5995,0.9769,Membrane/Cell membrane
+AB_ProbeB_FN_missed_SP,O29600,Y657_ARCFU,AB,Archaea,145,1,123,False,23,3.405,1.167,0.8332,0.0015,0.8909,0.0008,Membrane/Cell membrane
+AB_ProbeB_FN_missed_SP,Q6NZL0,MTCL3_MOUSE,AB,Eukaryota,945,1,913,False,25,2.484,0.944,0.1637,0.0069,0.2841,0.0289,Membrane/Cell membrane

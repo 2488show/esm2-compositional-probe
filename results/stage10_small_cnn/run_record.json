@@ -1,0 +1,56 @@
+{
+  "analysis": "stage10_small_1d_cnn_baseline",
+  "timestamp_utc": "2026-12-25T23:41:12Z",
+  "device": "mps",
+  "elapsed_sec": 1063.9,
+  "architecture": "Conv1d(20, C, k=19, pad=9) -> ReLU -> masked (mean||max) -> Dropout(0.1) -> Linear(2C, 1)",
+  "param_count_reference": {
+    "ESM2_650M_linear_probe": 1281,
+    "ProtT5_XL_linear_probe": 1025
+  },
+  "best_config": {
+    "A": {
+      "channels": 8,
+      "n_params": 3065,
+      "weight_decay": 0.001,
+      "cv_oof_auroc": 0.979381,
+      "threshold": 0.46
+    },
+    "B": {
+      "channels": 8,
+      "n_params": 3065,
+      "weight_decay": 0.001,
+      "cv_oof_auroc": 0.969348,
+      "threshold": 0.525
+    }
+  },
+  "ab_excision_stats": {
+    "n_total_AB": 1658,
+    "n_kept": 1631,
+    "dropped_no_both": 13,
+    "dropped_overlap": 0,
+    "dropped_short_sham": 14,
+    "n_total_edited_seqs": 6524
+  },
+  "neither_gs_stats": {
+    "n_neither": 500,
+    "n_edited_seqs": 1000,
+    "L_sp_mean": 23.36,
+    "L_tm_mean": 37.25
+  },
+  "five_seed_summary": {
+    "A": {
+      "e3_mean": 0.9889,
+      "e3_sd": 0.0008,
+      "e1_opt50_mean": 0.8608,
+      "e1_opt50_sd": 0.0049
+    },
+    "B": {
+      "e3_mean": 0.9897,
+      "e3_sd": 0.0005,
+      "e1_opt50_mean": 0.7183,
+      "e1_opt50_sd": 0.0589
+    }
+  },
+  "note": "Post-hoc parameter-matched supervised one-hot 1D-CNN baseline trained from scratch on main.trainval."
+}

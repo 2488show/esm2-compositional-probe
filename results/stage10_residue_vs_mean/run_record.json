@@ -1,0 +1,31 @@
+{
+  "analysis": "stage10_residue_vs_mean_pooling",
+  "timestamp_utc": "2026-12-26T00:43:42Z",
+  "extract_meta": {
+    "device": "cuda",
+    "trunc_max_abs_diff": 0.0,
+    "elapsed_sec": 432.9,
+    "cos_w_mean_a100_vs_w_res": {
+      "A": 0.2659,
+      "B": 0.2506
+    },
+    "probes": {
+      "A": {
+        "best_alpha": 10000.0,
+        "cv_tok_auroc": 0.980012,
+        "n_tokens": 38095,
+        "n_pos_tokens": 20095,
+        "n_proteins": 1200
+      },
+      "B": {
+        "best_alpha": 1000.0,
+        "cv_tok_auroc": 0.99776,
+        "n_tokens": 31576,
+        "n_pos_tokens": 13576,
+        "n_proteins": 1200
+      }
+    },
+    "n_eval_rows": 3658,
+    "timestamp_utc": "2026-12-25T23:52:12Z"
+  }
+}

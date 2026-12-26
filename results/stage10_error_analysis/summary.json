@@ -1,0 +1,21 @@
+{
+  "analysis": "post_hoc_biological_error_analysis",
+  "timestamp_utc": "2026-12-25T23:24:58Z",
+  "error_rates": {
+    "B_only_ProbeA_FP_ESM2_pct": 47.2,
+    "B_only_ProbeA_FP_ProtT5_pct": 90.2,
+    "A_only_ProbeB_FP_ESM2_pct": 25.0,
+    "A_only_ProbeB_FP_ProtT5_pct": 20.8,
+    "AB_ProbeA_FN_ESM2_pct": 3.5,
+    "AB_ProbeB_FN_ESM2_pct": 11.76,
+    "AB_ProbeA_FN_ProtT5_pct": 0.6,
+    "AB_ProbeB_FN_ProtT5_pct": 9.05
+  },
+  "n_cohorts": {
+    "B_only_val": 500,
+    "A_only_val": 500,
+    "test_AB": 1658
+  },
+  "top_cases_count": 8,
+  "note": "Post-hoc exploratory biological failure-mode analysis; p-values unadjusted for multiplicity."
+}

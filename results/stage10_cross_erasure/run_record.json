@@ -1,0 +1,15 @@
+{
+  "analysis": "stage10_cross_direction_leace_erasure",
+  "timestamp_utc": "2026-12-25T23:35:19Z",
+  "fit_split": "main.trainval only (n=4000 per probe, zero cluster overlap with val/test)",
+  "cov_after_norm": {
+    "A": 3.280876649094798e-15,
+    "B": 9.523235778456724e-15
+  },
+  "cos_wA_wB_a100": 0.3623,
+  "cos_wA_wB_a1000": 0.4076,
+  "n_rand_iso": 20,
+  "n_rand_orth": 20,
+  "n_perm_leace": 5,
+  "note": "Post-hoc causal orthogonality test on frozen sequence-level ESM-2 650M L8 embeddings. Note: mean_prob_shift_pos stores P95(|delta_auroc|) for rand_* summary rows."
+}

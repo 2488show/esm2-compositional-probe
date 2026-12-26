@@ -1,0 +1,43 @@
+{
+  "blind_v2_dry_run": {
+    "checked_utc": "2026-12-25T23:25:43Z",
+    "baseline_release": "2026_04",
+    "baseline_release_date": "2026-11-04",
+    "live_uniprot": {
+      "release": "2026_04",
+      "release_date": "04-November-2026",
+      "total_reviewed": 576073
+    },
+    "newer_release_available": false,
+    "post_2026_04_counts_raw": {
+      "total_new_50_1022": 302,
+      "new_AB_tm_and_sp": 18,
+      "new_A_only_tm": 51,
+      "new_B_only_sp": 36,
+      "new_Neither": 197
+    },
+    "note": "Read-only HEAD query counts only. Zero sequences downloaded, zero probes evaluated."
+  },
+  "pdbtm_opm_dry_run": {
+    "checked_utc": "2026-12-25T23:26:09Z",
+    "endpoints": {
+      "opm_rest_api": {
+        "status": 200,
+        "ok": true,
+        "total_objects": 8915
+      },
+      "pdbtm_entry_xml_1u19": {
+        "status": 200,
+        "ok": true
+      }
+    },
+    "uniprot_counts_raw": {
+      "TM_with_PDB_xref": 4879,
+      "TM_and_SP_with_PDB_xref": 1363,
+      "TM_exp_ECO269": 650,
+      "SP_exp_ECO269": 3756,
+      "TM_and_SP_exp_ECO269": 25
+    },
+    "note": "Read-only API reachability & HEAD counts only. Zero sequences downloaded, zero probes evaluated."
+  }
+}

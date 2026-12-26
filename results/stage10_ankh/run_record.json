@@ -1,0 +1,176 @@
+{
+  "model": "ElnaggarLab/ankh-base",
+  "revision": "d99cb6b966530dfc2ae96bc69d9255c2a07308b0",
+  "frozen_layers": {
+    "A": 12,
+    "B": 24
+  },
+  "cos_wA_wB": {
+    "L_A": 12,
+    "L_B": 24,
+    "cos_wA_wB_shared_L12": 0.3703,
+    "cos_wA_wB_shared_L24": 0.362
+  },
+  "alpha_grid": [
+    0.01,
+    0.1,
+    1.0,
+    10.0,
+    100.0,
+    1000.0,
+    10000.0
+  ],
+  "best_alpha": {
+    "A": 100.0,
+    "B": 100.0
+  },
+  "e2_summary": {
+    "A": {
+      "B8_hydro_window": {
+        "diff": 0.0987,
+        "ci_lo": 0.0761,
+        "ci_hi": 0.1212
+      },
+      "B2_composition": {
+        "diff": 0.1936,
+        "ci_lo": 0.1589,
+        "ci_hi": 0.2293
+      },
+      "B3_shuffle_Ankh": {
+        "diff": 0.1838,
+        "ci_lo": 0.1497,
+        "ci_hi": 0.2205
+      }
+    },
+    "B": {
+      "B8_hydro_window": {
+        "diff": 0.074,
+        "ci_lo": 0.0393,
+        "ci_hi": 0.1086
+      },
+      "B2_composition": {
+        "diff": 0.285,
+        "ci_lo": 0.2414,
+        "ci_hi": 0.3295
+      },
+      "B3_shuffle_Ankh": {
+        "diff": 0.2482,
+        "ci_lo": 0.207,
+        "ci_hi": 0.29
+      }
+    }
+  },
+  "e4_summary": {
+    "A": {
+      "sham": {
+        "orig": 0.9383,
+        "excised": 0.9467,
+        "drop": -0.0084,
+        "ci_lo": -0.0107,
+        "ci_hi": -0.0063
+      },
+      "target": {
+        "orig": 0.9383,
+        "excised": 0.5841,
+        "drop": 0.3543,
+        "ci_lo": 0.3297,
+        "ci_hi": 0.3786
+      },
+      "artifact_neither_gs_sp": 0.6201,
+      "artifact_neither_gs_both": 0.6618
+    },
+    "B": {
+      "sham": {
+        "orig": 0.8847,
+        "excised": 0.907,
+        "drop": -0.0223,
+        "ci_lo": -0.0255,
+        "ci_hi": -0.0193
+      },
+      "target": {
+        "orig": 0.8847,
+        "excised": 0.8039,
+        "drop": 0.0808,
+        "ci_lo": 0.0706,
+        "ci_hi": 0.091
+      },
+      "artifact_neither_gs_sp": 0.616,
+      "artifact_neither_gs_both": 0.7697
+    }
+  },
+  "probe_checks": {
+    "A": {
+      "e2_pass_b8_and_b2": true,
+      "e2_b8_ci_lo": 0.0761,
+      "e2_b2_ci_lo": 0.1589,
+      "e4_drop_ci_lo": 0.3297,
+      "e4_pass_gt_020": true,
+      "e4_pass_gt_010": true
+    },
+    "B": {
+      "e2_pass_b8_and_b2": true,
+      "e2_b8_ci_lo": 0.0393,
+      "e2_b2_ci_lo": 0.2414,
+      "e4_drop_ci_lo": 0.0706,
+      "e4_pass_gt_020": false,
+      "e4_pass_gt_010": false
+    }
+  },
+  "verdict": "PARTIAL_REPLICATION",
+  "verdict_zh": "部分复现",
+  "post_hoc_5seed_sd": {
+    "A": {
+      "e3_sd": 0.0008,
+      "e1_sd": 0.0039
+    },
+    "B": {
+      "e3_sd": 0.0009,
+      "e1_sd": 0.0088
+    }
+  },
+  "parity_t4_vs_mps": {
+    "dtype": "float32",
+    "device": "Tesla T4",
+    "layers": {
+      "L0": {
+        "max_abs_val": 17.429563522338867,
+        "max_abs_diff": 1.9073486328125e-06,
+        "rel_diff": 1.0943180707697684e-07,
+        "min_cos_sim": 0.9999998807907104
+      },
+      "L12": {
+        "max_abs_val": 61279.50390625,
+        "max_abs_diff": 0.015625,
+        "rel_diff": 2.549792182375416e-07,
+        "min_cos_sim": 0.9999998807907104
+      },
+      "L24": {
+        "max_abs_val": 81581.2421875,
+        "max_abs_diff": 0.015625,
+        "rel_diff": 1.9152687040592876e-07,
+        "min_cos_sim": 0.9999998807907104
+      },
+      "L36": {
+        "max_abs_val": 406842.09375,
+        "max_abs_diff": 0.59375,
+        "rel_diff": 1.4594114255169791e-06,
+        "min_cos_sim": 0.9999999403953552
+      },
+      "L48": {
+        "max_abs_val": 0.3157925009727478,
+        "max_abs_diff": 8.791685104370117e-07,
+        "rel_diff": 2.7840069277417135e-06,
+        "min_cos_sim": 0.9999998211860657
+      }
+    }
+  },
+  "git_commit": "d0375400926403e1cd6ac1d140c916c8513af549",
+  "timestamp_utc": "2026-12-26T01:02:30Z",
+  "env": {
+    "python": "3.12.13",
+    "torch": "2.14.1",
+    "transformers": "5.24.1",
+    "sklearn": "1.10.0"
+  },
+  "note": "Locally timestamped pre-specified endpoints (no prior external OSF). FULL_REPLICATION checks E2 & E4 only (not bleed/specificity)."
+}
