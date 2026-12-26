@@ -33,11 +33,23 @@ Closed-form **LEACE** [@belrose2023leace] constructs the minimal-distortion obli
 - **Colab T4 `fp16 -> fp32` safety fallback (`parity_t4_vs_mps_fp32.json`):** Running `float16` on Tesla T4 triggered `NaN/Inf` overflow on unnormalized intermediate layers `L12` and `L18` (while `L24` post-norm stayed finite); our automated gate immediately fell back to `float32` (`max_abs_diff = 2.980e-08` `L0`, `7.629e-06` `L6`, `6.104e-05` `L12`, `1.221e-04` `L18`, `2.291e-07` `L24`; `min_cos >= 0.99999988` vs local M2 MPS `fp32`).
 - **Scope of `FULL_REPLICATION`, matched `alpha` grid & post-hoc 5-seed stability:** See Table S9 (`E1`—`E4`, bleed, `cos(w_A, w_B) = 0.3283`, exploratory ESM-2 expanded `alpha` grid). The pre-specified `FULL_REPLICATION` rule checks only `E2` and `E4` (confirming the audit findings, including `90.2%` Probe A bleed). Under the matched expanded `alpha` grid (`{0.01..10000}`), ESM-2 (`0.9357` TM, `0.8808` SP) outperforms ProtT5-XL (`0.8990` TM, `0.8712` SP). **Post-hoc** 5-seed `test_AB` stability (not part of the pre-specified §5 decision rule): Probe A `E3` `0.9867`—`0.9873` (`SD = 0.0003`) / `E1` `0.8687`—`0.8897` (`SD = 0.0076`); Probe B `E3` `0.9775`—`0.9818` (`SD = 0.0019`) / `E1` `0.9059`—`0.9146` (`SD = 0.0034`). Direct `GS`-edit artifact AUROC on `Neither` alone was `0.5362`/`0.4800` (A) and `0.3300`/`0.3817` (B), confirming no positive `GS`-artifact inflation.
 
+## S5. Additional Model Family (Ankh-base), SmallCNN, Residue Readout, and Failure Modes
+
+- **Ankh-base (`ElnaggarLab/ankh-base` @ `d99cb6b9` [@elnaggar2023ankh]):** Loaded via `PreTrainedTokenizerFast` using `tokenizer.json` to prevent synthetic `<unk>` injection in `transformers 5.24.1`. Because unnormalized `L36` hits `406,842` (`> fp16 max 65,504`), full extraction ran in `float32` on Colab T4 (`rel_diff <= 2.78e-6`, `min_cos >= 0.99999982` vs M2 MPS). Local Git commits froze prereg (`2a1ca5b`), tokenizer tests (`cb5b6b0`), and `main.trainval`-selected layers (`d037540`: `A = L12/48`, `B = L24/48`). Post-hoc 5-seed SD: `A E3 = 0.0008 / E1 = 0.0039`; `B E3 = 0.0009 / E1 = 0.0088`. Full metrics in Table S10.
+- **SmallCNN, Residue Readout, Cross-Direction LEACE, and Error Analysis:** All four post-hoc analyses targeted `TM × SP` with strict `main.trainval` fitting and zero tuning on `test_AB` (Tables S11—S13, Figure S4). On `SmallCNN` (`3,065` params), deterministic parity matched across runs (`0.9894` / `0.9899`). Residue-level L8 extraction verified exact `0.000e+00` truncation parity (`38,095` TM / `31,576` SP tokens). Sequence-level cross-direction LEACE drove post-erasure cross-covariance to `<= 9.5e-15`.
+
+## S6. OSF v2 Track B Protocol, Checksums, and Extended Deviation Ledger (Nos. 8–13)
+
+- **Public registration:** `https://osf.io/8tbes/overview` (`2026-12-26T09:10:36Z`, verified `HTTP 200`). `indep_sequences.tsv` SHA-256 = `39331558fc21eb9806af70348551fd12ac427b3b47b3ad285144104bacd430d1`; `indep_cohorts.json` SHA-256 = `570e6d03b5670ab331a4a6f731c072da38a99356286333265ff4743405a5a673`; raw UniProt-PDB TSV SHA-256 = `78dec560dc5c8bc7a9c0b28710127f44f92ec75f80c130946d7c1887a160010e`.
+- **Deviations #8–#13 summary:** (#8) Added `sentencepiece==0.2.3` and `protobuf==7.37.1` for ProtT5-XL; (#9) ProtT5-XL moved to Colab T4 `float32` after `fp16` `L12`/`L18` overflow; (#10) ProtT5-XL `B1_length` aligned to 2-D `make_length_features` and SignalP 6.0 backbone erratum fixed (`ProtBERT`); (#11) Post-hoc Act I extensions (`SmallCNN`, error analysis, cross-direction LEACE, residue readout) and OSF v2 prep logged separately; (#12) Ankh-base `tokenizer.json`, mandatory `float32` (`L36 = 406,842`), and `rel_diff <= 2.78e-6` cross-device tolerance accepted; (#13) OSF v2 Track B extracted/evaluated the exact `7,580`-sequence union (100% of matched cohorts and `P4` disagreements, omitting redundant raw `4k`—`6k` negative pools) on local Apple M2 MPS `float32` (after Colab T4 returned `HTTP 503` three times; truncation `max_abs_diff = 0.000e+00` on all three models). Complete cohort table in Table S14.
+
 ![Figure S1. Act I leakage and confounder controls: doubly-filtered NN at -s 7.5 with qcov >= 0.5 (A), full test_AB vs optimal 1:1 50/50 matched subset n=462 (B), and split comparison annotating the failed < 0.02 gap rule (C).](figures/fig2_leakage_controls.png)
 
 ![Figure S2. Exploratory ESM-2 scaling (8M beats 650M on TM; Panel A), 650M layer profile (Panel B), and L8 pooling alternatives plus untuned MLP-128 reference (Panel C).](figures/fig3_robustness_scaling_layers_poolings.png)
 
 ![Figure S3. Exploratory B8 comparison across heterogeneous pairs (Panel A; ZnBind B8=0.331 marked as inverted-sign 0.669 and transfer FAIL) and trainval CV depth ordering without CIs (Panel B).](figures/fig4_extra_feature_pairs.png)
+
+![Figure S4. Post-hoc biological error analysis on TM × SP: hydrophobicity and TM-start profiles separating ESM-2/ProtT5 cross-feature false positives and AB false negatives (Table S13).](figures/fig_error_cases.png)
 
 **Table S1.** Complete TM × SP baseline panel on matched val_holdout (500 vs 500, prev.=0.50) and full unseen test_AB (1,658 vs 500, prev.=0.768; frozen layer 8; 2,000 cluster-bootstrap draws). In scikit-learn 1.10.0, alpha multiplies the L2 penalty (larger = stronger regularization).
 
@@ -287,5 +299,304 @@ Closed-form **LEACE** [@belrose2023leace] constructs the minimal-distortion obli
 | ESM-2 α sens. | A | expanded_0.01_10000 (α*=1000) | opp 449 | 0.9840 (E3) | opp=0.9357 |
 | ESM-2 α sens. | B | orig_0.01_100 (α*=100) | opp 456 | 0.9810 (E3) | opp=0.8549 |
 | ESM-2 α sens. | B | expanded_0.01_10000 (α*=1000) | opp 456 | 0.9840 (E3) | opp=0.8808 |
+
+**Table S10.** Complete Ankh-base third-family replication summary (ElnaggarLab/ankh-base @ d99cb6b9, Colab T4 float32 mandatory due to L36=406,842 > fp16 max; frozen A=L12/48, B=L24/48; unified α∈{0.01..10000}; verdict: PARTIAL_REPLICATION because SP E4 drop=0.0808 failed the 0.20 gate; GS-artifact AUROC=0.6160/0.7697 on Neither).
+
+| Analysis | Probe | Endpoint / Condition | n_pos / n_neg | AUROC [95% CI] | Δ / Note |
+| --- | :---: | --- | ---: | ---: | --- |
+| Layer scan | A | L0, α=100 | 4000 | 0.8541 (CV) | 5-fold trainval |
+| Layer scan | A | L12 (frozen), α=100 | 4000 | 0.9803 (CV) | 5-fold trainval |
+| Layer scan | A | L24, α=100 | 4000 | 0.9797 (CV) | 5-fold trainval |
+| Layer scan | A | L36, α=1000 | 4000 | 0.9719 (CV) | 5-fold trainval |
+| Layer scan | A | L48, α=100 | 4000 | 0.9755 (CV) | 5-fold trainval |
+| Layer scan | B | L0, α=100 | 4000 | 0.7681 (CV) | 5-fold trainval |
+| Layer scan | B | L12, α=100 | 4000 | 0.9848 (CV) | 5-fold trainval |
+| Layer scan | B | L24 (frozen), α=100 | 4000 | 0.9849 (CV) | 5-fold trainval |
+| Layer scan | B | L36, α=100 | 4000 | 0.9785 (CV) | 5-fold trainval |
+| Layer scan | B | L48, α=100 | 4000 | 0.9823 (CV) | 5-fold trainval |
+| E1/E2 opt 50/50 | A | AB_vs_B_only_val (MAIN_ankh) | 449 / 449 | 0.9143 [0.8949, 0.9328] | — |
+| E1/E2 opt 50/50 | A | AB_vs_B_only_val (B8_hydro_window) | 449 / 449 | 0.8156 [0.7874, 0.8440] | MAIN−base=+0.0987 [+0.0761, +0.1212] |
+| E1/E2 opt 50/50 | A | AB_vs_B_only_val (B2_composition) | 449 / 449 | 0.7207 [0.6877, 0.7515] | MAIN−base=+0.1936 [+0.1589, +0.2293] |
+| E1/E2 opt 50/50 | A | AB_vs_B_only_val (B3_shuffle_Ankh) | 449 / 449 | 0.7305 [0.6953, 0.7612] | MAIN−base=+0.1838 [+0.1497, +0.2205] |
+| E1/E2 opt 50/50 | B | AB_vs_A_only_val (MAIN_ankh) | 456 / 456 | 0.8369 [0.8108, 0.8633] | — |
+| E1/E2 opt 50/50 | B | AB_vs_A_only_val (B8_hydro_window) | 456 / 456 | 0.7629 [0.7319, 0.7947] | MAIN−base=+0.0740 [+0.0393, +0.1086] |
+| E1/E2 opt 50/50 | B | AB_vs_A_only_val (B2_composition) | 456 / 456 | 0.5519 [0.5153, 0.5870] | MAIN−base=+0.2850 [+0.2414, +0.3295] |
+| E1/E2 opt 50/50 | B | AB_vs_A_only_val (B3_shuffle_Ankh) | 456 / 456 | 0.5887 [0.5502, 0.6245] | MAIN−base=+0.2482 [+0.2070, +0.2900] |
+| E3 AB vs Nte | A | full (MAIN_ankh) | 1658 / 500 | 0.9866 [0.9793, 0.9923] | — |
+| E3 AB vs Nte | A | full (B8_hydro_window) | 1658 / 500 | 0.9860 [0.9800, 0.9910] | MAIN−B8=+0.0006 [-0.0044, +0.0053] |
+| E3 bleed | A | other 1-feat vs Nval | 500 / 500 | 0.8908 [0.8687, 0.9107] | >thr=41.0% |
+| E3 AB vs Nte | B | full (MAIN_ankh) | 1658 / 500 | 0.9822 [0.9747, 0.9889] | — |
+| E3 AB vs Nte | B | full (B8_hydro_window) | 1658 / 500 | 0.9707 [0.9610, 0.9790] | MAIN−B8=+0.0115 [+0.0036, +0.0199] |
+| E3 bleed | B | other 1-feat vs Nval | 500 / 500 | 0.8670 [0.8438, 0.8891] | >thr=25.0% |
+| E4 GS excision | A | orig_AB vs B_only_val | 1631 / 500 | 0.9383 [0.9262, 0.9491] | — |
+| E4 GS excision | A | sham_ab_gs vs B_only_val | 1631 / 500 | 0.9467 [0.9360, 0.9564] | drop=-0.0084 [-0.0107, -0.0063] |
+| E4 GS excision | A | excise_SP_gs vs B_only_val | 1631 / 500 | 0.9048 [0.8894, 0.9187] | drop=+0.0335 [+0.0289, +0.0381] |
+| E4 GS excision | A | excise_TM_gs vs B_only_val | 1631 / 500 | 0.5841 [0.5556, 0.6134] | drop=+0.3543 [+0.3297, +0.3786] |
+| E4 GS excision | A | excise_BOTH_gs vs B_only_val | 1631 / 500 | 0.3684 [0.3413, 0.3963] | drop=+0.5699 [+0.5450, +0.5948] |
+| E4 GS excision | A | excise_BOTH_gs vs Neither_gs_both_len | 1631 / 500 | 0.7333 [0.7086, 0.7566] | drop=+0.2523 [+0.2316, +0.2753] |
+| E4 GS excision | B | orig_AB vs A_only_val | 1631 / 500 | 0.8847 [0.8662, 0.9024] | — |
+| E4 GS excision | B | sham_ab_gs vs A_only_val | 1631 / 500 | 0.9070 [0.8904, 0.9231] | drop=-0.0223 [-0.0255, -0.0193] |
+| E4 GS excision | B | excise_SP_gs vs A_only_val | 1631 / 500 | 0.8039 [0.7787, 0.8277] | drop=+0.0808 [+0.0706, +0.0910] |
+| E4 GS excision | B | excise_TM_gs vs A_only_val | 1631 / 500 | 0.9222 [0.9081, 0.9359] | drop=-0.0375 [-0.0447, -0.0308] |
+| E4 GS excision | B | excise_BOTH_gs vs A_only_val | 1631 / 500 | 0.7748 [0.7509, 0.7984] | drop=+0.1099 [+0.0985, +0.1217] |
+| E4 GS excision | B | excise_BOTH_gs vs Neither_gs_both_len | 1631 / 500 | 0.8075 [0.7831, 0.8316] | drop=+0.0863 [+0.0768, +0.0964] |
+
+**Table S11.** Complete parameter-matched SmallCNN baseline summary (Conv1d(20,8,k=19) -> ReLU -> masked mean||max -> Linear(16,1); 3,065 params vs 1,281 ESM-2 / 1,025 ProtT5 linear probes; trained from scratch on main.trainval). Five-seed mean±SD: A E3=0.9889±0.0008, E1=0.8608±0.0049; B E3=0.9897±0.0005, E1=0.7183±0.0589.
+
+| Endpoint | Probe | Model / Regime | n_pos / n_neg | AUROC [95% CI] | Other − CNN [95% CI] / Note |
+| --- | :---: | --- | ---: | ---: | --- |
+| E3_AB_vs_Neither | A | SmallCNN_onehot (full) | 1658 / 500 | 0.9894 [0.9827, 0.9943] | >thr=96.7% |
+| E3_AB_vs_Neither | A | ESM2_L8_a100 (full) | 1658 / 500 | 0.9822 [0.9727, 0.9906] | -0.0072 [-0.0152, +0.0000] |
+| E3_AB_vs_Neither | A | ESM2_L8_a1000 (full) | 1658 / 500 | 0.9840 [0.9745, 0.9923] | -0.0054 [-0.0125, +0.0010] |
+| E3_AB_vs_Neither | A | ProtT5_L6 (full) | 1658 / 500 | 0.9869 [0.9792, 0.9932] | -0.0025 [-0.0072, +0.0017] |
+| E3_AB_vs_Neither | A | B8_hydro_window (full) | 1658 / 500 | 0.9860 [0.9800, 0.9910] | -0.0034 [-0.0061, -0.0007] |
+| E3_AB_vs_Neither | A | SmallCNN_onehot (optimal_50_50) | 462 / 462 | 0.9854 [0.9788, 0.9913] | >thr=92.4% |
+| E3_AB_vs_Neither | A | ESM2_L8_a100 (optimal_50_50) | 462 / 462 | 0.9845 [0.9754, 0.9925] | -0.0009 [-0.0090, +0.0063] |
+| E3_AB_vs_Neither | A | ESM2_L8_a1000 (optimal_50_50) | 462 / 462 | 0.9882 [0.9803, 0.9952] | +0.0028 [-0.0044, +0.0096] |
+| E3_AB_vs_Neither | A | ProtT5_L6 (optimal_50_50) | 462 / 462 | 0.9888 [0.9821, 0.9945] | +0.0034 [-0.0020, +0.0087] |
+| E3_AB_vs_Neither | A | B8_hydro_window (optimal_50_50) | 462 / 462 | 0.9843 [0.9778, 0.9898] | -0.0011 [-0.0050, +0.0031] |
+| E3_bleed_other_vs_Nval | A | SmallCNN_onehot (val_50_50) | 500 / 500 | 0.9069 [0.8864, 0.9262] | >thr=57.4% |
+| E3_AB_vs_Neither | B | SmallCNN_onehot (full) | 1658 / 500 | 0.9899 [0.9830, 0.9951] | >thr=96.7% |
+| E3_AB_vs_Neither | B | ESM2_L8_a100 (full) | 1658 / 500 | 0.9810 [0.9736, 0.9873] | -0.0089 [-0.0135, -0.0045] |
+| E3_AB_vs_Neither | B | ESM2_L8_a1000 (full) | 1658 / 500 | 0.9840 [0.9777, 0.9895] | -0.0059 [-0.0107, -0.0013] |
+| E3_AB_vs_Neither | B | ProtT5_L6 (full) | 1658 / 500 | 0.9793 [0.9713, 0.9863] | -0.0106 [-0.0150, -0.0062] |
+| E3_AB_vs_Neither | B | B8_hydro_window (full) | 1658 / 500 | 0.9707 [0.9610, 0.9790] | -0.0192 [-0.0268, -0.0126] |
+| E3_AB_vs_Neither | B | SmallCNN_onehot (optimal_50_50) | 462 / 462 | 0.9903 [0.9841, 0.9954] | >thr=96.8% |
+| E3_AB_vs_Neither | B | ESM2_L8_a100 (optimal_50_50) | 462 / 462 | 0.9744 [0.9648, 0.9828] | -0.0159 [-0.0241, -0.0088] |
+| E3_AB_vs_Neither | B | ESM2_L8_a1000 (optimal_50_50) | 462 / 462 | 0.9791 [0.9710, 0.9860] | -0.0111 [-0.0182, -0.0049] |
+| E3_AB_vs_Neither | B | ProtT5_L6 (optimal_50_50) | 462 / 462 | 0.9614 [0.9488, 0.9733] | -0.0289 [-0.0403, -0.0184] |
+| E3_AB_vs_Neither | B | B8_hydro_window (optimal_50_50) | 462 / 462 | 0.9687 [0.9566, 0.9785] | -0.0216 [-0.0322, -0.0131] |
+| E3_bleed_other_vs_Nval | B | SmallCNN_onehot (val_50_50) | 500 / 500 | 0.9490 [0.9347, 0.9617] | >thr=79.0% |
+| AB_vs_B_only_val | A | SmallCNN_onehot (opt 50/50) | 449 / 449 | 0.8623 [0.8382, 0.8855] | — |
+| AB_vs_B_only_val | A | ESM2_L8_a100 (opt 50/50) | 449 / 449 | 0.9016 [0.8798, 0.9208] | +0.0392 [+0.0152, +0.0631] |
+| AB_vs_B_only_val | A | ESM2_L8_a1000 (opt 50/50) | 449 / 449 | 0.9357 [0.9193, 0.9503] | +0.0734 [+0.0522, +0.0955] |
+| AB_vs_B_only_val | A | ProtT5_L6 (opt 50/50) | 449 / 449 | 0.8990 [0.8774, 0.9200] | +0.0367 [+0.0151, +0.0593] |
+| AB_vs_B_only_val | A | B8_hydro_window (opt 50/50) | 449 / 449 | 0.8156 [0.7874, 0.8440] | -0.0467 [-0.0667, -0.0280] |
+| AB_vs_A_only_val | B | SmallCNN_onehot (opt 50/50) | 456 / 456 | 0.7622 [0.7308, 0.7921] | — |
+| AB_vs_A_only_val | B | ESM2_L8_a100 (opt 50/50) | 456 / 456 | 0.8549 [0.8289, 0.8786] | +0.0927 [+0.0607, +0.1278] |
+| AB_vs_A_only_val | B | ESM2_L8_a1000 (opt 50/50) | 456 / 456 | 0.8808 [0.8570, 0.9024] | +0.1186 [+0.0870, +0.1534] |
+| AB_vs_A_only_val | B | ProtT5_L6 (opt 50/50) | 456 / 456 | 0.8712 [0.8468, 0.8943] | +0.1090 [+0.0765, +0.1434] |
+| AB_vs_A_only_val | B | B8_hydro_window (opt 50/50) | 456 / 456 | 0.7629 [0.7319, 0.7947] | +0.0007 [-0.0332, +0.0346] |
+| E4 excision | A | orig_AB vs B_only_val | 1631 / 500 | 0.8925 [0.8761, 0.9073] | artifact |
+| E4 excision | A | excise_SP_gs vs B_only_val | 1631 / 500 | 0.8653 [0.8478, 0.8821] | drop=+0.0272 [+0.0229, +0.0321] |
+| E4 excision | A | excise_TM_gs vs B_only_val | 1631 / 500 | 0.4317 [0.4035, 0.4591] | drop=+0.4608 [+0.4367, +0.4842] |
+| E4 excision | A | artifact_neither_gs_both vs Neither_untouched | 500 / 500 | 0.5274 [nan, nan] | artifact |
+| E4 excision | B | orig_AB vs A_only_val | 1631 / 500 | 0.7663 [0.7420, 0.7901] | artifact |
+| E4 excision | B | excise_SP_gs vs A_only_val | 1631 / 500 | 0.3907 [0.3610, 0.4188] | drop=+0.3756 [+0.3571, +0.3955] |
+| E4 excision | B | excise_TM_gs vs A_only_val | 1631 / 500 | 0.6829 [0.6574, 0.7088] | drop=+0.0834 [+0.0747, +0.0923] |
+| E4 excision | B | artifact_neither_gs_both vs Neither_untouched | 500 / 500 | 0.5494 [nan, nan] | artifact |
+
+**Table S12.** Residue-level ESM-2 L8 readout (38,095 TM / 31,576 SP tokens trained strictly on main.trainval; cos(w_mean, w_res)=0.2659/0.2506) vs sequence mean pooling, and post-hoc sequence-level cross-direction LEACE erasure (A<->B; fit strictly on main.trainval, cov residual ≤9.5e-15). All 20 orthogonal random-direction controls equal 0.00000 exactly.
+
+| Analysis | Pr. / Grid | Condition | n / Cohort | Score / Orig→Erased | Δ [95% CI] |
+| --- | :---: | --- | --- | ---: | ---: |
+| Res (E1_opposing_opt50) | A | res_max | 449/449 | 0.8950 [0.8717, 0.9169] | -0.0065 [-0.0274, +0.0151] |
+| Res (E1_opposing_opt50) | A | res_top15_mean | 449/449 | 0.9065 [0.8842, 0.9268] | +0.0050 [-0.0144, +0.0247] |
+| Res (E1_opposing_opt50) | A | res_top25_mean | 449/449 | 0.9288 [0.9096, 0.9464] | +0.0273 [+0.0100, +0.0452] |
+| Res (E1_opposing_opt50) | A | res_mean | 449/449 | 0.8281 [0.8004, 0.8550] | -0.0735 [-0.0991, -0.0475] |
+| Res (E1_opposing_opt50) | A | seq_mean_a100 | 449/449 | 0.9016 [0.8798, 0.9208] | +0.0000 [+0.0000, +0.0000] |
+| Res (E1_opposing_opt50) | A | seq_mean_a1000 | 449/449 | 0.9357 [0.9193, 0.9503] | +0.0342 [+0.0245, +0.0445] |
+| Res (E3_AB_vs_Neither_full) | A | res_max | 1658/500 | 0.9913 [0.9865, 0.9952] | +0.0091 [+0.0027, +0.0160] |
+| Res (E3_AB_vs_Neither_full) | A | res_top15_mean | 1658/500 | 0.9943 [0.9910, 0.9971] | +0.0121 [+0.0057, +0.0192] |
+| Res (E3_AB_vs_Neither_full) | A | res_top25_mean | 1658/500 | 0.9946 [0.9905, 0.9975] | +0.0124 [+0.0060, +0.0195] |
+| Res (E3_AB_vs_Neither_full) | A | res_mean | 1658/500 | 0.9424 [0.9265, 0.9564] | -0.0397 [-0.0515, -0.0293] |
+| Res (E3_AB_vs_Neither_full) | A | seq_mean_a100 | 1658/500 | 0.9822 [0.9727, 0.9906] | +0.0000 [+0.0000, +0.0000] |
+| Res (E3_AB_vs_Neither_full) | A | seq_mean_a1000 | 1658/500 | 0.9840 [0.9745, 0.9923] | +0.0018 [-0.0006, +0.0039] |
+| Res (BLEED_other_vs_Nval) | A | res_max | 500/500 | 0.9432 [0.9249, 0.9589] | +0.0491 [+0.0330, +0.0649] |
+| Res (BLEED_other_vs_Nval) | A | res_top15_mean | 500/500 | 0.9568 [0.9396, 0.9707] | +0.0627 [+0.0469, +0.0779] |
+| Res (BLEED_other_vs_Nval) | A | res_top25_mean | 500/500 | 0.9529 [0.9352, 0.9672] | +0.0588 [+0.0430, +0.0736] |
+| Res (BLEED_other_vs_Nval) | A | res_mean | 500/500 | 0.8854 [0.8624, 0.9067] | -0.0087 [-0.0272, +0.0093] |
+| Res (BLEED_other_vs_Nval) | A | seq_mean_a100 | 500/500 | 0.8941 [0.8731, 0.9148] | +0.0000 [+0.0000, +0.0000] |
+| Res (BLEED_other_vs_Nval) | A | seq_mean_a1000 | 500/500 | 0.9174 [0.8969, 0.9360] | +0.0234 [+0.0154, +0.0313] |
+| Res (E1_opposing_opt50) | B | res_max | 456/456 | 0.8988 [0.8776, 0.9179] | +0.0438 [+0.0261, +0.0611] |
+| Res (E1_opposing_opt50) | B | res_top15_mean | 456/456 | 0.8979 [0.8766, 0.9173] | +0.0430 [+0.0252, +0.0591] |
+| Res (E1_opposing_opt50) | B | res_top25_mean | 456/456 | 0.8569 [0.8314, 0.8805] | +0.0019 [-0.0172, +0.0215] |
+| Res (E1_opposing_opt50) | B | res_mean | 456/456 | 0.6454 [0.6096, 0.6801] | -0.2095 [-0.2507, -0.1709] |
+| Res (E1_opposing_opt50) | B | seq_mean_a100 | 456/456 | 0.8549 [0.8289, 0.8786] | +0.0000 [+0.0000, +0.0000] |
+| Res (E1_opposing_opt50) | B | seq_mean_a1000 | 456/456 | 0.8808 [0.8570, 0.9024] | +0.0259 [+0.0172, +0.0348] |
+| Res (E3_AB_vs_Neither_full) | B | res_max | 1658/500 | 0.9884 [0.9824, 0.9934] | +0.0074 [+0.0032, +0.0116] |
+| Res (E3_AB_vs_Neither_full) | B | res_top15_mean | 1658/500 | 0.9925 [0.9872, 0.9963] | +0.0115 [+0.0072, +0.0160] |
+| Res (E3_AB_vs_Neither_full) | B | res_top25_mean | 1658/500 | 0.9900 [0.9828, 0.9955] | +0.0090 [+0.0048, +0.0132] |
+| Res (E3_AB_vs_Neither_full) | B | res_mean | 1658/500 | 0.9443 [0.9278, 0.9600] | -0.0367 [-0.0510, -0.0228] |
+| Res (E3_AB_vs_Neither_full) | B | seq_mean_a100 | 1658/500 | 0.9810 [0.9736, 0.9873] | +0.0000 [+0.0000, +0.0000] |
+| Res (E3_AB_vs_Neither_full) | B | seq_mean_a1000 | 1658/500 | 0.9840 [0.9777, 0.9895] | +0.0030 [+0.0007, +0.0054] |
+| Res (BLEED_other_vs_Nval) | B | res_max | 500/500 | 0.8485 [0.8244, 0.8721] | +0.0001 [-0.0244, +0.0239] |
+| Res (BLEED_other_vs_Nval) | B | res_top15_mean | 500/500 | 0.9070 [0.8868, 0.9254] | +0.0586 [+0.0384, +0.0794] |
+| Res (BLEED_other_vs_Nval) | B | res_top25_mean | 500/500 | 0.9201 [0.9011, 0.9375] | +0.0717 [+0.0520, +0.0923] |
+| Res (BLEED_other_vs_Nval) | B | res_mean | 500/500 | 0.9238 [0.9051, 0.9407] | +0.0754 [+0.0545, +0.0958] |
+| Res (BLEED_other_vs_Nval) | B | seq_mean_a100 | 500/500 | 0.8484 [0.8235, 0.8711] | +0.0000 [+0.0000, +0.0000] |
+| Res (BLEED_other_vs_Nval) | B | seq_mean_a1000 | 500/500 | 0.8808 [0.8587, 0.9018] | +0.0323 [+0.0217, +0.0433] |
+| X-LEACE | a100 | erase A -> meas A | AB_vs_B_only_opt50 | 0.9016 -> 0.6024 | -0.2992 [-0.3411, -0.2578] |
+| X-LEACE | a100 | erase A -> meas B | AB_vs_B_only_opt50 | 0.2634 -> 0.1711 | -0.0923 [-0.1092, -0.0771] |
+| X-LEACE | a100 | erase B -> meas A | AB_vs_B_only_opt50 | 0.9016 -> 0.9257 | +0.0242 [+0.0148, +0.0340] |
+| X-LEACE | a100 | erase B -> meas B | AB_vs_B_only_opt50 | 0.2634 -> 0.6168 | +0.3535 [+0.3133, +0.3938] |
+| X-LEACE ctrl | a100 | rand_iso_20dirs_mean (rand_iso) | AB vs B_only 50 | 0.9016 -> 0.9017 | +0.00011 [-0.00111, +0.00240] |
+| X-LEACE ctrl | a100 | rand_orth_20dirs_mean (rand_orth) | AB vs B_only 50 | 0.9016 -> 0.9016 | +0.00000 [+0.00000, +0.00000] |
+| X-LEACE ctrl | a100 | perm_LEACE_5draws (perm_A) | AB vs B_only 50 | 0.9016 -> 0.9008 | -0.00073 [-0.00407, +0.00057] |
+| X-LEACE ctrl | a100 | perm_LEACE_5draws (perm_B) | AB vs B_only 50 | 0.9016 -> 0.9011 | -0.00051 [-0.00387, +0.00075] |
+| X-LEACE | a100 | erase A -> meas A | AB_vs_A_only_opt50 | 0.3287 -> 0.4345 | +0.1058 [+0.0648, +0.1470] |
+| X-LEACE | a100 | erase A -> meas B | AB_vs_A_only_opt50 | 0.8549 -> 0.8607 | +0.0058 [-0.0015, +0.0134] |
+| X-LEACE | a100 | erase B -> meas A | AB_vs_A_only_opt50 | 0.3287 -> 0.2262 | -0.1025 [-0.1211, -0.0851] |
+| X-LEACE | a100 | erase B -> meas B | AB_vs_A_only_opt50 | 0.8549 -> 0.4802 | -0.3748 [-0.4178, -0.3279] |
+| X-LEACE | a100 | erase A -> meas A | AB_vs_Neither_opt50 | 0.9845 -> 0.4260 | -0.5585 [-0.5983, -0.5206] |
+| X-LEACE | a100 | erase A -> meas B | AB_vs_Neither_opt50 | 0.9744 -> 0.8844 | -0.0900 [-0.1067, -0.0742] |
+| X-LEACE | a100 | erase B -> meas A | AB_vs_Neither_opt50 | 0.9845 -> 0.9229 | -0.0616 [-0.0759, -0.0475] |
+| X-LEACE | a100 | erase B -> meas B | AB_vs_Neither_opt50 | 0.9744 -> 0.5745 | -0.3999 [-0.4371, -0.3600] |
+| X-LEACE | a1000 | erase A -> meas A | AB_vs_B_only_opt50 | 0.9357 -> 0.6762 | -0.2595 [-0.2972, -0.2208] |
+| X-LEACE | a1000 | erase A -> meas B | AB_vs_B_only_opt50 | 0.3151 -> 0.2252 | -0.0900 [-0.1056, -0.0752] |
+| X-LEACE | a1000 | erase B -> meas A | AB_vs_B_only_opt50 | 0.9357 -> 0.9439 | +0.0082 [+0.0020, +0.0149] |
+| X-LEACE | a1000 | erase B -> meas B | AB_vs_B_only_opt50 | 0.3151 -> 0.6235 | +0.3084 [+0.2713, +0.3431] |
+| X-LEACE | a1000 | erase A -> meas A | AB_vs_A_only_opt50 | 0.3575 -> 0.4661 | +0.1086 [+0.0737, +0.1430] |
+| X-LEACE | a1000 | erase A -> meas B | AB_vs_A_only_opt50 | 0.8808 -> 0.8833 | +0.0025 [-0.0041, +0.0095] |
+| X-LEACE | a1000 | erase B -> meas A | AB_vs_A_only_opt50 | 0.3575 -> 0.2696 | -0.0879 [-0.1020, -0.0734] |
+| X-LEACE | a1000 | erase B -> meas B | AB_vs_A_only_opt50 | 0.8808 -> 0.5484 | -0.3324 [-0.3731, -0.2913] |
+| X-LEACE | a1000 | erase A -> meas A | AB_vs_Neither_opt50 | 0.9882 -> 0.4917 | -0.4965 [-0.5349, -0.4580] |
+| X-LEACE | a1000 | erase A -> meas B | AB_vs_Neither_opt50 | 0.9791 -> 0.9028 | -0.0764 [-0.0914, -0.0621] |
+| X-LEACE | a1000 | erase B -> meas A | AB_vs_Neither_opt50 | 0.9882 -> 0.9459 | -0.0423 [-0.0548, -0.0313] |
+| X-LEACE | a1000 | erase B -> meas B | AB_vs_Neither_opt50 | 0.9791 -> 0.6178 | -0.3613 [-0.3968, -0.3233] |
+
+**Table S13.** Post-hoc exploratory biological error-analysis enrichment (Mann-Whitney U / Fisher exact, unadjusted for multiplicity) and 8 representative failure-mode proteins on TM × SP. Full 142-row enrichment table resides in results/stage10_error_analysis/enrichment.csv.
+
+| Cohort / Case | Feature / ID | Err / Grp | Ok / Len | Effect / TM·SP | p / ESM(A,B)·T5(A,B) |
+| --- | --- | :---: | :---: | :---: | ---: |
+| B_only_ProbeA_FP_ESM2 | kd19_max | 1.88 (n=236) | 1.77 (n=264) | 0.11 (median_diff) | 1.01e-04 |
+| B_only_ProbeA_FP_ESM2 | nt30_mean_kd | 0.87 (n=236) | 0.79 (n=264) | 0.09 (median_diff) | 5.42e-03 |
+| B_only_ProbeA_FP_ESM2 | domain==Eukaryota | 76.27 (n=236) | 59.09 (n=264) | 2.23 (odds_ratio) | 5.75e-05 |
+| B_only_ProbeA_FP_ProtT5 | nt35_max_hcore9 | 2.92 (n=451) | 2.34 (n=49) | 0.58 (median_diff) | 1.54e-09 |
+| B_only_ProbeA_FP_ProtT5 | loc==Membrane/Cell membrane | 13.75 (n=451) | 2.04 (n=49) | 7.65 (odds_ratio) | 1.25e-02 |
+| A_only_ProbeB_FP_ESM2 | tm_sa_note_explicit | 16.80 (n=125) | 0.80 (n=375) | 25.04 (odds_ratio) | 5.91e-11 |
+| A_only_ProbeB_FP_ESM2 | is_type2_sa_proxy (TM<=50aa or note) | 88.00 (n=125) | 63.73 (n=375) | 4.17 (odds_ratio) | 8.60e-08 |
+| A_only_ProbeB_FP_ESM2 | first_tm_start | 13.00 (n=125) | 34.00 (n=375) | -21.00 (median_diff) | 2.50e-08 |
+| A_only_ProbeB_FP_ESM2 | is_multi_pass (n_tm>=2) | 46.40 (n=125) | 72.80 (n=375) | 0.32 (odds_ratio) | 1.25e-07 |
+| A_only_ProbeB_FP_ProtT5 | tm_sa_note_explicit | 18.27 (n=104) | 1.26 (n=396) | 17.48 (odds_ratio) | 4.58e-10 |
+| AB_ProbeB_FN_ESM2 | first_tm_start | 75.00 (n=195) | 274.00 (n=1463) | -199.00 (median_diff) | 4.47e-40 |
+| AB_ProbeB_FN_ESM2 | is_multi_pass (n_tm>=2) | 36.41 (n=195) | 18.73 (n=1463) | 2.48 (odds_ratio) | 9.04e-08 |
+| AB_ProbeB_FN_ESM2 | domain==Bacteria | 22.56 (n=195) | 6.36 (n=1463) | 4.29 (odds_ratio) | 1.99e-11 |
+| AB_ProbeB_FN_ProtT5 | is_multi_pass (n_tm>=2) | 50.67 (n=150) | 17.84 (n=1508) | 4.73 (odds_ratio) | 9.49e-18 |
+| B_only_ProbeA_FP_extreme_both | P43497 (CWP2_YEAST) | B_only/Eukaryota | 92 | -; SP=20 | E(1.00,0.99) T(0.91,1.00) |
+| B_only_ProbeA_FP_extreme_both | Q6ASY2 (NLTL1_ORYSJ) | B_only/Eukaryota | 178 | -; SP=26 | E(1.00,1.00) T(0.93,1.00) |
+| A_only_ProbeB_FP_signal_anchor | A2AWH2 (NALF2_DANRE) | A_only/Eukaryota | 401 | TM1@42; - | E(0.98,1.00) T(0.78,0.98) |
+| A_only_ProbeB_FP_signal_anchor | Q54QR5 (Y5621_DICDI) | A_only/Eukaryota | 392 | TM1@7; - | E(0.73,1.00) T(0.82,0.98) |
+| AB_ProbeA_FN_missed_TM | O85228 (HCNC_PSEPH) | AB/Bacteria | 417 | TM1@46; SP=18 | E(0.03,0.02) T(0.10,0.03) |
+| AB_ProbeA_FN_missed_TM | Q9IAT6 (DLLC_DANRE) | AB/Eukaryota | 664 | TM1@512; SP=20 | E(0.05,0.84) T(0.60,0.98) |
+| AB_ProbeB_FN_missed_SP | O29600 (Y657_ARCFU) | AB/Archaea | 145 | TM1@123; SP=23 | E(0.83,0.00) T(0.89,0.00) |
+| AB_ProbeB_FN_missed_SP | Q6NZL0 (MTCL3_MOUSE) | AB/Eukaryota | 945 | TM1@913; SP=25 | E(0.16,0.01) T(0.28,0.03) |
+
+**Table S14.** Complete OSF v2 Track B matched 50/50 cohort results and TOST sensitivity matrix (https://osf.io/8tbes/overview, 2026-12-26T09:10:36Z; single-shot confirmatory). TOST codes: EQ=EQUIVALENT, NE=NOT_EQUIVALENT, NC=NOT_CLAIMED (per Q16 power gates; n≥400 required for δ=0.01 equivalence). P4 disagreement summary appears in Table 4 and results/stage11_indep_labels/p4_struct_vs_pred.csv.
+
+| Cohort (n; power) | Pr. | Model | AUROC [95% CI] | Δ vs B8 [90% CI] | TOST B8 (0.01 / 0.005 / 0.02) | CNN (0.01) |
+| --- | :---: | --- | ---: | ---: | --- |
+| C1_OPM_TM_vs_PDB_Neither (866; ≥400) | A | ESM2_L8_a100 | 0.9237 [0.9090, 0.9369] | +0.0371 [+0.0272, +0.0473] | NE/NE/NE | NE |
+| C1_OPM_TM_vs_PDB_Neither (866; ≥400) | A | ESM2_L8_a1000 | 0.9315 [0.9172, 0.9442] | +0.0449 [+0.0350, +0.0555] | NE/NE/NE | NE |
+| C1_OPM_TM_vs_PDB_Neither (866; ≥400) | A | ProtT5_L6 | 0.9230 [0.9089, 0.9368] | +0.0364 [+0.0268, +0.0470] | NE/NE/NE | NE |
+| C1_OPM_TM_vs_PDB_Neither (866; ≥400) | A | Ankh_L12_L24 | 0.9184 [0.9037, 0.9320] | +0.0318 [+0.0228, +0.0420] | NE/NE/NE | NE |
+| C1_OPM_TM_vs_PDB_Neither (866; ≥400) | A | SmallCNN_onehot | 0.9049 [0.8884, 0.9197] | +0.0183 [+0.0100, +0.0265] | NE/NE/NE | EQ |
+| C1_OPM_TM_vs_PDB_Neither (866; ≥400) | A | B8_hydro_window | 0.8866 [0.8688, 0.9019] | +0.0000 [+0.0000, +0.0000] | EQ/EQ/EQ | NE |
+| C1_OPM_TM_vs_PDB_Neither (866; ≥400) | A | B2_composition | 0.8477 [0.8285, 0.8664] | -0.0389 [-0.0516, -0.0252] | NE/NE/NE | NE |
+| C1a_OPM_AlphaTM_vs_PDB_Neither (837; ≥400) | A | ESM2_L8_a100 | 0.9261 [0.9128, 0.9392] | +0.0299 [+0.0197, +0.0397] | NE/NE/NE | NE |
+| C1a_OPM_AlphaTM_vs_PDB_Neither (837; ≥400) | A | ESM2_L8_a1000 | 0.9331 [0.9202, 0.9458] | +0.0369 [+0.0267, +0.0466] | NE/NE/NE | NE |
+| C1a_OPM_AlphaTM_vs_PDB_Neither (837; ≥400) | A | ProtT5_L6 | 0.9240 [0.9106, 0.9375] | +0.0278 [+0.0182, +0.0377] | NE/NE/NE | NE |
+| C1a_OPM_AlphaTM_vs_PDB_Neither (837; ≥400) | A | Ankh_L12_L24 | 0.9202 [0.9066, 0.9337] | +0.0240 [+0.0144, +0.0337] | NE/NE/NE | NE |
+| C1a_OPM_AlphaTM_vs_PDB_Neither (837; ≥400) | A | SmallCNN_onehot | 0.9112 [0.8968, 0.9260] | +0.0151 [+0.0069, +0.0233] | NE/NE/NE | EQ |
+| C1a_OPM_AlphaTM_vs_PDB_Neither (837; ≥400) | A | B8_hydro_window | 0.8962 [0.8793, 0.9121] | +0.0000 [+0.0000, +0.0000] | EQ/EQ/EQ | NE |
+| C1a_OPM_AlphaTM_vs_PDB_Neither (837; ≥400) | A | B2_composition | 0.8563 [0.8372, 0.8739] | -0.0398 [-0.0525, -0.0277] | NE/NE/NE | NE |
+| C1_NOVEL_OPM_TM_vs_PDB_Neither (865; ≥400) | A | ESM2_L8_a100 | 0.9265 [0.9131, 0.9393] | +0.0359 [+0.0263, +0.0467] | NE/NE/NE | NE |
+| C1_NOVEL_OPM_TM_vs_PDB_Neither (865; ≥400) | A | ESM2_L8_a1000 | 0.9339 [0.9207, 0.9460] | +0.0433 [+0.0339, +0.0544] | NE/NE/NE | NE |
+| C1_NOVEL_OPM_TM_vs_PDB_Neither (865; ≥400) | A | ProtT5_L6 | 0.9239 [0.9096, 0.9371] | +0.0333 [+0.0240, +0.0436] | NE/NE/NE | NE |
+| C1_NOVEL_OPM_TM_vs_PDB_Neither (865; ≥400) | A | Ankh_L12_L24 | 0.9183 [0.9033, 0.9323] | +0.0278 [+0.0187, +0.0379] | NE/NE/NE | NE |
+| C1_NOVEL_OPM_TM_vs_PDB_Neither (865; ≥400) | A | SmallCNN_onehot | 0.9073 [0.8914, 0.9221] | +0.0167 [+0.0082, +0.0254] | NE/NE/NE | EQ |
+| C1_NOVEL_OPM_TM_vs_PDB_Neither (865; ≥400) | A | B8_hydro_window | 0.8906 [0.8737, 0.9065] | +0.0000 [+0.0000, +0.0000] | EQ/EQ/EQ | NE |
+| C1_NOVEL_OPM_TM_vs_PDB_Neither (865; ≥400) | A | B2_composition | 0.8529 [0.8341, 0.8720] | -0.0377 [-0.0505, -0.0245] | NE/NE/NE | NE |
+| C2_SP_ECO269_vs_Swiss_Neither (848; ≥400) | B | ESM2_L8_a100 | 0.9944 [0.9909, 0.9974] | +0.0202 [+0.0144, +0.0265] | NE/NE/NE | EQ |
+| C2_SP_ECO269_vs_Swiss_Neither (848; ≥400) | B | ESM2_L8_a1000 | 0.9955 [0.9924, 0.9980] | +0.0213 [+0.0154, +0.0275] | NE/NE/NE | EQ |
+| C2_SP_ECO269_vs_Swiss_Neither (848; ≥400) | B | ProtT5_L6 | 0.9947 [0.9908, 0.9978] | +0.0205 [+0.0148, +0.0268] | NE/NE/NE | EQ |
+| C2_SP_ECO269_vs_Swiss_Neither (848; ≥400) | B | Ankh_L12_L24 | 0.9938 [0.9904, 0.9967] | +0.0196 [+0.0136, +0.0260] | NE/NE/NE | EQ |
+| C2_SP_ECO269_vs_Swiss_Neither (848; ≥400) | B | SmallCNN_onehot | 0.9902 [0.9861, 0.9936] | +0.0159 [+0.0109, +0.0211] | NE/NE/NE | EQ |
+| C2_SP_ECO269_vs_Swiss_Neither (848; ≥400) | B | B8_hydro_window | 0.9742 [0.9662, 0.9815] | +0.0000 [+0.0000, +0.0000] | EQ/EQ/EQ | NE |
+| C2_SP_ECO269_vs_Swiss_Neither (848; ≥400) | B | B2_composition | 0.8301 [0.8108, 0.8495] | -0.1441 [-0.1614, -0.1273] | NE/NE/NE | NE |
+| C2b_SP_ECO269_vs_PDB_Neither (962; ≥400) | B | ESM2_L8_a100 | 0.9974 [0.9957, 0.9987] | +0.0177 [+0.0125, +0.0231] | NE/NE/NE | EQ |
+| C2b_SP_ECO269_vs_PDB_Neither (962; ≥400) | B | ESM2_L8_a1000 | 0.9980 [0.9968, 0.9989] | +0.0183 [+0.0132, +0.0237] | NE/NE/NE | EQ |
+| C2b_SP_ECO269_vs_PDB_Neither (962; ≥400) | B | ProtT5_L6 | 0.9982 [0.9967, 0.9992] | +0.0185 [+0.0134, +0.0239] | NE/NE/NE | EQ |
+| C2b_SP_ECO269_vs_PDB_Neither (962; ≥400) | B | Ankh_L12_L24 | 0.9972 [0.9958, 0.9984] | +0.0175 [+0.0122, +0.0230] | NE/NE/NE | EQ |
+| C2b_SP_ECO269_vs_PDB_Neither (962; ≥400) | B | SmallCNN_onehot | 0.9948 [0.9924, 0.9968] | +0.0151 [+0.0106, +0.0198] | NE/NE/EQ | EQ |
+| C2b_SP_ECO269_vs_PDB_Neither (962; ≥400) | B | B8_hydro_window | 0.9797 [0.9727, 0.9861] | +0.0000 [+0.0000, +0.0000] | EQ/EQ/EQ | NE |
+| C2b_SP_ECO269_vs_PDB_Neither (962; ≥400) | B | B2_composition | 0.8489 [0.8307, 0.8652] | -0.1308 [-0.1468, -0.1167] | NE/NE/NE | NE |
+| C4_AB_OPM_TM_x_SP_vs_PDB_Neither (302; 200-399) | A | ESM2_L8_a100 | 0.9792 [0.9691, 0.9881] | +0.0121 [+0.0006, +0.0241] | NC/NC/NC | NC |
+| C4_AB_OPM_TM_x_SP_vs_PDB_Neither (302; 200-399) | A | ESM2_L8_a1000 | 0.9899 [0.9837, 0.9951] | +0.0228 [+0.0129, +0.0332] | NC/NC/NC | NC |
+| C4_AB_OPM_TM_x_SP_vs_PDB_Neither (302; 200-399) | A | ProtT5_L6 | 0.9905 [0.9823, 0.9964] | +0.0234 [+0.0129, +0.0341] | NC/NC/NC | NC |
+| C4_AB_OPM_TM_x_SP_vs_PDB_Neither (302; 200-399) | A | Ankh_L12_L24 | 0.9583 [0.9427, 0.9715] | -0.0088 [-0.0228, +0.0040] | NC/NC/NC | NC |
+| C4_AB_OPM_TM_x_SP_vs_PDB_Neither (302; 200-399) | A | SmallCNN_onehot | 0.9630 [0.9508, 0.9746] | -0.0041 [-0.0135, +0.0055] | NC/NC/NC | NC |
+| C4_AB_OPM_TM_x_SP_vs_PDB_Neither (302; 200-399) | A | B8_hydro_window | 0.9671 [0.9552, 0.9775] | +0.0000 [+0.0000, +0.0000] | NC/NC/NC | NC |
+| C4_AB_OPM_TM_x_SP_vs_PDB_Neither (302; 200-399) | A | B2_composition | 0.7599 [0.7224, 0.7961] | -0.2072 [-0.2393, -0.1752] | NC/NC/NC | NC |
+| C4_AB_OPM_TM_x_SP_vs_PDB_Neither (302; 200-399) | B | ESM2_L8_a100 | 0.9941 [0.9891, 0.9981] | +0.0059 [-0.0008, +0.0134] | NC/NC/NC | NC |
+| C4_AB_OPM_TM_x_SP_vs_PDB_Neither (302; 200-399) | B | ESM2_L8_a1000 | 0.9932 [0.9875, 0.9976] | +0.0050 [-0.0018, +0.0125] | NC/NC/NC | NC |
+| C4_AB_OPM_TM_x_SP_vs_PDB_Neither (302; 200-399) | B | ProtT5_L6 | 0.9956 [0.9912, 0.9987] | +0.0074 [+0.0014, +0.0143] | NC/NC/NC | NC |
+| C4_AB_OPM_TM_x_SP_vs_PDB_Neither (302; 200-399) | B | Ankh_L12_L24 | 0.9889 [0.9811, 0.9955] | +0.0007 [-0.0073, +0.0090] | NC/NC/NC | NC |
+| C4_AB_OPM_TM_x_SP_vs_PDB_Neither (302; 200-399) | B | SmallCNN_onehot | 0.9968 [0.9926, 0.9993] | +0.0086 [+0.0029, +0.0155] | NC/NC/NC | NC |
+| C4_AB_OPM_TM_x_SP_vs_PDB_Neither (302; 200-399) | B | B8_hydro_window | 0.9882 [0.9802, 0.9944] | +0.0000 [+0.0000, +0.0000] | NC/NC/NC | NC |
+| C4_AB_OPM_TM_x_SP_vs_PDB_Neither (302; 200-399) | B | B2_composition | 0.8101 [0.7740, 0.8428] | -0.1781 [-0.2072, -0.1490] | NC/NC/NC | NC |
+| C4_NOVEL_AB_OPM_x_SP_vs_PDB_Neither (166; <200) | A | ESM2_L8_a100 | 0.9673 [0.9478, 0.9829] | +0.0155 [-0.0041, +0.0361] | NC/NC/NC | NC |
+| C4_NOVEL_AB_OPM_x_SP_vs_PDB_Neither (166; <200) | A | ESM2_L8_a1000 | 0.9811 [0.9653, 0.9938] | +0.0294 [+0.0130, +0.0480] | NC/NC/NC | NC |
+| C4_NOVEL_AB_OPM_x_SP_vs_PDB_Neither (166; <200) | A | ProtT5_L6 | 0.9849 [0.9705, 0.9963] | +0.0332 [+0.0161, +0.0517] | NC/NC/NC | NC |
+| C4_NOVEL_AB_OPM_x_SP_vs_PDB_Neither (166; <200) | A | Ankh_L12_L24 | 0.9385 [0.9107, 0.9633] | -0.0132 [-0.0367, +0.0100] | NC/NC/NC | NC |
+| C4_NOVEL_AB_OPM_x_SP_vs_PDB_Neither (166; <200) | A | SmallCNN_onehot | 0.9499 [0.9264, 0.9704] | -0.0019 [-0.0205, +0.0156] | NC/NC/NC | NC |
+| C4_NOVEL_AB_OPM_x_SP_vs_PDB_Neither (166; <200) | A | B8_hydro_window | 0.9517 [0.9299, 0.9710] | +0.0000 [+0.0000, +0.0000] | NC/NC/NC | NC |
+| C4_NOVEL_AB_OPM_x_SP_vs_PDB_Neither (166; <200) | A | B2_composition | 0.6968 [0.6419, 0.7529] | -0.2549 [-0.3026, -0.2055] | NC/NC/NC | NC |
+| C4_NOVEL_AB_OPM_x_SP_vs_PDB_Neither (166; <200) | B | ESM2_L8_a100 | 0.9961 [0.9915, 0.9992] | +0.0121 [+0.0025, +0.0237] | NC/NC/NC | NC |
+| C4_NOVEL_AB_OPM_x_SP_vs_PDB_Neither (166; <200) | B | ESM2_L8_a1000 | 0.9964 [0.9926, 0.9990] | +0.0124 [+0.0032, +0.0238] | NC/NC/NC | NC |
+| C4_NOVEL_AB_OPM_x_SP_vs_PDB_Neither (166; <200) | B | ProtT5_L6 | 0.9960 [0.9919, 0.9990] | +0.0120 [+0.0026, +0.0236] | NC/NC/NC | NC |
+| C4_NOVEL_AB_OPM_x_SP_vs_PDB_Neither (166; <200) | B | Ankh_L12_L24 | 0.9940 [0.9867, 0.9991] | +0.0101 [+0.0001, +0.0217] | NC/NC/NC | NC |
+| C4_NOVEL_AB_OPM_x_SP_vs_PDB_Neither (166; <200) | B | SmallCNN_onehot | 0.9966 [0.9920, 0.9997] | +0.0126 [+0.0029, +0.0242] | NC/NC/NC | NC |
+| C4_NOVEL_AB_OPM_x_SP_vs_PDB_Neither (166; <200) | B | B8_hydro_window | 0.9840 [0.9687, 0.9952] | +0.0000 [+0.0000, +0.0000] | NC/NC/NC | NC |
+| C4_NOVEL_AB_OPM_x_SP_vs_PDB_Neither (166; <200) | B | B2_composition | 0.8025 [0.7551, 0.8487] | -0.1814 [-0.2223, -0.1416] | NC/NC/NC | NC |
+| C4b_AB_OPM_x_SP269_vs_PDB_Neither (114; <200) | A | ESM2_L8_a100 | 0.9655 [0.9414, 0.9853] | -0.0007 [-0.0262, +0.0230] | NC/NC/NC | NC |
+| C4b_AB_OPM_x_SP269_vs_PDB_Neither (114; <200) | A | ESM2_L8_a1000 | 0.9836 [0.9681, 0.9948] | +0.0174 [-0.0024, +0.0375] | NC/NC/NC | NC |
+| C4b_AB_OPM_x_SP269_vs_PDB_Neither (114; <200) | A | ProtT5_L6 | 0.9902 [0.9703, 1.0000] | +0.0239 [+0.0027, +0.0450] | NC/NC/NC | NC |
+| C4b_AB_OPM_x_SP269_vs_PDB_Neither (114; <200) | A | Ankh_L12_L24 | 0.9572 [0.9266, 0.9812] | -0.0090 [-0.0361, +0.0163] | NC/NC/NC | NC |
+| C4b_AB_OPM_x_SP269_vs_PDB_Neither (114; <200) | A | SmallCNN_onehot | 0.9617 [0.9382, 0.9805] | -0.0045 [-0.0239, +0.0131] | NC/NC/NC | NC |
+| C4b_AB_OPM_x_SP269_vs_PDB_Neither (114; <200) | A | B8_hydro_window | 0.9662 [0.9454, 0.9844] | +0.0000 [+0.0000, +0.0000] | NC/NC/NC | NC |
+| C4b_AB_OPM_x_SP269_vs_PDB_Neither (114; <200) | A | B2_composition | 0.7315 [0.6680, 0.7922] | -0.2347 [-0.2906, -0.1825] | NC/NC/NC | NC |
+| C4b_AB_OPM_x_SP269_vs_PDB_Neither (114; <200) | B | ESM2_L8_a100 | 0.9953 [0.9878, 0.9995] | +0.0103 [-0.0019, +0.0245] | NC/NC/NC | NC |
+| C4b_AB_OPM_x_SP269_vs_PDB_Neither (114; <200) | B | ESM2_L8_a1000 | 0.9938 [0.9845, 0.9995] | +0.0088 [-0.0042, +0.0234] | NC/NC/NC | NC |
+| C4b_AB_OPM_x_SP269_vs_PDB_Neither (114; <200) | B | ProtT5_L6 | 0.9970 [0.9922, 1.0000] | +0.0120 [+0.0018, +0.0256] | NC/NC/NC | NC |
+| C4b_AB_OPM_x_SP269_vs_PDB_Neither (114; <200) | B | Ankh_L12_L24 | 0.9867 [0.9695, 0.9995] | +0.0017 [-0.0160, +0.0195] | NC/NC/NC | NC |
+| C4b_AB_OPM_x_SP269_vs_PDB_Neither (114; <200) | B | SmallCNN_onehot | 0.9991 [0.9965, 1.0000] | +0.0141 [+0.0031, +0.0284] | NC/NC/NC | NC |
+| C4b_AB_OPM_x_SP269_vs_PDB_Neither (114; <200) | B | B8_hydro_window | 0.9850 [0.9679, 0.9972] | +0.0000 [+0.0000, +0.0000] | NC/NC/NC | NC |
+| C4b_AB_OPM_x_SP269_vs_PDB_Neither (114; <200) | B | B2_composition | 0.7927 [0.7300, 0.8469] | -0.1923 [-0.2437, -0.1446] | NC/NC/NC | NC |
+| C3_OPP_OPM_TM_vs_SP_ECO269 (928; ≥400) | A | ESM2_L8_a100 | 0.7113 [0.6836, 0.7382] | +0.0955 [+0.0818, +0.1093] | NE/NE/NE | NE |
+| C3_OPP_OPM_TM_vs_SP_ECO269 (928; ≥400) | A | ESM2_L8_a1000 | 0.7108 [0.6832, 0.7380] | +0.0950 [+0.0812, +0.1086] | NE/NE/NE | NE |
+| C3_OPP_OPM_TM_vs_SP_ECO269 (928; ≥400) | A | ProtT5_L6 | 0.6714 [0.6437, 0.7004] | +0.0556 [+0.0427, +0.0686] | NE/NE/NE | NE |
+| C3_OPP_OPM_TM_vs_SP_ECO269 (928; ≥400) | A | Ankh_L12_L24 | 0.7091 [0.6829, 0.7357] | +0.0932 [+0.0798, +0.1070] | NE/NE/NE | NE |
+| C3_OPP_OPM_TM_vs_SP_ECO269 (928; ≥400) | A | SmallCNN_onehot | 0.6650 [0.6380, 0.6923] | +0.0491 [+0.0392, +0.0590] | NE/NE/NE | EQ |
+| C3_OPP_OPM_TM_vs_SP_ECO269 (928; ≥400) | A | B8_hydro_window | 0.6158 [0.5871, 0.6444] | +0.0000 [+0.0000, +0.0000] | EQ/EQ/EQ | NE |
+| C3_OPP_OPM_TM_vs_SP_ECO269 (928; ≥400) | A | B2_composition | 0.6900 [0.6642, 0.7146] | +0.0742 [+0.0559, +0.0925] | NE/NE/NE | NE |
+| C4_OPP_A_AB_OPM_vs_SP_ECO269 (246; 200-399) | A | ESM2_L8_a100 | 0.7976 [0.7570, 0.8356] | +0.0585 [+0.0222, +0.0942] | NC/NC/NC | NC |
+| C4_OPP_A_AB_OPM_vs_SP_ECO269 (246; 200-399) | A | ESM2_L8_a1000 | 0.8391 [0.8030, 0.8733] | +0.0999 [+0.0647, +0.1358] | NC/NC/NC | NC |
+| C4_OPP_A_AB_OPM_vs_SP_ECO269 (246; 200-399) | A | ProtT5_L6 | 0.7770 [0.7352, 0.8189] | +0.0378 [+0.0082, +0.0679] | NC/NC/NC | NC |
+| C4_OPP_A_AB_OPM_vs_SP_ECO269 (246; 200-399) | A | Ankh_L12_L24 | 0.7574 [0.7130, 0.8012] | +0.0182 [-0.0159, +0.0495] | NC/NC/NC | NC |
+| C4_OPP_A_AB_OPM_vs_SP_ECO269 (246; 200-399) | A | SmallCNN_onehot | 0.7364 [0.6898, 0.7824] | -0.0027 [-0.0258, +0.0204] | NC/NC/NC | NC |
+| C4_OPP_A_AB_OPM_vs_SP_ECO269 (246; 200-399) | A | B8_hydro_window | 0.7392 [0.6941, 0.7833] | +0.0000 [+0.0000, +0.0000] | NC/NC/NC | NC |
+| C4_OPP_A_AB_OPM_vs_SP_ECO269 (246; 200-399) | A | B2_composition | 0.6516 [0.6030, 0.6999] | -0.0876 [-0.1385, -0.0357] | NC/NC/NC | NC |
+| C4_OPP_B_AB_OPM_vs_OPM_TM_only (294; 200-399) | B | ESM2_L8_a100 | 0.9823 [0.9737, 0.9895] | +0.1259 [+0.0993, +0.1543] | NC/NC/NC | NC |
+| C4_OPP_B_AB_OPM_vs_OPM_TM_only (294; 200-399) | B | ESM2_L8_a1000 | 0.9820 [0.9737, 0.9890] | +0.1256 [+0.0986, +0.1541] | NC/NC/NC | NC |
+| C4_OPP_B_AB_OPM_vs_OPM_TM_only (294; 200-399) | B | ProtT5_L6 | 0.9837 [0.9749, 0.9911] | +0.1273 [+0.1019, +0.1539] | NC/NC/NC | NC |
+| C4_OPP_B_AB_OPM_vs_OPM_TM_only (294; 200-399) | B | Ankh_L12_L24 | 0.9695 [0.9553, 0.9819] | +0.1131 [+0.0864, +0.1403] | NC/NC/NC | NC |
+| C4_OPP_B_AB_OPM_vs_OPM_TM_only (294; 200-399) | B | SmallCNN_onehot | 0.8230 [0.7898, 0.8556] | -0.0334 [-0.0622, -0.0040] | NC/NC/NC | NC |
+| C4_OPP_B_AB_OPM_vs_OPM_TM_only (294; 200-399) | B | B8_hydro_window | 0.8564 [0.8214, 0.8883] | +0.0000 [+0.0000, +0.0000] | NC/NC/NC | NC |
+| C4_OPP_B_AB_OPM_vs_OPM_TM_only (294; 200-399) | B | B2_composition | 0.5903 [0.5440, 0.6365] | -0.2661 [-0.3117, -0.2203] | NC/NC/NC | NC |
+| C3_BLEED_A_SP_ECO269_vs_Neither (848; ≥400) | A | ESM2_L8_a100 | 0.8861 [0.8694, 0.9026] | -0.0228 [-0.0363, -0.0091] | NE/NE/NE | NE |
+| C3_BLEED_A_SP_ECO269_vs_Neither (848; ≥400) | A | ESM2_L8_a1000 | 0.9083 [0.8932, 0.9229] | -0.0007 [-0.0128, +0.0115] | NE/NE/EQ | NE |
+| C3_BLEED_A_SP_ECO269_vs_Neither (848; ≥400) | A | ProtT5_L6 | 0.9440 [0.9311, 0.9556] | +0.0351 [+0.0248, +0.0463] | NE/NE/NE | NE |
+| C3_BLEED_A_SP_ECO269_vs_Neither (848; ≥400) | A | Ankh_L12_L24 | 0.8918 [0.8742, 0.9081] | -0.0172 [-0.0306, -0.0040] | NE/NE/NE | NE |
+| C3_BLEED_A_SP_ECO269_vs_Neither (848; ≥400) | A | SmallCNN_onehot | 0.9047 [0.8899, 0.9195] | -0.0042 [-0.0132, +0.0052] | NE/NE/EQ | EQ |
+| C3_BLEED_A_SP_ECO269_vs_Neither (848; ≥400) | A | B8_hydro_window | 0.9090 [0.8945, 0.9223] | +0.0000 [+0.0000, +0.0000] | EQ/EQ/EQ | NE |
+| C3_BLEED_A_SP_ECO269_vs_Neither (848; ≥400) | A | B2_composition | 0.6444 [0.6195, 0.6681] | -0.2646 [-0.2864, -0.2429] | NE/NE/NE | NE |
+| C3_BLEED_B_OPM_TM_vs_PDB_Neither (866; ≥400) | B | ESM2_L8_a100 | 0.8426 [0.8225, 0.8613] | +0.1206 [+0.0993, +0.1426] | NE/NE/NE | NE |
+| C3_BLEED_B_OPM_TM_vs_PDB_Neither (866; ≥400) | B | ESM2_L8_a1000 | 0.8701 [0.8519, 0.8876] | +0.1482 [+0.1263, +0.1710] | NE/NE/NE | NE |
+| C3_BLEED_B_OPM_TM_vs_PDB_Neither (866; ≥400) | B | ProtT5_L6 | 0.7507 [0.7268, 0.7746] | +0.0287 [+0.0036, +0.0539] | NE/NE/NE | NE |
+| C3_BLEED_B_OPM_TM_vs_PDB_Neither (866; ≥400) | B | Ankh_L12_L24 | 0.8423 [0.8237, 0.8616] | +0.1203 [+0.0975, +0.1434] | NE/NE/NE | NE |
+| C3_BLEED_B_OPM_TM_vs_PDB_Neither (866; ≥400) | B | SmallCNN_onehot | 0.8917 [0.8744, 0.9080] | +0.1697 [+0.1502, +0.1903] | NE/NE/NE | EQ |
+| C3_BLEED_B_OPM_TM_vs_PDB_Neither (866; ≥400) | B | B8_hydro_window | 0.7220 [0.6976, 0.7461] | +0.0000 [+0.0000, +0.0000] | EQ/EQ/EQ | NE |
+| C3_BLEED_B_OPM_TM_vs_PDB_Neither (866; ≥400) | B | B2_composition | 0.7559 [0.7321, 0.7773] | +0.0339 [+0.0081, +0.0586] | NE/NE/NE | NE |
 
 ## References

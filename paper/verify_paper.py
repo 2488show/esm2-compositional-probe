@@ -153,8 +153,9 @@ def main() -> None:
 
     # 3. Citation integrity (main + SI, ZERO unused bib entries)
     bib_keys = set(re.findall(r"@\w+\s*\{\s*([^,\s]+)\s*,", bib))
-    assert len(bib_keys) == 34, f"Expected exactly 34 cleaned refs.bib entries, found {len(bib_keys)}"
-    assert "belrose2023leace" in bib_keys, "Missing belrose2023leace in refs.bib!"
+    assert len(bib_keys) == 36, f"Expected exactly 36 cleaned refs.bib entries, found {len(bib_keys)}"
+    for req_k in ("belrose2023leace", "elnaggar2023ankh", "lomize2012opm"):
+        assert req_k in bib_keys, f"Missing {req_k} in refs.bib!"
     no_url_doi = []
     for ent in re.split(r"(?=@\w+\s*\{)", bib):
         em = re.match(r"@\w+\s*\{\s*([^,\s]+)\s*,", ent)
@@ -187,20 +188,21 @@ def main() -> None:
 
     # 4. Structural completeness
     for h in (
-        "High Linear-Probe Accuracy Overstates Compositional Representations in ESM-2",
+        "High Linear-Probe Accuracy Overstates Compositional Representations in Protein Language Models",
         "Mamutijiang Saimaiti",
         "https://osf.io/kxhsp/overview",
+        "https://osf.io/8tbes/overview",
         "4.1 Four Actionable Standards",
         "4.2 Limitations",
         "AI-Assisted Workflow Disclosure",
     ):
         assert h in md, f"Missing required element in main manuscript: {h}"
 
-    # Check >= 8 Limitations items
+    # Check >= 10 Limitations items
     m_lim = re.search(r"### 4\.2 Limitations\s+(.*?)\s+### 4\.3 Declarations", md, flags=re.S)
     assert m_lim, "Limitations section not found!"
     lim_items = re.findall(r"^\d+\.\s+", m_lim.group(1), flags=re.M)
-    assert len(lim_items) >= 8, f"Expected >=8 Limitations items, found {len(lim_items)}"
+    assert len(lim_items) >= 10, f"Expected >=10 Limitations items, found {len(lim_items)}"
 
     # Check 245 vs 398
     assert "245" in md, "Expected matched ECO:0000269 count 245 in main manuscript!"
@@ -208,25 +210,27 @@ def main() -> None:
     assert "6eb0e0cec7881e72f6586d2e885a73c1820edf1093f28c419120f981b473a277" in si_md, "Missing splits_sha256 in SI!"
     assert "85ec7cd9c30aca077a64e54bfa4dcd9b160bba13d44d35ab46517dac8d0cf75a" in si_md, "Missing ext_splits.json sha256 in SI!"
 
-    assert [int(x) for x in re.findall(r"^\*\*Table (\d+)\.\*\*", md, flags=re.M)] == [1, 2, 3], "Main MD tables != 1..3"
-    assert [int(x) for x in re.findall(r"\\label\{tab:(\d+)\}", tex)] == [1, 2, 3], "Main TeX tables != 1..3"
-    assert [int(x) for x in re.findall(r"\\label\{fig:(\d+)\}", tex)] == [1, 2, 3], "Main TeX figs != 1..3"
+    assert [int(x) for x in re.findall(r"^\*\*Table (\d+)\.\*\*", md, flags=re.M)] == [1, 2, 3, 4], "Main MD tables != 1..4"
+    assert [int(x) for x in re.findall(r"\\label\{tab:(\d+)\}", tex)] == [1, 2, 3, 4], "Main TeX tables != 1..4"
+    assert [int(x) for x in re.findall(r"\\label\{fig:(\d+)\}", tex)] == [1, 2, 3, 4], "Main TeX figs != 1..4"
 
-    assert re.findall(r"^\*\*Table (S\d+)\.\*\*", si_md, flags=re.M) == [f"S{i}" for i in range(1, 10)], "SI MD tables != S1..S9"
-    assert re.findall(r"\\label\{tab:(S\d+)\}", si_tex) == [f"S{i}" for i in range(1, 10)], "SI TeX tables != S1..S9"
-    assert re.findall(r"\\label\{fig:(S\d+)\}", si_tex) == ["S1", "S2", "S3"], "SI TeX figs != S1..S3"
+    assert re.findall(r"^\*\*Table (S\d+)\.\*\*", si_md, flags=re.M) == [f"S{i}" for i in range(1, 15)], "SI MD tables != S1..S14"
+    assert re.findall(r"\\label\{tab:(S\d+)\}", si_tex) == [f"S{i}" for i in range(1, 15)], "SI TeX tables != S1..S14"
+    assert re.findall(r"\\label\{fig:(S\d+)\}", si_tex) == ["S1", "S2", "S3", "S4"], "SI TeX figs != S1..S4"
 
     for stem in (
         "fig1_main_baselines_surgery",
         "fig2_locality_gradient",
         "fig3_leace_erasure",
+        "fig4_osf_v2_indep_benchmark",
         "fig2_leakage_controls",
         "fig3_robustness_scaling_layers_poolings",
         "fig4_extra_feature_pairs",
+        "fig_error_cases",
     ):
         assert (PAPER_DIR / "figures" / f"{stem}.png").is_file()
         assert (PAPER_DIR / "figures" / f"{stem}.pdf").is_file()
-    print(f"[OK] 4. Structural audit passed (main Tables 1-3 & Figs 1-3; {len(lim_items)} Limitations; SI Tables S1-S8 & Figs S1-S3; DOCX {docx_path.stat().st_size} bytes).")
+    print(f"[OK] 4. Structural audit passed (main Tables 1-4 & Figs 1-4; {len(lim_items)} Limitations; SI Tables S1-S14 & Figs S1-S4; DOCX {docx_path.stat().st_size} bytes).")
 
     # 5. LaTeX cleanliness (main + SI)
     _check_tex_clean(tex, "main.tex")
@@ -235,7 +239,12 @@ def main() -> None:
 
     # 6. Privacy/path check
     im = json.loads(metrics_path.read_text(encoding="utf-8"))
-    for k in ("final_metrics", "b8_hydro", "ext_step1", "ext_gradient", "ext_erasure", "stage9_t5"):
+    for k in (
+        "final_metrics", "b8_hydro", "ext_step1", "ext_gradient", "ext_erasure",
+        "stage9_t5", "stage10_small_cnn", "stage10_ankh",
+        "stage10_residue_vs_mean", "stage10_cross_erasure",
+        "stage10_error_analysis", "stage11_indep",
+    ):
         assert k in im, f"Missing key in injected_metrics.json: {k}"
     home_prefix = "/" + "Users/"
     check_files = [
@@ -243,10 +252,16 @@ def main() -> None:
         *sorted((PAPER_DIR.parent / "results" / "stage8_revision").glob("*.json")),
         *sorted((PAPER_DIR.parent / "results" / "extension").rglob("*.json")),
         *sorted((PAPER_DIR.parent / "results" / "stage9_t5").glob("*.json")),
+        *sorted((PAPER_DIR.parent / "results" / "stage10_small_cnn").glob("*.json")),
+        *sorted((PAPER_DIR.parent / "results" / "stage10_ankh").glob("*.json")),
+        *sorted((PAPER_DIR.parent / "results" / "stage10_residue_vs_mean").glob("*.json")),
+        *sorted((PAPER_DIR.parent / "results" / "stage10_cross_erasure").glob("*.json")),
+        *sorted((PAPER_DIR.parent / "results" / "stage10_error_analysis").glob("*.json")),
+        *sorted((PAPER_DIR.parent / "results" / "stage11_indep_labels").glob("*.json")),
     ]
     for check_p in check_files:
         assert home_prefix not in check_p.read_text(encoding="utf-8"), f"Local user-home path leaked into {check_p.name}!"
-    print("[OK] 6. Privacy/path check passed (0 local user-home paths in paper/, stage8_revision/, and extension/).")
+    print("[OK] 6. Privacy/path check passed (0 local user-home paths in paper/, stage8-11, and extension/).")
     print("[ALL QA PASSED] Thesis-driven main paper and Supplementary Information verified cleanly.")
 
 
