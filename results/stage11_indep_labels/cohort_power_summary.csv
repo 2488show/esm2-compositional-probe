@@ -1,0 +1,14 @@
+cohort,role,pos_pool,neg_pool,novel_no_test_AB,n_pos_raw,n_neg_raw,n_pairs_matched,max_abs_smd_after,power_tier
+C1_OPM_TM_vs_PDB_Neither,P4_struct_TM_vs_PDB_neg,OPM_TM_only,PDB_Neither,False,866,4000,866,0.2215,EQUIV_ALLOWED_n>=400
+C1a_OPM_AlphaTM_vs_PDB_Neither,P4_alpha_TM_vs_PDB_neg,OPM_AlphaTM_only,PDB_Neither,False,837,4000,837,0.2183,EQUIV_ALLOWED_n>=400
+C1_NOVEL_OPM_TM_vs_PDB_Neither,sensitivity_no_testAB,OPM_TM_only,PDB_Neither,True,865,4000,865,0.2188,EQUIV_ALLOWED_n>=400
+C2_SP_ECO269_vs_Swiss_Neither,P4_exp_SP_vs_Neither,SP_ECO269_only,Swiss_Neither,False,848,6000,848,0.211,EQUIV_ALLOWED_n>=400
+C2b_SP_ECO269_vs_PDB_Neither,P4_exp_SP_vs_PDB_neg,SP_ECO269_only,PDB_Neither,False,973,4000,962,0.1886,EQUIV_ALLOWED_n>=400
+C3_BLEED_A_SP_ECO269_vs_Neither,P3_bleed_A_exp_SP,SP_ECO269_only,Swiss_Neither,False,848,4000,848,0.1995,EQUIV_ALLOWED_n>=400
+C3_BLEED_B_OPM_TM_vs_PDB_Neither,P3_bleed_B_struct_TM,OPM_TM_only,PDB_Neither,False,866,4000,866,0.2215,EQUIV_ALLOWED_n>=400
+C3_OPP_OPM_TM_vs_SP_ECO269,P1_direct_struct_vs_exp,OPM_TM_only,SP_ECO269_only,False,1037,1072,928,0.0766,EQUIV_ALLOWED_n>=400
+C4_AB_OPM_TM_x_SP_vs_PDB_Neither,P2_TOST_AB_struct_bg,AB_OPM_TM_x_SP,PDB_Neither,False,302,4000,302,0.2334,PRIMARY_NO_EQUIV_200<=n<400
+C4_NOVEL_AB_OPM_x_SP_vs_PDB_Neither,sensitivity_no_testAB,AB_OPM_TM_x_SP,PDB_Neither,True,166,4000,166,0.2134,DESCRIPTIVE_ONLY_n<200
+C4_OPP_A_AB_OPM_vs_SP_ECO269,P1_TM_specificity,AB_OPM_TM_x_SP,SP_ECO269_only,False,255,1024,246,0.2214,PRIMARY_NO_EQUIV_200<=n<400
+C4_OPP_B_AB_OPM_vs_OPM_TM_only,P1_SP_specificity,AB_OPM_TM_x_SP,OPM_TM_only,False,298,1032,294,0.2083,PRIMARY_NO_EQUIV_200<=n<400
+C4b_AB_OPM_x_SP269_vs_PDB_Neither,P4_dual_exp_descriptive,AB_OPM_TM_x_SP269,PDB_Neither,False,114,2000,114,0.2259,DESCRIPTIVE_ONLY_n<200

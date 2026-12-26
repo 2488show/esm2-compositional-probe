@@ -1,0 +1,32 @@
+{
+  "osf_url": "https://osf.io/8tbes/overview",
+  "osf_timestamp_utc": "2026-12-26T09:10:36Z",
+  "n_unique_sequences_to_embed": 19588,
+  "indep_sequences_sha256": "39331558fc21eb9806af70348551fd12ac427b3b47b3ad285144104bacd430d1",
+  "indep_cohorts_sha256": "570e6d03b5670ab331a4a6f731c072da38a99356286333265ff4743405a5a673",
+  "pool_counts": {
+    "OPM_TM_only": 1042,
+    "OPM_AlphaTM_only": 1012,
+    "SP_ECO269_only": 1077,
+    "AB_OPM_TM_x_SP": 308,
+    "AB_OPM_TM_x_SP269": 118,
+    "PDB_Neither": 11667,
+    "Swiss_Neither": 43170,
+    "Disagree_OPMpos_Unineg": 486,
+    "Disagree_OPMneg_Unipos": 1344
+  },
+  "build_meta": {
+    "osf_url": "https://osf.io/8tbes/overview",
+    "osf_timestamp_utc": "2026-12-26T09:10:36Z",
+    "n_opm_pdb_ids_total": 8914,
+    "n_opm_tm_pdbs": 6477,
+    "n_opm_alpha_tm_pdbs": 6018,
+    "raw_tsv_sha256": "78dec560dc5c8bc7a9c0b28710127f44f92ec75f80c130946d7c1887a160010e",
+    "n_uniprot_pdb_linked": 36232,
+    "n_uniprot_opm_any": 4077,
+    "n_uniprot_opm_tm": 2897,
+    "n_uniprot_opm_alpha_tm": 2729,
+    "n_uniprot_opm_beta_tm": 177,
+    "n_uniprot_opm_monotopic_only": 989
+  }
+}
