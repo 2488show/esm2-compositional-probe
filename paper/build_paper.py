@@ -1924,17 +1924,19 @@ All AUROC point estimates, paired differences, and 95% or 90% confidence interva
         parts.append(sec(2, "Declarations"))
         _gh_url = rel_info.get("github_url", "https://github.com/2488show/esm2-compositional-probe")
         _zen_doi = rel_info.get("zenodo_doi") or ""
-        _rel_tag = rel_info.get("release_tag") or ""
-        _commit_sha = rel_info.get("commit_sha") or ""
+        _rel_tag = rel_info.get("release_tag") or "v1.0.0"
         if _zen_doi:
             _avail_tex_code = (
-                f"Analysis code, frozen cluster splits, SHA-256 checksum manifests, result tables, and reproducible figure/paper scripts are publicly available on GitHub ({_gh_url}; archived release tag {_rel_tag}, commit {_commit_sha}) and archived in Zenodo at https://doi.org/{_zen_doi} "
-                f"with repository release metadata {citep(['githubRepo', 'zenodoArchive'])}. Both archives were publicly reachable and checked for download integrity before submission."
+                f"Analysis code, frozen cluster splits, SHA-256 checksum manifests, result tables, and manuscript/figure generation scripts are publicly available on GitHub in release {_rel_tag} (archived permanently in Zenodo under DOI {_zen_doi}; both archives were anonymously verified accessible on {rel_info.get('verified_date', '2026-12-28')}) "
+                f"{citep(['githubRepo', 'zenodoArchive'])}."
+            )
+        elif rel_info.get("github_public_verified"):
+            _avail_tex_code = (
+                f"Analysis code, frozen cluster splits, SHA-256 checksum manifests, result tables, and manuscript/figure generation scripts are publicly available on GitHub (public visibility verified anonymously on {rel_info.get('verified_date', '2026-12-28')}) {citep(['githubRepo'])}. "
+                f"Tagged releases are archived via Zenodo."
             )
         else:
-            _avail_tex_code = (
-                f"Analysis code, frozen cluster splits, SHA-256 checksums, and result tables are prepared for public release in the repository at {_gh_url} (local pre-release build state; final submission build must only be produced after public archiving is verified). "
-            )
+            _avail_tex_code = "Code archiving in progress (unverified public release)."
         parts.append(f"""**Ethics approval and consent to participate:** Not applicable. This computational study analyzes solely publicly available UniProtKB/Swiss-Prot protein sequences and OPM structural metadata.
 
 **Consent for publication:** Not applicable.

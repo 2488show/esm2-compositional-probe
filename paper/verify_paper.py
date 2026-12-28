@@ -255,6 +255,7 @@ def main() -> None:
     assert "245" in md, "Expected matched ECO:0000269 count 245 in main manuscript!"
     assert "398" in md and "245" in md, "Both pre-registered 398 and realized 245 must be disclosed in main manuscript!"
     assert "bleed-tier" in md.lower(), "H1c bleed-tier endpoint status must be disclosed in main manuscript!"
+    assert "local pre-release build state" not in md and "Code archiving in progress" not in md, "Interim Availability text must not appear in release build!"
     for bad_osf in ("access-restricted", "not yet publicly", "public access pending"):
         assert bad_osf not in md.lower(), f"Outdated OSF/availability phrase present: {bad_osf}"
     body_before_refs = md.split("## References")[0]
