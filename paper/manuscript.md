@@ -234,7 +234,7 @@ Not applicable.
 
 ### Availability of data and materials
 
-Primary sequences and annotations come from UniProtKB/Swiss-Prot release 2026_04 (CC BY 4.0 [@uniprot2025]) and OPM [@lomize2012opm]. Both preregistrations are publicly accessible on OSF: OSF v1 ([@osfV1Prereg], 2026-12-25T14:24:20Z) and OSF v2 ([@osfV2Prereg], 2026-12-26T09:10:36Z). Analysis code, frozen cluster splits, SHA-256 checksum manifests, result tables, and manuscript/figure scripts are available on GitHub in release v1.0.2 and archived on Zenodo (DOI 10.5281/zenodo.25717750, which resolves to the latest version). Both archives were anonymously verified accessible on 2026-12-28 [@githubRepo; @zenodoArchive].
+Primary sequences and annotations come from UniProtKB/Swiss-Prot release 2026_04 (CC BY 4.0 [@uniprot2025]) and OPM [@lomize2012opm]. Both preregistrations are publicly accessible on OSF: OSF v1 ([@osfV1Prereg], 2026-12-25T14:24:20Z) and OSF v2 ([@osfV2Prereg], 2026-12-26T09:10:36Z). Analysis code, frozen cluster splits, SHA-256 checksum manifests, result tables, and manuscript/figure scripts are available on GitHub in release v1.0.3 and archived on Zenodo (DOI 10.5281/zenodo.25717750, which resolves to the latest version). Both archives were anonymously verified accessible on 2026-12-28 [@githubRepo; @zenodoArchive].
 
 ### Competing interests
 
