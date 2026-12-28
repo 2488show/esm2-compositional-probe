@@ -6,7 +6,7 @@ bibliography: refs.bib
 csl: vancouver.csl
 ---
 
-**Contents.** Notes S1–S6 (protocol provenance, deviations, baseline and LEACE specifications, cross-family replication, and OSF v2 checksums) are presented first, followed by Figures S1–S4; Tables S1–S19 (including the former main-text locality-gradient, LEACE, and evidence-hierarchy tables as Tables S15–S17, the complete 142-row enrichment table as Table S18, and the OSF-field traceability map (covering OSF v1 and OSF v2 fields plus v1 H1c and v2 meaningful-advantage items) as Table S19). All notes are grouped first (Note S1-S6), then figures (Figure S1-S4), then tables (Table S1-S19 in strict numeric order).
+**Contents.** Notes S1–S6 (protocol provenance, deviations, baseline and LEACE specifications, cross-family replication, and OSF v2 checksums) are presented first, followed by Figures S1–S4; Tables S1–S19 (including the former main-text locality-gradient, LEACE, and evidence-hierarchy tables as Tables S15–S17, the complete 142-row enrichment table as Table S18, and the OSF-field traceability map (covering OSF v1 and OSF v2 fields plus v1 H1c and v2 meaningful-advantage items) as Table S19). Notes S1–S6 are presented in order with Figures S1–S4 placed alongside their related discussions; Tables S1–S19 follow in strict numeric order.
 
 ## Note S1. Protocol Provenance, Deviations 1–7, and Cross-Device Parity
 
@@ -24,6 +24,8 @@ csl: vancouver.csl
 - **Primary TM × SP B3 cosine & 20-order greedy matching stability:** Full-set B3 cosine L8 (trainval n = 7,500: mean = 0.9617, >0.99 = 1.31%; test_AB n = 2,158: mean = 0.9586). 20-order random greedy caliper matching: AB vs Neither n = 443–446, A = 0.9818 ± 0.0006, B = 0.9756 ± 0.0014; AB vs B_only A = 0.8961 ± 0.0044; AB vs A_only B = 0.8617 ± 0.0042.
 - **Randomization & convergence:** Label-shuffled B6 (200 draws) averaged 0.5003 (A) and 0.5010 (B); Hewitt & Liang full-pipeline cluster label-shuffle B6 selectivity 0.4831 (A) and 0.4842 (B; mean permuted AUROCs 0.5003/0.5010). Separately, Table S7 locality perm200_selectivity rows come from `ext_step3_gradient.py` with sequence-level permutation of training labels at frozen alpha and max_iter=300 (no convergence check logged) scored on val_holdout; for CARBOHYD A the mean permuted AUROC was 0.5213 (SD 0.0297), an unresolved null-distribution anomaly flagged in Table S7 whose 0.4487 difference is treated as descriptive QC only. TM × SP full AB vs Neither MCC at frozen thresholds: A = 0.9049, B = 0.7757.
 
+![Fig. S1. Leakage and matching controls on TM × SP. a Nearest-neighbor identity strata (-s 7.5, qcov ≥ 0.5) AUROC with 95% CIs. b Full versus 50:50 matched AB (n = 462) AUROC for MAIN and B8 with a 0.945–1.00 zoom inset. c Split-scheme comparison across 30% and 40% clusters and random splits.](figures/fig2_leakage_controls.png)
+
 ## Note S3. LEACE Erasure Formulation and Extension Controls
 
 Closed-form **LEACE** [@belrose2023leace] constructs the minimal-distortion oblique projection $P$ zeroing the cross-covariance $\Sigma_{XZ}$ between layer-8 token representations $X \in \mathbb{R}^{1280}$ and binary residue labels $Z \in \{0,1\}$. Post-erasure cross-covariance norm equaled 0.0 for both TM (9,566 train / 7,164 val tokens) and SP (9,452 train / 7,072 val tokens). Dose scaling applies $X' = X + \alpha(P(X) - X)$ at layer 8 across $\alpha \in \{0, 0.5, 1.0, 1.5, 2.0\}$. Complete dose–response and random-direction null distributions appear in Table S8. **The canonical α=1.0 interval is the `erasure_summary.csv` interval reported in Table S16 and Fig. 3b error bars; the `erasure_dose_response.csv` interval in Table S8 (α=1.0 LEACE rows marked sens. CI) and Fig. 3a shaded bands is a sensitivity interval, not an independent bootstrap.** Point estimates are identical, but the intervals are NOT independent: they are sensitivity intervals drawn later/earlier in the same shared bootstrap RNG stream. Both outputs come from `ext_step4_erasure.py::summarize_erasure` with one shared np.random.default_rng(742) stream (seed = 742 = MAIN_SEED 42 + 700, n = 2,000 paired cluster-bootstrap draws) advancing through feature and method/dose loops in fixed order: features iterate in sorted order (SP then TM); within each feature, methods iterate in fixed order (LEACE first, then Rank-1): for each method, the dose loop over ALPHAS[1:] = [0.5, 1.0, 1.5, 2.0] consumes 4 draws and that method's summary α=1.0 endpoint draw immediately follows as the 5th bootstrap call of that method block (so the LEACE summary draw precedes all four Rank-1 dose draws; prior-feature draws also advance the stream). Consequently, within the same method block, the α=1.0 dose-loop row (2nd draw of the block) and the α=1.0 summary endpoint (5th draw of the block) receive distinct sequential Monte Carlo draws. Exact α=1.0 endpoint comparison (mean; canonical 95% CI vs sensitivity 95% CI): SP w_res mean -0.01010, canonical [-0.01627, -0.00363] vs sensitivity [-0.01658, -0.00399]; TM mean 0.00149, canonical [-0.00286, 0.00599] vs sensitivity [-0.00281, 0.00563]. Input files are `checkpoint_TM.csv` (SHA-256 `59e85c9c67a0aad77093668fb345c4c3d4b25668d4ca7a6d629fd5eed3705d20`) and `checkpoint_SP.csv` (SHA-256 `5ccd2645acbd9f880d719c1cd294221a4d586e69e737085da6358192a1364c8f`), script `ext_step4_erasure.py` (SHA-256 `756e6ed131d4072449fd1b0267bbe94943a02846e4a9ea50915095b2fe860a50`), and git archive commit `9101dee6e0244a51364d42eff07a968047d71501`. The original script recorded no run_id field in outputs, so ERASE-SENS-742-bca038d1004c is a deterministic post-hoc provenance locator computed from script hash + checkpoint hashes + seed 742 + draw order, not an original logged run ID. Complete locality-gradient confounding controls (span_frac, residue-level probes, online MDL, 5-seed stability, 5-fold CV) appear in Table S7.
@@ -37,10 +39,16 @@ Closed-form **LEACE** [@belrose2023leace] constructs the minimal-distortion obli
 - **Colab T4 fp16 -> fp32 safety fallback (`parity_t4_vs_mps_fp32.json`):** Running float16 on Tesla T4 triggered NaN/Inf overflow on unnormalized intermediate layers L12 and L18 (while L24 post-norm stayed finite); our automated gate immediately fell back to float32 (max_abs_diff = 2.980e-08 L0, 7.629e-06 L6, 6.104e-05 L12, 1.221e-04 L18, 2.291e-07 L24; min_cos >= 0.99999988 vs local M2 MPS fp32).
 - **Scope of FULL_REPLICATION, matched alpha grid & post-hoc 5-seed stability:** See Table S9 (E1–E4, bleed, cos(w_A, w_B) = 0.3283, exploratory ESM-2 expanded alpha grid). The pre-specified FULL_REPLICATION rule checks only E2 and E4 (confirming the audit findings, including 90.2% Probe A bleed). Under the matched expanded alpha grid ({0.01..10000}), ESM-2 (0.9357 TM, 0.8808 SP) outperforms ProtT5-XL (0.8990 TM, 0.8712 SP). **Post-hoc** 5-seed test_AB stability (not part of the pre-specified §5 decision rule): Probe A E3 0.9867–0.9873 (SD = 0.0003) / E1 0.8687–0.8897 (SD = 0.0076); Probe B E3 0.9775–0.9818 (SD = 0.0019) / E1 0.9059–0.9146 (SD = 0.0034). Direct GS-edit artifact AUROC on Neither alone was 0.5362/0.4800 (A) and 0.3300/0.3817 (B), confirming no positive GS-artifact inflation.
 
+![Fig. S2. ESM-2 robustness checks. a Model scaling from 8M to 650M on test_AB (y-axis from 0.94; 95% CIs from Table S5). b Layer profile at 650M (solid = test_AB, dashed = val_holdout). c L8 pooling alternatives and untuned MLP-128 (NT-70 = N-terminal 70-aa mean; CLS = class token, not selected).](figures/fig3_robustness_scaling_layers_poolings.png)
+
 ## Note S5. Additional Model Family (Ankh-base), SmallCNN, Residue Readout, and Failure Modes
 
 - **Ankh-base (`ElnaggarLab/ankh-base` @ d99cb6b9 [@elnaggar2023ankh]):** Loaded via `PreTrainedTokenizerFast` using `tokenizer.json` to prevent synthetic <unk> injection in transformers 5.24.1. Because unnormalized L36 hits 406,842 (> fp16 max 65,504), full extraction ran in float32 on Colab T4 (rel_diff <= 2.78e-6, min_cos >= 0.99999982 vs M2 MPS). Local Git commits froze prereg (2a1ca5b), tokenizer tests (cb5b6b0), and main.trainval-selected layers (d037540: A = L12/48, B = L24/48). Post-hoc 5-seed SD: A E3 = 0.0008 / E1 = 0.0039; B E3 = 0.0009 / E1 = 0.0088. Full metrics in Table S10.
 - **SmallCNN, Residue Readout, Cross-Direction LEACE, and Error Analysis:** All four post-hoc analyses targeted TM × SP with strict main.trainval fitting and zero tuning on test_AB (Tables S11–S13, Figure S4). On SmallCNN (3,065 params), deterministic seed-42 refit parity matched across runs (0.9894 / 0.9899 point estimates; distinct from the five-seed mean ± SD 0.9889 ± 0.0008 / 0.9897 ± 0.0005 reported in Table S11); C denotes `Conv1d` output channel width (C = 8 selected on trainval OOF AUROC over C ∈ {4, 8}, not a regularization parameter), and the archived `run_record.json` note string (parameter-matched from the pre-execution plan) is a legacy pre-run label retained unaltered in frozen metadata and superseded by Deviation #16 (see Note S6 and Table S19). Cross-direction LEACE in Table S12 applied full erasure dose α_erasure = 1.0 with cross-direction probe regularization α_reg = 100 or 1,000 (a100/a1000 grid keys). Residue-level L8 extraction verified exact 0.000e+00 truncation parity (38,095 TM / 31,576 SP tokens; cross-protein cos(w_mean, w_res_cross) = 0.2659 / 0.2506, distinct from within-protein AA-matched cos(w_mean, w_res_within) = 0.0268 / 0.0206). Sequence-level cross-direction LEACE drove post-erasure cross-covariance to <= 9.5e-15.
+
+![Fig. S3. Exploratory feature pairs. a MAIN AUROC with 95% CIs (blue circles; brown square marks transfer failure on Zn2+×TM), B8 hydropathy (dark diamonds), and inverted B8 1−B8 = 0.669 on Zn2+×TM (open cross, alongside raw B8 = 0.331). b Layer CV scans for TM, SP, and exploratory A-probe pairs.](figures/fig4_extra_feature_pairs.png)
+
+![Fig. S4. Biological error analysis on TM × SP (blue = True negative or TM probe FN; vermillion = False positive or SP probe FN). a SP-only Probe A FP versus TN KD distributions with 50% and 80% probability-mass KDE contours. b TM-only Probe B first-TM-start density (50 aa line is a coordinate reference, not TM span length). c Within-group AB false-negative rates (%) by topology and domain; Table S13's 36.41% instead denotes composition shares within error sets.](figures/fig_error_cases.png)
 
 ## Note S6. OSF v2 Track B Protocol, Checksums, and Extended Deviation Ledger (Nos. 8–16)
 
@@ -50,14 +58,6 @@ Closed-form **LEACE** [@belrose2023leace] constructs the minimal-distortion obli
 - **OSF v2 meaningful advantage evaluation (fields 72-49/72-51: Δ ≥ 0.02 and 95% CI lower > 0.005) and H1c bleed-tier omission:** The Δ ≥ 0.02 and 95% CI lower > 0.005 rule was omitted from main-text reporting in earlier drafts and is now evaluated directly from frozen `p2_background_tost.csv` columns delta_vs_SmallCNN, dCNN_ci95_lo, and dCNN_ci95_hi (presentation-only evaluation of archived estimates, no new model runs). On C1 (OPM TM vs PDB Neither) versus SmallCNN, the four PLM results are: ESM-2 α≤100: Δ=+0.0188 [95% CI +0.0085, +0.0304], Holm p=0.036, meaningful advantage=NOT MET; ESM-2 α=1,000: Δ=+0.0266 [95% CI +0.0164, +0.0380], Holm p=0.0, meaningful advantage=MET; ProtT5-XL: Δ=+0.0181 [95% CI +0.0071, +0.0301], Holm p=0.036, meaningful advantage=NOT MET; Ankh-base: Δ=+0.0135 [95% CI +0.0041, +0.0239], Holm p=0.203, meaningful advantage=NOT MET. Only 1 of 4 PLMs (expanded ESM-2 α = 1,000) meets the rule against SmallCNN; versus B8 on C1 all four PLMs meet it (Δ 0.0318–0.0449 with 95% CI lower bounds 0.0209–0.0334). Also recorded with the #6 addendum (Note S1), OSF v1 H1c's subset bleed-tier endpoint was not executed by `ext_step3_gradient.py` and is reported as missing rather than inferred.
 - **#15 (OPM-only label sourcing; PDBTM unused):** `scripts/prep_pdbtm_opm.py` implemented OPM pagination and bulk classification in execute_build (type_id / classtype_id filtering excluding monotopic entries and PDB-to-UniProt mapping), whereas for PDBTM it implemented only a single-entry XML reachability check (PDBTM REST API endpoint for entry 1u19.xml) in dry_run() and did not implement validated bulk membrane-type filtering or UniProt cross-reference mapping in execute_build. Executing OPM-only avoided unvalidated PDBTM-to-UniProt mapping before the 2026-12-26 OSF v2 benchmark window. This discrepancy with OSF v2's OPM/PDBTM wording is a code-level scope limitation documented post-results on 2026-12-28 (no contemporaneous justification claimed). Label/sample impact: 0 labels in the independent benchmark derive from PDBTM and the TM structural positive pools are 100% OPM-derived (e.g., C1 OPM TM n = 866 matched pairs; C3_OPP OPM TM pool with 928 matched pairs from 1,037 raw positives). The counterfactual effect of adding PDBTM (additional TM candidates, overlap with OPM, or changes in AUROC/TOST outcomes) was **not computed** and is unquantified because it would require building and evaluating a new independent cohort, outside this no-new-experiment revision's scope. Raw p-values are unchanged.
 - **#16 (SmallCNN non-parameter-matching):** OSF v2 described a parameter-matched small 1D-CNN, whereas executed SmallCNN has 3,065 parameters versus 1,281 for the ESM-2 linear probe (~2.39×, ~2.4×), and versus 1,025 ProtT5-XL (~2.99×) and 769 Ankh-base (~3.99×). SmallCNN was introduced post-hoc; C is the `Conv1d` output channel width (channels), not regularization, and hyperparameter selection maximized 5-fold `StratifiedGroupKFold` OOF AUROC on main.trainval (4,000 sequences per probe) over C ∈ {4, 8} and weight_decay ∈ {1e-4, 1e-3, 1e-2} (fold seeds 42–46, selection seed rule 42 + fold_index, first in grid order on exact ties). C = 4 (1,533 parameters, closer to 1,281) was in the grid, but C = 8 (3,065 parameters, weight_decay = 1e-3, OOF AUROC 0.9794 A / 0.9693 B) won on trainval OOF AUROC and was retained to avoid tuning on test_AB. MCC-optimal OOF thresholds were frozen before test evaluation and final models refit on full main.trainval with seed 42; seeds 0–4 were used only for stability assessment under the frozen configuration, never for hyperparameter selection. Non-parameter-matching implication: SmallCNN comparisons cannot isolate pretraining from model capacity alone, and SmallCNN comparisons are confirmatory only within the pre-specified P2 TOST equivalence scope (gated on C2 by TOST δ = 0.01 and the n≥400 precision rule), appear in the frozen OSF v2 P1/P2 Holm columns p_vs_SmallCNN_holm (file-pooled m = 12 in P1 and m = 44 in P2, reported alongside raw p_vs_SmallCNN per Deviation #14), and are exploratory and unadjusted outside those scopes (e.g., P3 bleed, P4 contrasts, and post-hoc TM × SP SmallCNN comparisons). Archived `results/stage10_small_cnn/run_record.json` field note still contains the pre-execution plan label Post-hoc parameter-matched supervised one-hot 1D-CNN baseline...; this note string is legacy pre-run metadata retained unaltered in the frozen JSON and superseded by the Deviation #16 disclosure in this manuscript and Note S6 (so a reader inspecting the repository JSON finds the discrepancy explained). Table S19 maps #14–#16 to OSF v2 fields, manuscript statements, and executed scripts; Table S19 additionally maps the OSF v1 BH-FDR and H1c sub-endpoint omissions and the OSF v2 meaningful-advantage evaluation; complete cohort results appear in Table S14.
-
-![Fig. S1. Primary TM × SP leakage and confounder controls: doubly-filtered nearest-neighbor strata using MMseqs2 (-s 7.5, query coverage ≥ 0.5; panel a), full held-out AB vs optimal 1:1 50/50 length-matched subset (n = 462 pairs; panel b comparing MAIN and B8 with a zoomed inset covering 0.945–1.00; length-only B1 omitted from panel b to keep the high-AUROC range legible), and split-scheme comparison (panel c).](figures/fig2_leakage_controls.png)
-
-![Fig. S2. Exploratory ESM-2 model scaling across 8M–650M parameters (8M exceeds 650M on TM; panel a, y-axis shown from 0.94; error bars are 95% CIs from model_sizes.csv matching Table S5), 650M layer profile (panel b), and Layer-8 pooling alternatives with an untuned MLP-128 reference (panel c; NT-70 denotes N-terminal 70-aa mean pooling from n_term_70, and CLS denotes the class-token readout cls, which is not selected for the primary mean-pooled probes).](figures/fig3_robustness_scaling_layers_poolings.png)
-
-![Fig. S3. Exploratory B8 hydropathy comparison across feature pairs (panel a: blue circles = MAIN passing rows with 95% CI, brown squares = MAIN on the transfer-fail row, dark diamonds = original B8 hydropathy AUROC; for Zn(2+)-binding TM only, the open cross and callout additionally mark the inverted B8 value 1−B8 = 0.669 alongside the raw B8 diamond 0.331, matching Table S6) and 5-fold cluster-grouped CV depth ordering across primary TM/SP and exploratory A-probe scans (panel b).](figures/fig4_extra_feature_pairs.png)
-
-![Fig. S4. Post-hoc biological error analysis on TM × SP (ESM-2 layer-8 probes; enrichment statistics in Tables S13 and S18). Okabe-Ito blue marks True Negatives / TM probe FN and vermillion marks False Positives / SP probe FN, with redundant line-style and hatch cues. a SP-only Probe A false-positive hydrophobicity scatter with solid (TN) and dashed (FP) 2D KDE contours drawn at true 50% and 80% highest-density probability-mass levels (panel a; KD cutoff 1.6 dotted). b TM-only Probe B false-positive first-TM-start density curves; the vertical line at 50 aa is a position reference on the first-TM start coordinate, not the Table S13 TM-length/annotation signal-anchor proxy (panel b). c Within-group ESM-2 false-negative rates (%) on AB proteins by topology (TM = 1, n = 1,313 vs TM ≥ 2, n = 345) and taxonomic domain (Euk n = 1,308, Bact n = 137, Arch n = 17, Vir n = 196; sums = 1,658), with every bar labeled (panel c). Note Table S13's 36.41% vs 18.73% reports composition shares within FN/non-FN sets, whereas panel c plots within-group rates (e.g., SP probe FN 9.44% vs 20.58% for TM = 1 vs TM ≥ 2).](figures/fig_error_cases.png)
 
 **Table S1.** Complete TM × SP baseline panel on matched val_holdout (500 vs 500, prev.=0.50) and the held-out test_AB cohort (1,658 AB vs 500 Neither, prev.=0.768; held out from fitting/threshold selection but subsequently reused for post-hoc extensions, OSF v2 field 72-46; frozen layer 8; 2,000 cluster-bootstrap draws). In scikit-learn 1.10.0, alpha multiplies the L2 penalty (larger = stronger regularization). Rows below the midrule additionally give exact 95% CIs for primary ESM-2 opposing and matched excision comparisons and every ESM-2/B8/B2 point plotted in Fig. 1b and Fig. 1c so figure values can be verified verbatim; '—' marks AUPRC/TPR/alpha fields not archived in those summary files. For the Exc. both arm, symmetric-edited B2 uses the symmetric Both-GS-edited Neither negative group (0.5798 TM, 0.5875 SP), while untouched ESM-2 uses Neither_final_neg; opposing arms use B_only_val (Probe A) or A_only_val (Probe B) negatives.
 
@@ -685,13 +685,13 @@ Closed-form **LEACE** [@belrose2023leace] constructs the minimal-distortion obli
 
 | Cohort | Feature | Test | n_err | n_ok | Err stat | Ok stat | Effect | Unit | p |
 | --- | --- | --- | ---: | ---: | ---: | ---: | --- | --- |
-| B only ProbeA FP ESM2 | length | MannWhitneyU | 236 | 264 | 240.5 | 216 | +24.5000 | median diff | 3.39 × 10⁻¹ |
-| B only ProbeA FP ESM2 | kd19 max | MannWhitneyU | 236 | 264 | 1.879 | 1.774 | +0.1053 | median diff | 1.01 × 10⁻⁴ |
-| B only ProbeA FP ESM2 | rel pos max w19 | MannWhitneyU | 236 | 264 | 0.0234 | 0.0222 | +0.0012 | median diff | 3.36 × 10⁻¹ |
-| B only ProbeA FP ESM2 | nt30 mean kd | MannWhitneyU | 236 | 264 | 0.8733 | 0.7867 | +0.0867 | median diff | 5.42 × 10⁻³ |
-| B only ProbeA FP ESM2 | nt35 max hcore9 | MannWhitneyU | 236 | 264 | 2.933 | 2.806 | +0.1278 | median diff | 1.55 × 10⁻² |
-| B only ProbeA FP ESM2 | nt50 minus rest kd | MannWhitneyU | 236 | 264 | 0.7173 | 0.743 | -0.0257 | median diff | 6.09 × 10⁻¹ |
-| B only ProbeA FP ESM2 | sp len | MannWhitneyU | 235 | 261 | 22 | 22 | +0.0000 | median diff | 8.50 × 10⁻¹ |
+| B only ProbeA FP ESM2 | length | Mann-Whitney U | 236 | 264 | 240.5 | 216 | +24.5000 | median diff | 3.39 × 10⁻¹ |
+| B only ProbeA FP ESM2 | kd19 max | Mann-Whitney U | 236 | 264 | 1.879 | 1.774 | +0.1053 | median diff | 1.01 × 10⁻⁴ |
+| B only ProbeA FP ESM2 | rel pos max w19 | Mann-Whitney U | 236 | 264 | 0.0234 | 0.0222 | +0.0012 | median diff | 3.36 × 10⁻¹ |
+| B only ProbeA FP ESM2 | nt30 mean kd | Mann-Whitney U | 236 | 264 | 0.8733 | 0.7867 | +0.0867 | median diff | 5.42 × 10⁻³ |
+| B only ProbeA FP ESM2 | nt35 max hcore9 | Mann-Whitney U | 236 | 264 | 2.933 | 2.806 | +0.1278 | median diff | 1.55 × 10⁻² |
+| B only ProbeA FP ESM2 | nt50 minus rest kd | Mann-Whitney U | 236 | 264 | 0.7173 | 0.743 | -0.0257 | median diff | 6.09 × 10⁻¹ |
+| B only ProbeA FP ESM2 | sp len | Mann-Whitney U | 235 | 261 | 22 | 22 | +0.0000 | median diff | 8.50 × 10⁻¹ |
 | B only ProbeA FP ESM2 | domain Eukaryota | Fisher exact | 236 | 264 | 76.27 | 59.09 | +2.2253 | odds ratio | 5.75 × 10⁻⁵ |
 | B only ProbeA FP ESM2 | domain Bacteria | Fisher exact | 236 | 264 | 19.49 | 37.12 | +0.4101 | odds ratio | 1.31 × 10⁻⁵ |
 | B only ProbeA FP ESM2 | domain Archaea | Fisher exact | 236 | 264 | 1.69 | 1.52 | +1.1207 | odds ratio | 1.00 × 10⁰ |
@@ -700,13 +700,13 @@ Closed-form **LEACE** [@belrose2023leace] constructs the minimal-distortion obli
 | B only ProbeA FP ESM2 | loc Other | Fisher exact | 236 | 264 | 5.93 | 6.06 | +0.9775 | odds ratio | 1.00 × 10⁰ |
 | B only ProbeA FP ESM2 | loc Secreted / Extracellular | Fisher exact | 236 | 264 | 58.9 | 59.09 | +0.9921 | odds ratio | 1.00 × 10⁰ |
 | B only ProbeA FP ESM2 | loc Unannotated | Fisher exact | 236 | 264 | 18.22 | 18.94 | +0.9536 | odds ratio | 9.08 × 10⁻¹ |
-| B only ProbeA FP ProtT5 | length | MannWhitneyU | 451 | 49 | 226 | 255 | -29.0000 | median diff | 2.56 × 10⁻¹ |
-| B only ProbeA FP ProtT5 | kd19 max | MannWhitneyU | 451 | 49 | 1.853 | 1.468 | +0.3842 | median diff | 6.39 × 10⁻⁸ |
-| B only ProbeA FP ProtT5 | rel pos max w19 | MannWhitneyU | 451 | 49 | 0.0234 | 0.0168 | +0.0067 | median diff | 6.92 × 10⁻¹ |
-| B only ProbeA FP ProtT5 | nt30 mean kd | MannWhitneyU | 451 | 49 | 0.85 | 0.5167 | +0.3333 | median diff | 1.50 × 10⁻⁵ |
-| B only ProbeA FP ProtT5 | nt35 max hcore9 | MannWhitneyU | 451 | 49 | 2.922 | 2.344 | +0.5778 | median diff | 1.54 × 10⁻⁹ |
-| B only ProbeA FP ProtT5 | nt50 minus rest kd | MannWhitneyU | 451 | 49 | 0.7462 | 0.4527 | +0.2936 | median diff | 1.24 × 10⁻³ |
-| B only ProbeA FP ProtT5 | sp len | MannWhitneyU | 450 | 46 | 22 | 22.5 | -0.5000 | median diff | 7.22 × 10⁻¹ |
+| B only ProbeA FP ProtT5 | length | Mann-Whitney U | 451 | 49 | 226 | 255 | -29.0000 | median diff | 2.56 × 10⁻¹ |
+| B only ProbeA FP ProtT5 | kd19 max | Mann-Whitney U | 451 | 49 | 1.853 | 1.468 | +0.3842 | median diff | 6.39 × 10⁻⁸ |
+| B only ProbeA FP ProtT5 | rel pos max w19 | Mann-Whitney U | 451 | 49 | 0.0234 | 0.0168 | +0.0067 | median diff | 6.92 × 10⁻¹ |
+| B only ProbeA FP ProtT5 | nt30 mean kd | Mann-Whitney U | 451 | 49 | 0.85 | 0.5167 | +0.3333 | median diff | 1.50 × 10⁻⁵ |
+| B only ProbeA FP ProtT5 | nt35 max hcore9 | Mann-Whitney U | 451 | 49 | 2.922 | 2.344 | +0.5778 | median diff | 1.54 × 10⁻⁹ |
+| B only ProbeA FP ProtT5 | nt50 minus rest kd | Mann-Whitney U | 451 | 49 | 0.7462 | 0.4527 | +0.2936 | median diff | 1.24 × 10⁻³ |
+| B only ProbeA FP ProtT5 | sp len | Mann-Whitney U | 450 | 46 | 22 | 22.5 | -0.5000 | median diff | 7.22 × 10⁻¹ |
 | B only ProbeA FP ProtT5 | domain Eukaryota | Fisher exact | 451 | 49 | 68.07 | 59.18 | +1.4703 | odds ratio | 2.62 × 10⁻¹ |
 | B only ProbeA FP ProtT5 | domain Bacteria | Fisher exact | 451 | 49 | 27.94 | 36.73 | +0.6677 | odds ratio | 2.44 × 10⁻¹ |
 | B only ProbeA FP ProtT5 | domain Archaea | Fisher exact | 451 | 49 | 1.33 | 4.08 | +0.3169 | odds ratio | 1.80 × 10⁻¹ |
@@ -715,14 +715,14 @@ Closed-form **LEACE** [@belrose2023leace] constructs the minimal-distortion obli
 | B only ProbeA FP ProtT5 | loc Other | Fisher exact | 451 | 49 | 5.54 | 10.2 | +0.5164 | odds ratio | 2.00 × 10⁻¹ |
 | B only ProbeA FP ProtT5 | loc Secreted / Extracellular | Fisher exact | 451 | 49 | 60.53 | 44.9 | +1.8823 | odds ratio | 4.60 × 10⁻² |
 | B only ProbeA FP ProtT5 | loc Unannotated | Fisher exact | 451 | 49 | 16.41 | 38.78 | +0.3099 | odds ratio | 4.06 × 10⁻⁴ |
-| A only ProbeB FP ESM2 | length | MannWhitneyU | 125 | 375 | 333 | 283 | +50.0000 | median diff | 2.20 × 10⁻¹ |
-| A only ProbeB FP ESM2 | kd19 max | MannWhitneyU | 125 | 375 | 2.421 | 2.453 | -0.0316 | median diff | 4.98 × 10⁻¹ |
-| A only ProbeB FP ESM2 | rel pos max w19 | MannWhitneyU | 125 | 375 | 0.1417 | 0.4978 | -0.3561 | median diff | 1.69 × 10⁻¹² |
-| A only ProbeB FP ESM2 | nt30 mean kd | MannWhitneyU | 125 | 375 | 0.7633 | 0.1167 | +0.6467 | median diff | 5.28 × 10⁻⁷ |
-| A only ProbeB FP ESM2 | nt35 max hcore9 | MannWhitneyU | 125 | 375 | 2.678 | 1.822 | +0.8556 | median diff | 8.07 × 10⁻⁸ |
-| A only ProbeB FP ESM2 | nt50 minus rest kd | MannWhitneyU | 125 | 375 | 0.4979 | -0.0882 | +0.5861 | median diff | 2.28 × 10⁻¹⁰ |
-| A only ProbeB FP ESM2 | n tm | MannWhitneyU | 125 | 375 | 1 | 3 | -2.0000 | median diff | 4.71 × 10⁻⁶ |
-| A only ProbeB FP ESM2 | first tm start | MannWhitneyU | 125 | 375 | 13 | 34 | -21.0000 | median diff | 2.50 × 10⁻⁸ |
+| A only ProbeB FP ESM2 | length | Mann-Whitney U | 125 | 375 | 333 | 283 | +50.0000 | median diff | 2.20 × 10⁻¹ |
+| A only ProbeB FP ESM2 | kd19 max | Mann-Whitney U | 125 | 375 | 2.421 | 2.453 | -0.0316 | median diff | 4.98 × 10⁻¹ |
+| A only ProbeB FP ESM2 | rel pos max w19 | Mann-Whitney U | 125 | 375 | 0.1417 | 0.4978 | -0.3561 | median diff | 1.69 × 10⁻¹² |
+| A only ProbeB FP ESM2 | nt30 mean kd | Mann-Whitney U | 125 | 375 | 0.7633 | 0.1167 | +0.6467 | median diff | 5.28 × 10⁻⁷ |
+| A only ProbeB FP ESM2 | nt35 max hcore9 | Mann-Whitney U | 125 | 375 | 2.678 | 1.822 | +0.8556 | median diff | 8.07 × 10⁻⁸ |
+| A only ProbeB FP ESM2 | nt50 minus rest kd | Mann-Whitney U | 125 | 375 | 0.4979 | -0.0882 | +0.5861 | median diff | 2.28 × 10⁻¹⁰ |
+| A only ProbeB FP ESM2 | n tm | Mann-Whitney U | 125 | 375 | 1 | 3 | -2.0000 | median diff | 4.71 × 10⁻⁶ |
+| A only ProbeB FP ESM2 | first tm start | Mann-Whitney U | 125 | 375 | 13 | 34 | -21.0000 | median diff | 2.50 × 10⁻⁸ |
 | A only ProbeB FP ESM2 | is type2 sa proxy (TM<=50aa or note) | Fisher exact | 125 | 375 | 88 | 63.73 | +4.1729 | odds ratio | 8.60 × 10⁻⁸ |
 | A only ProbeB FP ESM2 | tm sa note explicit | Fisher exact | 125 | 375 | 16.8 | 0.8 | +25.0385 | odds ratio | 5.91 × 10⁻¹¹ |
 | A only ProbeB FP ESM2 | is multi pass (n tm>=2) | Fisher exact | 125 | 375 | 46.4 | 72.8 | +0.3234 | odds ratio | 1.25 × 10⁻⁷ |
@@ -733,14 +733,14 @@ Closed-form **LEACE** [@belrose2023leace] constructs the minimal-distortion obli
 | A only ProbeB FP ESM2 | loc ER / Golgi / Endomembrane | Fisher exact | 125 | 375 | 21.6 | 14.93 | +1.5694 | odds ratio | 9.56 × 10⁻² |
 | A only ProbeB FP ESM2 | loc Membrane / Cell membrane | Fisher exact | 125 | 375 | 68.8 | 75.47 | +0.7169 | odds ratio | 1.59 × 10⁻¹ |
 | A only ProbeB FP ESM2 | loc Mitochondrion / Plastid | Fisher exact | 125 | 375 | 7.2 | 9.33 | +0.7537 | odds ratio | 5.85 × 10⁻¹ |
-| A only ProbeB FP ProtT5 | length | MannWhitneyU | 104 | 396 | 333 | 289 | +44.0000 | median diff | 1.99 × 10⁻¹ |
-| A only ProbeB FP ProtT5 | kd19 max | MannWhitneyU | 104 | 396 | 2.432 | 2.453 | -0.0211 | median diff | 8.92 × 10⁻¹ |
-| A only ProbeB FP ProtT5 | rel pos max w19 | MannWhitneyU | 104 | 396 | 0.0955 | 0.4858 | -0.3904 | median diff | 3.47 × 10⁻¹³ |
-| A only ProbeB FP ProtT5 | nt30 mean kd | MannWhitneyU | 104 | 396 | 0.8717 | 0.1333 | +0.7383 | median diff | 3.25 × 10⁻⁶ |
-| A only ProbeB FP ProtT5 | nt35 max hcore9 | MannWhitneyU | 104 | 396 | 2.789 | 1.778 | +1.0111 | median diff | 1.56 × 10⁻⁹ |
-| A only ProbeB FP ProtT5 | nt50 minus rest kd | MannWhitneyU | 104 | 396 | 0.6387 | -0.0482 | +0.6869 | median diff | 3.19 × 10⁻¹¹ |
-| A only ProbeB FP ProtT5 | n tm | MannWhitneyU | 104 | 396 | 1 | 4 | -3.0000 | median diff | 3.49 × 10⁻¹⁶ |
-| A only ProbeB FP ProtT5 | first tm start | MannWhitneyU | 104 | 396 | 12 | 33.5 | -21.5000 | median diff | 3.91 × 10⁻⁸ |
+| A only ProbeB FP ProtT5 | length | Mann-Whitney U | 104 | 396 | 333 | 289 | +44.0000 | median diff | 1.99 × 10⁻¹ |
+| A only ProbeB FP ProtT5 | kd19 max | Mann-Whitney U | 104 | 396 | 2.432 | 2.453 | -0.0211 | median diff | 8.92 × 10⁻¹ |
+| A only ProbeB FP ProtT5 | rel pos max w19 | Mann-Whitney U | 104 | 396 | 0.0955 | 0.4858 | -0.3904 | median diff | 3.47 × 10⁻¹³ |
+| A only ProbeB FP ProtT5 | nt30 mean kd | Mann-Whitney U | 104 | 396 | 0.8717 | 0.1333 | +0.7383 | median diff | 3.25 × 10⁻⁶ |
+| A only ProbeB FP ProtT5 | nt35 max hcore9 | Mann-Whitney U | 104 | 396 | 2.789 | 1.778 | +1.0111 | median diff | 1.56 × 10⁻⁹ |
+| A only ProbeB FP ProtT5 | nt50 minus rest kd | Mann-Whitney U | 104 | 396 | 0.6387 | -0.0482 | +0.6869 | median diff | 3.19 × 10⁻¹¹ |
+| A only ProbeB FP ProtT5 | n tm | Mann-Whitney U | 104 | 396 | 1 | 4 | -3.0000 | median diff | 3.49 × 10⁻¹⁶ |
+| A only ProbeB FP ProtT5 | first tm start | Mann-Whitney U | 104 | 396 | 12 | 33.5 | -21.5000 | median diff | 3.91 × 10⁻⁸ |
 | A only ProbeB FP ProtT5 | is type2 sa proxy (TM<=50aa or note) | Fisher exact | 104 | 396 | 86.54 | 65.4 | +3.4004 | odds ratio | 1.36 × 10⁻⁵ |
 | A only ProbeB FP ProtT5 | tm sa note explicit | Fisher exact | 104 | 396 | 18.27 | 1.26 | +17.4800 | odds ratio | 4.58 × 10⁻¹⁰ |
 | A only ProbeB FP ProtT5 | is multi pass (n tm>=2) | Fisher exact | 104 | 396 | 36.54 | 73.99 | +0.2024 | odds ratio | 3.22 × 10⁻¹² |
@@ -751,76 +751,76 @@ Closed-form **LEACE** [@belrose2023leace] constructs the minimal-distortion obli
 | A only ProbeB FP ProtT5 | loc ER / Golgi / Endomembrane | Fisher exact | 104 | 396 | 23.08 | 14.9 | +1.7136 | odds ratio | 5.41 × 10⁻² |
 | A only ProbeB FP ProtT5 | loc Membrane / Cell membrane | Fisher exact | 104 | 396 | 68.27 | 75.25 | +0.7075 | odds ratio | 1.68 × 10⁻¹ |
 | A only ProbeB FP ProtT5 | loc Mitochondrion / Plastid | Fisher exact | 104 | 396 | 4.81 | 9.85 | +0.4623 | odds ratio | 1.22 × 10⁻¹ |
-| AB ProbeA FN ESM2 | length | MannWhitneyU | 58 | 1600 | 500 | 423.5 | +76.5000 | median diff | 3.50 × 10⁻¹ |
-| AB ProbeA FN ESM2 | kd19 max | MannWhitneyU | 58 | 1600 | 1.9 | 2.526 | -0.6263 | median diff | 7.05 × 10⁻⁹ |
-| AB ProbeA FN ESM2 | rel pos max w19 | MannWhitneyU | 58 | 1600 | 0.3442 | 0.773 | -0.4287 | median diff | 5.90 × 10⁻³ |
-| AB ProbeA FN ESM2 | nt30 mean kd | MannWhitneyU | 58 | 1600 | 0.66 | 0.8167 | -0.1567 | median diff | 5.59 × 10⁻³ |
-| AB ProbeA FN ESM2 | nt35 max hcore9 | MannWhitneyU | 58 | 1600 | 2.617 | 2.811 | -0.1944 | median diff | 1.68 × 10⁻³ |
-| AB ProbeA FN ESM2 | nt50 minus rest kd | MannWhitneyU | 58 | 1600 | 0.5577 | 0.5403 | +0.0174 | median diff | 5.96 × 10⁻¹ |
-| AB ProbeA FN ESM2 | n tm | MannWhitneyU | 58 | 1600 | 1 | 1 | +0.0000 | median diff | 1.32 × 10⁻¹ |
-| AB ProbeA FN ESM2 | first tm start | MannWhitneyU | 58 | 1600 | 324 | 248.5 | +75.5000 | median diff | 3.19 × 10⁻¹ |
+| AB ProbeA FN ESM2 | length | Mann-Whitney U | 58 | 1600 | 500 | 423.5 | +76.5000 | median diff | 3.50 × 10⁻¹ |
+| AB ProbeA FN ESM2 | kd19 max | Mann-Whitney U | 58 | 1600 | 1.9 | 2.526 | -0.6263 | median diff | 7.05 × 10⁻⁹ |
+| AB ProbeA FN ESM2 | rel pos max w19 | Mann-Whitney U | 58 | 1600 | 0.3442 | 0.773 | -0.4287 | median diff | 5.90 × 10⁻³ |
+| AB ProbeA FN ESM2 | nt30 mean kd | Mann-Whitney U | 58 | 1600 | 0.66 | 0.8167 | -0.1567 | median diff | 5.59 × 10⁻³ |
+| AB ProbeA FN ESM2 | nt35 max hcore9 | Mann-Whitney U | 58 | 1600 | 2.617 | 2.811 | -0.1944 | median diff | 1.68 × 10⁻³ |
+| AB ProbeA FN ESM2 | nt50 minus rest kd | Mann-Whitney U | 58 | 1600 | 0.5577 | 0.5403 | +0.0174 | median diff | 5.96 × 10⁻¹ |
+| AB ProbeA FN ESM2 | n tm | Mann-Whitney U | 58 | 1600 | 1 | 1 | +0.0000 | median diff | 1.32 × 10⁻¹ |
+| AB ProbeA FN ESM2 | first tm start | Mann-Whitney U | 58 | 1600 | 324 | 248.5 | +75.5000 | median diff | 3.19 × 10⁻¹ |
 | AB ProbeA FN ESM2 | is type2 sa proxy (TM<=50aa or note) | Fisher exact | 58 | 1600 | 0 | 0.19 | +0.0000 | odds ratio | 1.00 × 10⁰ |
 | AB ProbeA FN ESM2 | tm sa note explicit | Fisher exact | 58 | 1600 | 0 | 0 | +nan | odds ratio | 1.00 × 10⁰ |
 | AB ProbeA FN ESM2 | is multi pass (n tm>=2) | Fisher exact | 58 | 1600 | 27.59 | 20.56 | +1.4717 | odds ratio | 1.91 × 10⁻¹ |
 | AB ProbeA FN ESM2 | is single pass (n tm 1) | Fisher exact | 58 | 1600 | 72.41 | 79.44 | +0.6795 | odds ratio | 1.91 × 10⁻¹ |
-| AB ProbeA FN ESM2 | sp len | MannWhitneyU | 58 | 1587 | 23 | 22 | +1.0000 | median diff | 3.74 × 10⁻¹ |
+| AB ProbeA FN ESM2 | sp len | Mann-Whitney U | 58 | 1587 | 23 | 22 | +1.0000 | median diff | 3.74 × 10⁻¹ |
 | AB ProbeA FN ESM2 | domain Eukaryota | Fisher exact | 58 | 1600 | 63.79 | 79.44 | +0.4561 | odds ratio | 7.85 × 10⁻³ |
 | AB ProbeA FN ESM2 | domain Bacteria | Fisher exact | 58 | 1600 | 29.31 | 7.5 | +5.1138 | odds ratio | 1.55 × 10⁻⁶ |
 | AB ProbeA FN ESM2 | domain Archaea | Fisher exact | 58 | 1600 | 5.17 | 0.88 | +6.1792 | odds ratio | 1.95 × 10⁻² |
 | AB ProbeA FN ESM2 | loc ER / Golgi / Endomembrane | Fisher exact | 58 | 1600 | 6.9 | 21.25 | +0.2745 | odds ratio | 7.41 × 10⁻³ |
 | AB ProbeA FN ESM2 | loc Membrane / Cell membrane | Fisher exact | 58 | 1600 | 77.59 | 69.12 | +1.5461 | odds ratio | 1.93 × 10⁻¹ |
 | AB ProbeA FN ESM2 | loc Secreted / Extracellular | Fisher exact | 58 | 1600 | 13.79 | 9.31 | +1.5581 | odds ratio | 2.51 × 10⁻¹ |
-| AB ProbeB FN ESM2 | length | MannWhitneyU | 195 | 1463 | 359 | 429 | -70.0000 | median diff | 2.12 × 10⁻⁴ |
-| AB ProbeB FN ESM2 | kd19 max | MannWhitneyU | 195 | 1463 | 2.474 | 2.526 | -0.0526 | median diff | 1.49 × 10⁻¹ |
-| AB ProbeB FN ESM2 | rel pos max w19 | MannWhitneyU | 195 | 1463 | 0.396 | 0.8006 | -0.4046 | median diff | 8.81 × 10⁻²⁰ |
-| AB ProbeB FN ESM2 | nt30 mean kd | MannWhitneyU | 195 | 1463 | 0.83 | 0.81 | +0.0200 | median diff | 8.36 × 10⁻¹ |
-| AB ProbeB FN ESM2 | nt35 max hcore9 | MannWhitneyU | 195 | 1463 | 2.667 | 2.811 | -0.1444 | median diff | 4.29 × 10⁻³ |
-| AB ProbeB FN ESM2 | nt50 minus rest kd | MannWhitneyU | 195 | 1463 | 0.3907 | 0.5532 | -0.1624 | median diff | 4.46 × 10⁻⁵ |
-| AB ProbeB FN ESM2 | n tm | MannWhitneyU | 195 | 1463 | 1 | 1 | +0.0000 | median diff | 4.62 × 10⁻⁷ |
-| AB ProbeB FN ESM2 | first tm start | MannWhitneyU | 195 | 1463 | 75 | 274 | -199.0000 | median diff | 4.47 × 10⁻⁴⁰ |
+| AB ProbeB FN ESM2 | length | Mann-Whitney U | 195 | 1463 | 359 | 429 | -70.0000 | median diff | 2.12 × 10⁻⁴ |
+| AB ProbeB FN ESM2 | kd19 max | Mann-Whitney U | 195 | 1463 | 2.474 | 2.526 | -0.0526 | median diff | 1.49 × 10⁻¹ |
+| AB ProbeB FN ESM2 | rel pos max w19 | Mann-Whitney U | 195 | 1463 | 0.396 | 0.8006 | -0.4046 | median diff | 8.81 × 10⁻²⁰ |
+| AB ProbeB FN ESM2 | nt30 mean kd | Mann-Whitney U | 195 | 1463 | 0.83 | 0.81 | +0.0200 | median diff | 8.36 × 10⁻¹ |
+| AB ProbeB FN ESM2 | nt35 max hcore9 | Mann-Whitney U | 195 | 1463 | 2.667 | 2.811 | -0.1444 | median diff | 4.29 × 10⁻³ |
+| AB ProbeB FN ESM2 | nt50 minus rest kd | Mann-Whitney U | 195 | 1463 | 0.3907 | 0.5532 | -0.1624 | median diff | 4.46 × 10⁻⁵ |
+| AB ProbeB FN ESM2 | n tm | Mann-Whitney U | 195 | 1463 | 1 | 1 | +0.0000 | median diff | 4.62 × 10⁻⁷ |
+| AB ProbeB FN ESM2 | first tm start | Mann-Whitney U | 195 | 1463 | 75 | 274 | -199.0000 | median diff | 4.47 × 10⁻⁴⁰ |
 | AB ProbeB FN ESM2 | is type2 sa proxy (TM<=50aa or note) | Fisher exact | 195 | 1463 | 1.03 | 0.07 | +15.1503 | odds ratio | 3.81 × 10⁻² |
 | AB ProbeB FN ESM2 | tm sa note explicit | Fisher exact | 195 | 1463 | 0 | 0 | +nan | odds ratio | 1.00 × 10⁰ |
 | AB ProbeB FN ESM2 | is multi pass (n tm>=2) | Fisher exact | 195 | 1463 | 36.41 | 18.73 | +2.4847 | odds ratio | 9.04 × 10⁻⁸ |
 | AB ProbeB FN ESM2 | is single pass (n tm 1) | Fisher exact | 195 | 1463 | 63.59 | 81.27 | +0.4025 | odds ratio | 9.04 × 10⁻⁸ |
-| AB ProbeB FN ESM2 | sp len | MannWhitneyU | 188 | 1457 | 23 | 22 | +1.0000 | median diff | 1.43 × 10⁻² |
+| AB ProbeB FN ESM2 | sp len | Mann-Whitney U | 188 | 1457 | 23 | 22 | +1.0000 | median diff | 1.43 × 10⁻² |
 | AB ProbeB FN ESM2 | domain Eukaryota | Fisher exact | 195 | 1463 | 66.67 | 80.52 | +0.4839 | odds ratio | 2.25 × 10⁻⁵ |
 | AB ProbeB FN ESM2 | domain Bacteria | Fisher exact | 195 | 1463 | 22.56 | 6.36 | +4.2925 | odds ratio | 1.99 × 10⁻¹¹ |
 | AB ProbeB FN ESM2 | domain Archaea | Fisher exact | 195 | 1463 | 1.03 | 1.03 | +1.0003 | odds ratio | 1.00 × 10⁰ |
 | AB ProbeB FN ESM2 | loc ER / Golgi / Endomembrane | Fisher exact | 195 | 1463 | 14.36 | 21.6 | +0.6086 | odds ratio | 1.87 × 10⁻² |
 | AB ProbeB FN ESM2 | loc Membrane / Cell membrane | Fisher exact | 195 | 1463 | 83.08 | 67.6 | +2.3528 | odds ratio | 4.76 × 10⁻⁶ |
 | AB ProbeB FN ESM2 | loc Secreted / Extracellular | Fisher exact | 195 | 1463 | 1.03 | 10.59 | +0.0874 | odds ratio | 6.68 × 10⁻⁷ |
-| AB ProbeA FN ProtT5 | length | MannWhitneyU | 10 | 1648 | 564 | 424 | +140.0000 | median diff | 2.19 × 10⁻¹ |
-| AB ProbeA FN ProtT5 | kd19 max | MannWhitneyU | 10 | 1648 | 1.45 | 2.518 | -1.0684 | median diff | 5.17 × 10⁻⁵ |
-| AB ProbeA FN ProtT5 | rel pos max w19 | MannWhitneyU | 10 | 1648 | 0.1707 | 0.7704 | -0.5997 | median diff | 1.71 × 10⁻² |
-| AB ProbeA FN ProtT5 | nt30 mean kd | MannWhitneyU | 10 | 1648 | 0.26 | 0.8133 | -0.5533 | median diff | 9.18 × 10⁻⁴ |
-| AB ProbeA FN ProtT5 | nt35 max hcore9 | MannWhitneyU | 10 | 1648 | 1.856 | 2.811 | -0.9556 | median diff | 3.32 × 10⁻⁴ |
-| AB ProbeA FN ProtT5 | nt50 minus rest kd | MannWhitneyU | 10 | 1648 | 0.3666 | 0.5425 | -0.1760 | median diff | 3.13 × 10⁻¹ |
-| AB ProbeA FN ProtT5 | n tm | MannWhitneyU | 10 | 1648 | 1 | 1 | +0.0000 | median diff | 5.06 × 10⁻¹ |
-| AB ProbeA FN ProtT5 | first tm start | MannWhitneyU | 10 | 1648 | 333.5 | 249 | +84.5000 | median diff | 6.91 × 10⁻¹ |
+| AB ProbeA FN ProtT5 | length | Mann-Whitney U | 10 | 1648 | 564 | 424 | +140.0000 | median diff | 2.19 × 10⁻¹ |
+| AB ProbeA FN ProtT5 | kd19 max | Mann-Whitney U | 10 | 1648 | 1.45 | 2.518 | -1.0684 | median diff | 5.17 × 10⁻⁵ |
+| AB ProbeA FN ProtT5 | rel pos max w19 | Mann-Whitney U | 10 | 1648 | 0.1707 | 0.7704 | -0.5997 | median diff | 1.71 × 10⁻² |
+| AB ProbeA FN ProtT5 | nt30 mean kd | Mann-Whitney U | 10 | 1648 | 0.26 | 0.8133 | -0.5533 | median diff | 9.18 × 10⁻⁴ |
+| AB ProbeA FN ProtT5 | nt35 max hcore9 | Mann-Whitney U | 10 | 1648 | 1.856 | 2.811 | -0.9556 | median diff | 3.32 × 10⁻⁴ |
+| AB ProbeA FN ProtT5 | nt50 minus rest kd | Mann-Whitney U | 10 | 1648 | 0.3666 | 0.5425 | -0.1760 | median diff | 3.13 × 10⁻¹ |
+| AB ProbeA FN ProtT5 | n tm | Mann-Whitney U | 10 | 1648 | 1 | 1 | +0.0000 | median diff | 5.06 × 10⁻¹ |
+| AB ProbeA FN ProtT5 | first tm start | Mann-Whitney U | 10 | 1648 | 333.5 | 249 | +84.5000 | median diff | 6.91 × 10⁻¹ |
 | AB ProbeA FN ProtT5 | is type2 sa proxy (TM<=50aa or note) | Fisher exact | 10 | 1648 | 0 | 0.18 | +0.0000 | odds ratio | 1.00 × 10⁰ |
 | AB ProbeA FN ProtT5 | tm sa note explicit | Fisher exact | 10 | 1648 | 0 | 0 | +nan | odds ratio | 1.00 × 10⁰ |
 | AB ProbeA FN ProtT5 | is multi pass (n tm>=2) | Fisher exact | 10 | 1648 | 30 | 20.75 | +1.6366 | odds ratio | 4.43 × 10⁻¹ |
 | AB ProbeA FN ProtT5 | is single pass (n tm 1) | Fisher exact | 10 | 1648 | 70 | 79.25 | +0.6110 | odds ratio | 4.43 × 10⁻¹ |
-| AB ProbeA FN ProtT5 | sp len | MannWhitneyU | 10 | 1635 | 25.5 | 22 | +3.5000 | median diff | 4.55 × 10⁻¹ |
+| AB ProbeA FN ProtT5 | sp len | Mann-Whitney U | 10 | 1635 | 25.5 | 22 | +3.5000 | median diff | 4.55 × 10⁻¹ |
 | AB ProbeA FN ProtT5 | domain Eukaryota | Fisher exact | 10 | 1648 | 30 | 79.19 | +0.1126 | odds ratio | 1.17 × 10⁻³ |
 | AB ProbeA FN ProtT5 | domain Bacteria | Fisher exact | 10 | 1648 | 60 | 7.95 | +17.3702 | odds ratio | 4.56 × 10⁻⁵ |
 | AB ProbeA FN ProtT5 | domain Archaea | Fisher exact | 10 | 1648 | 10 | 0.97 | +11.3333 | odds ratio | 9.82 × 10⁻² |
 | AB ProbeA FN ProtT5 | loc ER / Golgi / Endomembrane | Fisher exact | 10 | 1648 | 0 | 20.87 | +0.0000 | odds ratio | 2.31 × 10⁻¹ |
 | AB ProbeA FN ProtT5 | loc Membrane / Cell membrane | Fisher exact | 10 | 1648 | 100 | 69.24 | +nan | odds ratio | 3.73 × 10⁻² |
 | AB ProbeA FN ProtT5 | loc Secreted / Extracellular | Fisher exact | 10 | 1648 | 0 | 9.53 | +0.0000 | odds ratio | 6.12 × 10⁻¹ |
-| AB ProbeB FN ProtT5 | length | MannWhitneyU | 150 | 1508 | 225.5 | 445.5 | -220.0000 | median diff | 2.52 × 10⁻¹⁸ |
-| AB ProbeB FN ProtT5 | kd19 max | MannWhitneyU | 150 | 1508 | 2.379 | 2.534 | -0.1553 | median diff | 2.93 × 10⁻⁶ |
-| AB ProbeB FN ProtT5 | rel pos max w19 | MannWhitneyU | 150 | 1508 | 0.526 | 0.7894 | -0.2635 | median diff | 6.95 × 10⁻⁷ |
-| AB ProbeB FN ProtT5 | nt30 mean kd | MannWhitneyU | 150 | 1508 | 0.7667 | 0.8133 | -0.0467 | median diff | 3.81 × 10⁻¹ |
-| AB ProbeB FN ProtT5 | nt35 max hcore9 | MannWhitneyU | 150 | 1508 | 2.422 | 2.828 | -0.4056 | median diff | 2.65 × 10⁻⁹ |
-| AB ProbeB FN ProtT5 | nt50 minus rest kd | MannWhitneyU | 150 | 1508 | 0.2403 | 0.5633 | -0.3229 | median diff | 6.00 × 10⁻¹⁰ |
-| AB ProbeB FN ProtT5 | n tm | MannWhitneyU | 150 | 1508 | 2 | 1 | +1.0000 | median diff | 5.26 × 10⁻¹⁹ |
-| AB ProbeB FN ProtT5 | first tm start | MannWhitneyU | 150 | 1508 | 58.5 | 270 | -211.5000 | median diff | 1.06 × 10⁻⁴⁴ |
+| AB ProbeB FN ProtT5 | length | Mann-Whitney U | 150 | 1508 | 225.5 | 445.5 | -220.0000 | median diff | 2.52 × 10⁻¹⁸ |
+| AB ProbeB FN ProtT5 | kd19 max | Mann-Whitney U | 150 | 1508 | 2.379 | 2.534 | -0.1553 | median diff | 2.93 × 10⁻⁶ |
+| AB ProbeB FN ProtT5 | rel pos max w19 | Mann-Whitney U | 150 | 1508 | 0.526 | 0.7894 | -0.2635 | median diff | 6.95 × 10⁻⁷ |
+| AB ProbeB FN ProtT5 | nt30 mean kd | Mann-Whitney U | 150 | 1508 | 0.7667 | 0.8133 | -0.0467 | median diff | 3.81 × 10⁻¹ |
+| AB ProbeB FN ProtT5 | nt35 max hcore9 | Mann-Whitney U | 150 | 1508 | 2.422 | 2.828 | -0.4056 | median diff | 2.65 × 10⁻⁹ |
+| AB ProbeB FN ProtT5 | nt50 minus rest kd | Mann-Whitney U | 150 | 1508 | 0.2403 | 0.5633 | -0.3229 | median diff | 6.00 × 10⁻¹⁰ |
+| AB ProbeB FN ProtT5 | n tm | Mann-Whitney U | 150 | 1508 | 2 | 1 | +1.0000 | median diff | 5.26 × 10⁻¹⁹ |
+| AB ProbeB FN ProtT5 | first tm start | Mann-Whitney U | 150 | 1508 | 58.5 | 270 | -211.5000 | median diff | 1.06 × 10⁻⁴⁴ |
 | AB ProbeB FN ProtT5 | is type2 sa proxy (TM<=50aa or note) | Fisher exact | 150 | 1508 | 1.33 | 0.07 | +20.3649 | odds ratio | 2.30 × 10⁻² |
 | AB ProbeB FN ProtT5 | tm sa note explicit | Fisher exact | 150 | 1508 | 0 | 0 | +nan | odds ratio | 1.00 × 10⁰ |
 | AB ProbeB FN ProtT5 | is multi pass (n tm>=2) | Fisher exact | 150 | 1508 | 50.67 | 17.84 | +4.7304 | odds ratio | 9.49 × 10⁻¹⁸ |
 | AB ProbeB FN ProtT5 | is single pass (n tm 1) | Fisher exact | 150 | 1508 | 49.33 | 82.16 | +0.2114 | odds ratio | 9.49 × 10⁻¹⁸ |
-| AB ProbeB FN ProtT5 | sp len | MannWhitneyU | 142 | 1503 | 24 | 22 | +2.0000 | median diff | 3.21 × 10⁻² |
+| AB ProbeB FN ProtT5 | sp len | Mann-Whitney U | 142 | 1503 | 24 | 22 | +2.0000 | median diff | 3.21 × 10⁻² |
 | AB ProbeB FN ProtT5 | domain Eukaryota | Fisher exact | 150 | 1508 | 62.67 | 80.5 | +0.4065 | odds ratio | 1.64 × 10⁻⁶ |
 | AB ProbeB FN ProtT5 | domain Bacteria | Fisher exact | 150 | 1508 | 24 | 6.7 | +4.3992 | odds ratio | 3.73 × 10⁻¹⁰ |
 | AB ProbeB FN ProtT5 | domain Archaea | Fisher exact | 150 | 1508 | 2 | 0.93 | +2.1778 | odds ratio | 1.94 × 10⁻¹ |
@@ -835,8 +835,8 @@ Closed-form **LEACE** [@belrose2023leace] constructs the minimal-distortion obli
 | v2 72-49; 72-55 | Holm for P1/P2 (endpoints vs B8 and SmallCNN); BH-FDR for secondary analyses | Main Methods, Results and Limitations; Tables 2 and S17 | P1 and P2 CSVs freeze raw p_vs_B8 and p_vs_SmallCNN plus Holm p_vs_B8_holm and p_vs_SmallCNN_holm (file-pooled matched PLM rows: P1 m=12 over 3 cohorts; P2 m=44 over 11 probe-cohort strata); P3 bleed CSVs have raw p only; no q values | #14: documented 2026-12-28; OSF fixed Holm P1/P2 but not pooled vs per-cohort m unambiguously; frozen pooled Holm columns reported as-is without recomputation; non-Holm secondary contrasts exploratory/unadjusted |
 | v2 72-2; 72-4; 72-7 | OPM/PDBTM structure-derived TM labels | Main Methods and Limitations; Note S6 | prep_pdbtm_opm.py: OPM bulk build only; PDBTM dry-run probe (1u19.xml) | #15: PDBTM only dry-run XML probe (1u19.xml); bulk mapping unimplemented; 0 PDBTM labels; OPM-only TM pools; counterfactual n/AUROC unquantified |
 | v2 72-2; 72-4 | Parameter-matched small 1D-CNN | Main Table 1 and Methods; Table S11 | SmallCNN script; run_record.json (SmallCNN run); trainval CV | #16: C=8 Conv1d channels selected on trainval OOF AUROC; 3,065 vs 1,281 params (2.39-fold); run_record.json note label legacy |
-| v1 Q18 (field 72-55) | BH-FDR q=0.05 for Floor/Motif/Skyline, conditional/opposing bleed, residue probes, 5-fold CV, ECO:0000269 subset | Main Limitations and Methods 5.6; Tables S7, S15 | ext_step3_gradient.py; gradient_primary_summary.csv (raw p saved ONLY for 4 primary Holm tests); gradient_controls/bleed CSVs (no raw p columns) | #14 addendum (2026-12-28): v1 BH-FDR non-execution previously omitted from #14 disclosure; categories WERE enumerated in Q18 unlike v2; raw bootstrap p not persisted for secondary contrasts so no post-hoc q back-filled; all v1 Q18 secondary contrasts downgraded to unadjusted exploratory |
-| v1 Q14 (H1c); Q9 | 398 ECO:0000269 AB pairs; check Δ sign and bleed tier consistency only (no TOST) | Main Results 2.3, Methods 5.2; Note S1 #6; Tables S7, S15 | ext_step3_gradient.py (ECO269 directional-only rows compute AB vs Context AUROC and sign match) | #6 addendum (2026-12-28): realized n=245/245 after Q9 dedup (documented pre-evaluation); Δ sign consistency verified (both positive); subset bleed-tier endpoint NOT computed by script and reported as unexecuted; subset is also Q18 unadjusted secondary |
+| v1 Q18 (field 72-55) | BH-FDR q=0.05 for Floor/Motif/Skyline, conditional/opposing bleed, residue probes, 5-fold CV, ECO:0000269 subset | Main Limitations and Methods (statistical inference); Tables S7, S15 | ext_step3_gradient.py; gradient_primary_summary.csv (raw p saved ONLY for 4 primary Holm tests); gradient_controls/bleed CSVs (no raw p columns) | #14 addendum (2026-12-28): v1 BH-FDR non-execution previously omitted from #14 disclosure; categories WERE enumerated in Q18 unlike v2; raw bootstrap p not persisted for secondary contrasts so no post-hoc q back-filled; all v1 Q18 secondary contrasts downgraded to unadjusted exploratory |
+| v1 Q14 (H1c); Q9 | 398 ECO:0000269 AB pairs; check Δ sign and bleed tier consistency only (no TOST) | Main Results 2.3, Methods (dataset construction); Note S1 #6; Tables S7, S15 | ext_step3_gradient.py (ECO269 directional-only rows compute AB vs Context AUROC and sign match) | #6 addendum (2026-12-28): realized n=245/245 after Q9 dedup (documented pre-evaluation); Δ sign consistency verified (both positive); subset bleed-tier endpoint NOT computed by script and reported as unexecuted; subset is also Q18 unadjusted secondary |
 | v2 72-49; 72-51 | meaningful Δ≥0.02 and 95% CI lower >0.005 for baselines including MAIN−SmallCNN | Main Results 2.5 and Discussion 3.1; Note S6; Table S14 | stage11_eval_indep_labels.py (frozen SmallCNN difference and CI columns); checked in build_paper.py | Previously omitted from main text; now explicitly evaluated: on C1 vs SmallCNN only ESM-2 α=1,000 meets Δ≥0.02 and CI-low>0.005 (1/4 PLMs); vs B8 all 4 meet it on C1. Threshold evaluation uses archived point estimate and 95% CI only, no new experiment |
 
 ## References

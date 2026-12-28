@@ -239,7 +239,7 @@ def main() -> None:
         "Corresponding author",
         "AI-Assisted Workflow Disclosure",
         "Use of Large Language Models",
-        "**Acknowledgements:**",
+        "## Acknowledgements",
         "## Background",
         "## Results",
         "## Discussion",
@@ -249,7 +249,7 @@ def main() -> None:
         "## Declarations",
     ):
         assert h in md, f"Missing required element in main manuscript: {h}"
-    assert "\\resizebox" not in tex, "Main LaTeX tables must use tabularx (0 \\resizebox shrinking)!"
+    assert "\\resizebox" not in tex and "\\resizebox" not in si_tex, "No resizebox table shrinking allowed in main or SI!"
     assert re.findall(r"\\label\{tab:(\d+)\}", tex) == ["1", "2"], "Main TeX tables != 1..2"
 
     assert "245" in md, "Expected matched ECO:0000269 count 245 in main manuscript!"
@@ -265,6 +265,7 @@ def main() -> None:
     i_llm = md.index("Use of Large Language Models and AI-Assisted Workflow Disclosure")
     i_abbr = md.index("## List of Abbreviations")
     assert i_meth < i_llm < i_abbr, "LLM disclosure is not inside Methods before List of Abbreviations!"
+    assert md.index("## Background") < md.index("## Methods") < md.index("## Results") < md.index("## Discussion") < md.index("## Conclusions") < md.index("## Declarations"), "BMC section order (Background-Methods-Results-Discussion-Conclusions-Declarations) violated!"
 
     # First-appearance order of SI Tables, Figures, and Notes in main text
     def _first_order(pattern):
