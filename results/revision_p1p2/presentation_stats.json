@@ -1,0 +1,98 @@
+{
+  "ab_eco": {
+    "TM": {
+      "cohort": "pure-cluster TM x SP test_AB AB",
+      "n": 1658,
+      "has_eco_255": 1606,
+      "pct_eco_255": 96.86369119420989,
+      "has_eco_269": 14,
+      "pct_eco_269": 0.8443908323281062,
+      "lacks_eco_269": 1644,
+      "pct_lacks_eco_269": 99.1556091676719
+    },
+    "SP": {
+      "cohort": "pure-cluster TM x SP test_AB AB",
+      "n": 1658,
+      "has_eco_255": 1468,
+      "pct_eco_255": 88.54041013268998,
+      "has_eco_269": 78,
+      "pct_eco_269": 4.704463208685163,
+      "lacks_eco_269": 1580,
+      "pct_lacks_eco_269": 95.29553679131483
+    }
+  },
+  "coiled_eco": {
+    "clean_452500_universe_coiled_positive": {
+      "universe_n": 452500,
+      "n": 12057,
+      "has_eco_255": 11555,
+      "pct_eco_255": 95.83644355975781,
+      "has_eco_269": 97,
+      "pct_eco_269": 0.8045119017997844
+    },
+    "pure_cluster_coiled_AB": {
+      "universe_n": null,
+      "n": 409,
+      "has_eco_255": 397,
+      "pct_eco_255": 97.06601466992664,
+      "has_eco_269": 5,
+      "pct_eco_269": 1.2224938875305624
+    }
+  },
+  "signal_anchor_or": {
+    "a_err_pos": 21,
+    "b_err_neg": 104,
+    "c_ok_pos": 3,
+    "d_ok_neg": 372,
+    "n_err": 125,
+    "n_ok": 375,
+    "or": 25.03846153846154,
+    "woolf_ci95": [
+      7.325176881493482,
+      85.58490345767572
+    ],
+    "fisher_p": 5.911402630539652e-11,
+    "method": "Woolf log-Wald 95% CI on exact 2x2 counts; Fisher exact two-sided p unchanged"
+  },
+  "ci_provenance": {
+    "canonical_file": "results/extension/erasure/erasure_summary.csv",
+    "sensitivity_file": "results/extension/erasure/erasure_dose_response.csv",
+    "function": "ext_step4_erasure.py::summarize_erasure",
+    "seed": 742,
+    "seed_formula": "MAIN_SEED (42) + 700 = 742; np.random.default_rng(742)",
+    "n_boot": 2000,
+    "rng_note": "One shared default_rng(742) stream iterating features in sorted order (SP then TM): within each feature, methods run in order leace then rank1; for each method the 4 dose draws (alpha=0.5, 1.0, 1.5, 2.0) are immediately followed by that method's own alpha=1.0 summary draw (5th call in its method block, so leace summary precedes rank1 dose draws); prior feature draws also advance the stream. Identical point means in the dose-loop row (2nd draw of block) and summary endpoint (5th draw of block) receive distinct draws.",
+    "script_sha256": "756e6ed131d4072449fd1b0267bbe94943a02846e4a9ea50915095b2fe860a50",
+    "checkpoint_TM_sha256": "59e85c9c67a0aad77093668fb345c4c3d4b25668d4ca7a6d629fd5eed3705d20",
+    "checkpoint_SP_sha256": "5ccd2645acbd9f880d719c1cd294221a4d586e69e737085da6358192a1364c8f",
+    "archive_git_commit": "9101dee6e0244a51364d42eff07a968047d71501",
+    "run_id_note": "Original script wrote no run_id field; run_locator below is a deterministic post-hoc provenance identifier of script + checkpoints + seed + draw order.",
+    "run_locator": "ERASE-SENS-742-bca038d1004c",
+    "endpoints": {
+      "TM": {
+        "point": 0.00149,
+        "canonical_ci95": [
+          -0.00286,
+          0.00599
+        ],
+        "sensitivity_ci95": [
+          -0.00281,
+          0.00563
+        ],
+        "n_prot": 500
+      },
+      "SP": {
+        "point": -0.0101,
+        "canonical_ci95": [
+          -0.01627,
+          -0.00363
+        ],
+        "sensitivity_ci95": [
+          -0.01658,
+          -0.00399
+        ],
+        "n_prot": 495
+      }
+    }
+  }
+}
