@@ -1150,7 +1150,7 @@ def generate() -> None:
         ts1_hdr, ts1_rows, "lllrrrrl",
         "Complete TM × SP baseline panel on matched val_holdout (500 vs 500, prev.=0.50) and the held-out test_AB cohort (1,658 AB vs 500 Neither, prev.=0.768; held out from fitting/threshold selection but subsequently reused for post-hoc extensions, OSF v2 field 72-46; frozen layer 8; 2,000 cluster-bootstrap draws). In scikit-learn 1.10.0, alpha multiplies the L2 penalty (larger = stronger regularization). Rows below the midrule additionally give exact 95% CIs for primary ESM-2 opposing and matched excision comparisons and every ESM-2/B8/B2 point plotted in Fig. 1b and Fig. 1c so figure values can be verified verbatim; '—' marks AUPRC/TPR/alpha fields not archived in those summary files. For the Exc. both arm, symmetric-edited B2 uses the symmetric Both-GS-edited Neither negative group (0.5798 TM, 0.5875 SP), while untouched ESM-2 uses Neither_final_neg; opposing arms use B_only_val (Probe A) or A_only_val (Probe B) negatives.",
         "S1", "S1", use_longtable=True,
-        col_spec=r"p{2.2cm}p{0.85cm}p{3.5cm}p{3.5cm}p{1.0cm}p{2.1cm}p{1.5cm}p{0.7cm}",
+        col_spec=r"p{2.0cm}p{0.85cm}p{3.4cm}p{3.4cm}p{1.25cm}p{2.1cm}p{1.5cm}p{0.7cm}",
         midrules_before={s1_extra_start},
     )
 
@@ -1270,12 +1270,12 @@ def generate() -> None:
     # Table S7: OSF v1 locality-gradient complete controls, sensitivity, and ECO/cluster summary
     ts7_hdr = ["Pair", "Probe", "Control / Sensitivity", "Value", "Ref / SD*", "Δ / Range*", "Details"]
     ts7_rows = [
-        [x["pair"], x["probe"], x["control"], f4(x["value"]), f4(x["ref_or_ctx"]), sf4(x["delta"]), str(x["note"])]
+        ["Glyc × SP" if "CARBOHYD" in x["pair"] else "Coil × TM", x["probe"], x["control"], f4(x["value"]), f4(x["ref_or_ctx"]), sf4(x["delta"]), str(x["note"]).replace(",", ", ").replace(",  ", ", ")]
         for x in m["ext_gradient"]["controls_and_sensitivity"]
     ]
     ts7_md, ts7_tex = build_table_md_and_tex(
         ts7_hdr, ts7_rows, "lclrrrl",
-        "Complete OSF v1 locality-gradient confounding controls and sensitivity analyses across CARBOHYD_Nlinked × SP (primary) and COILED × TM (secondary), belonging to the OSF v1 Q18 secondary family (BH-FDR not executed; Deviation #14; all rows here are exploratory and unadjusted). ECO:0000269 subset rows (n=245/side under frozen Q9 rule from pre-registered n=398, Deviation #6) test only AB vs Context Δ sign consistency; bleed-tier consistency on this subset was not computed and no δ=0.01 TOST applies. *For five_seed_test_AB rows, 'Ref / SD*' is the 5-seed test_AB SD and 'Δ / Range' is max−min spread. For perm200_selectivity rows, ext_step3_gradient.py permuted sequence-level training labels on main.trainval with frozen best_alpha and max_iter=300 (without convergence logging or re-tuning) and scored val_holdout: Value is val_true AUROC minus mean permuted val AUROC, 'Ref / SD*' is mean permuted val AUROC, and 'Δ / Range' is the SD across 200 permutations. This is a fixed-alpha post-hoc control distinct from the full-pipeline cluster label-shuffle B6 (mean 0.5003/0.5010). QC flag: for CARBOHYD Probe A the permuted mean was 0.5213 (SD 0.0297, perm_max 0.5889, ~10 SE above 0.50), an unresolved null-distribution anomaly (not explained by finite-sample fluctuation alone); this row's selectivity (0.4487) is therefore treated as descriptive QC output only and not used for inferential claims.",
+        "Complete OSF v1 locality-gradient confounding controls and sensitivity analyses across CARBOHYD_Nlinked × SP (primary) and COILED × TM (secondary; first-column labels Glyc × SP and Coil × TM abbreviate these two pairs), belonging to the OSF v1 Q18 secondary family (BH-FDR not executed; Deviation #14; all rows here are exploratory and unadjusted). ECO:0000269 subset rows (n=245/side under frozen Q9 rule from pre-registered n=398, Deviation #6) test only AB vs Context Δ sign consistency; bleed-tier consistency on this subset was not computed and no δ=0.01 TOST applies. *For five_seed_test_AB rows, 'Ref / SD*' is the 5-seed test_AB SD and 'Δ / Range' is max−min spread. For perm200_selectivity rows, ext_step3_gradient.py permuted sequence-level training labels on main.trainval with frozen best_alpha and max_iter=300 (without convergence logging or re-tuning) and scored val_holdout: Value is val_true AUROC minus mean permuted val AUROC, 'Ref / SD*' is mean permuted val AUROC, and 'Δ / Range' is the SD across 200 permutations. This is a fixed-alpha post-hoc control distinct from the full-pipeline cluster label-shuffle B6 (mean 0.5003/0.5010). QC flag: for CARBOHYD Probe A the permuted mean was 0.5213 (SD 0.0297, perm_max 0.5889, ~10 SE above 0.50), an unresolved null-distribution anomaly (not explained by finite-sample fluctuation alone); this row's selectivity (0.4487) is therefore treated as descriptive QC output only and not used for inferential claims.",
         "S7", "S7", tight=True,
     )
 
@@ -1605,7 +1605,7 @@ def generate() -> None:
                 ts14_rows.append([f"{lbl_c} ({int(x['n_pos'])}; {pt_s})", x["probe"], short_model[x["model"]], f"{f4(x['auroc'])} [{f4(x['ci95_lo'])}, {f4(x['ci95_hi'])}]", f"{sf4(x['delta_vs_B8'])} [{sf4(x['dB8_ci90_lo'])}, {sf4(x['dB8_ci90_hi'])}]", cn90_s, cn95_s, tstr])
     ts14_md, ts14_tex = build_table_md_and_tex(
         ts14_hdr, ts14_rows, "lclrrrrl",
-        "Complete OSF v2 Track B matched 50/50 cohort results and TOST sensitivity matrix (@@CITE_OSF2@@, 2026-12-26T09:10:36Z; single-shot confirmatory on these independent cohorts). Last column format is B8 triple then CNN code separated by semicolon: the three slash-separated codes for B8 correspond IN ORDER to δ = 0.01 / 0.005 / 0.02, and the code after the semicolon is CNN TOST at δ = 0.01. TOST codes: EQ=EQUIVALENT, NE=NOT_EQUIVALENT, NC=NOT_CLAIMED (n≥400 required for δ=0.01 equivalence); self-comparisons marked '— (ref.)'. All three B8 δ margins are applied to the SAME 90% CI shown in 'Δ vs B8 [90% CI]' (δ = 0.005 and 0.02 narrow or widen the margin, they do not recompute CI coverage); TOST rule is inclusive (ci90_lo ≥ −δ and ci90_hi ≤ δ). Paired Δ vs SmallCNN 90% and 95% CIs are printed in columns 6–7 for all rows (C2 PLM vs SmallCNN 90% CIs lie within ±0.01). Bleed cohorts (P3) report >thr% and bleed tier. Table 2 'C2 ... vs Neither' corresponds to Swiss-Prot Neither ('Swiss N' here); C2b uses 'PDB N'. P4 disagreement summary appears in Table 2. n≥400 is an empirical precision rule based on 90% CI width, not a formal power calculation. Raw bootstrap p (frozen script _boot_p_two_sided) equals 2 min(k_le0, k_ge0)/2000 with nonzero increment 0.001 and exact 0.0 when k = 0 (no plus-one correction); Holm values are the frozen file-pooled m = 12 (P1) and m = 44 (P2) values, reported verbatim from their frozen CSV columns. Secondary BH-FDR was not executed (Deviation #14).",
+        "Complete OSF v2 Track B matched 50/50 cohort results and TOST sensitivity matrix (@@CITE_OSF2@@, 2026-12-26T09:10:36Z; single-shot confirmatory on these independent cohorts). In the last column, the three slash-separated B8 verdicts correspond in order to δ = 0.01, 0.005, and 0.02, and the code after the semicolon is the CNN TOST verdict at δ = 0.01. TOST codes: EQ=EQUIVALENT, NE=NOT_EQUIVALENT, NC=NOT_CLAIMED (n≥400 required for δ=0.01 equivalence); self-comparisons marked '— (ref.)'. All three B8 δ margins are applied to the SAME 90% CI shown in 'Δ vs B8 [90% CI]' (δ = 0.005 and 0.02 narrow or widen the margin, they do not recompute CI coverage); TOST rule is inclusive (lower 90% CI bound ≥ −δ and upper bound ≤ δ). Paired Δ vs SmallCNN 90% and 95% CIs are printed in columns 6–7 for all rows (C2 PLM vs SmallCNN 90% CIs lie within ±0.01). Bleed cohorts (P3) report >thr% and bleed tier. Table 2 'C2 ... vs Neither' corresponds to Swiss-Prot Neither ('Swiss N' here); C2b uses 'PDB N'. P4 disagreement summary appears in Table 2. n≥400 is an empirical precision rule based on 90% CI width, not a formal power calculation. Raw bootstrap p (frozen script _boot_p_two_sided) equals 2 min(k_le0, k_ge0)/2000 with nonzero increment 0.001 and exact 0.0 when k = 0 (no plus-one correction); Holm values are the frozen file-pooled m = 12 (P1) and m = 44 (P2) values, reported verbatim from their frozen CSV columns. Secondary BH-FDR was not executed (Deviation #14).",
         "S14", "S14", tight=True, use_longtable=True,
         col_spec=r"p{2.8cm}p{0.4cm}p{1.5cm}p{2.2cm}p{2.1cm}p{2.1cm}p{1.9cm}p{1.8cm}",
     )
@@ -1739,10 +1739,11 @@ csl: vancouver.csl
 \fancyhead[L]{{\footnotesize Saimaiti}}
 \fancyhead[R]{{\footnotesize Page \thepage\ of \pageref{{LastPage}}}}
 \renewcommand{{\headrulewidth}}{{0.4pt}}
-\emergencystretch=2em
+\emergencystretch=3em
 \setlength{{\parindent}}{{10pt}}
 \setlength{{\parskip}}{{0pt}}
-\setlength{{\bibsep}}{{1.8pt}}
+\usepackage{{longtable}}
+\setlength{{\bibsep}}{{0.6pt}}
 \title{{{title_text}}}
 \author{{Mamutijiang Saimaiti \\ Freie Universit\"at Berlin, Fachbereich Biologie, Chemie, Pharmazie \\ Takustrasse 6, 14195 Berlin, Germany \\ Corresponding author: Mamutijiang Saimaiti \\ \texttt{{mamutijias02@zedat.fu-berlin.de}} $\cdot$ ORCID: \href{{https://orcid.org/0009-0002-6208-058X}}{{0009-0002-6208-058X}}}}
 \date{{December 28, 2026}}
@@ -1866,7 +1867,7 @@ Finally, evaluating all 1,830 proteins where OPM and UniProt transmembrane annot
         parts.append(sec(2, "Discussion"))
 
         parts.append(sec(3, "Associated patterns behind overstated linear-probe compositionality"))
-        parts.append(f"""Two of our findings sit side by side: probes read single-feature presence from mean-pooled embeddings with near-ceiling background AUROC, yet those same probes fire on the opposing feature and fall below strong non-neural baselines on secretory controls. Mean-pooled erasure by LEACE remains untested in this study, so all erasure claims below concern only the layer-8 within-protein residue direction at the stated α dose. Three patterns help explain why background scores misled us. First, signal-peptide h-regions and N-terminal TM helices share local hydropathy {citep(['kyte1982hydropathy', 'vonheijne1990signal'])}. A readout aligned with hydrophobic segments scores 0.98–0.99 on AB versus Neither and still triggers 41.0%–90.2% (>thr%) TM Probe A bleed on SP-only proteins (bleed AUROC 0.8908–0.9486). Error profiles point to a related mechanism on the other channel: among TM-only proteins, false positives of Probe B (the SP probe) carried explicit uncleaved Type II signal-anchor annotations at {or_ps['a_err_pos']}/{or_ps['n_err']} ({pct1(or_ps['a_err_pos']/or_ps['n_err'])}) versus {or_ps['c_ok_pos']}/{or_ps['n_ok']} ({pct1(or_ps['c_ok_pos']/or_ps['n_ok'])}) in non-errors (2×2 cells a={or_ps['a_err_pos']}, b={or_ps['b_err_neg']}, c={or_ps['c_ok_pos']}, d={or_ps['d_ok_neg']}; OR = {f2(or_ps['or'])}, Woolf 95% CI [{f2(or_ps['woolf_ci95'][0])}, {f2(or_ps['woolf_ci95'][1])}], Fisher p = {p_sa}, unadjusted over 142 comparisons; Tables S13 and S18). Residue top-k pooling raised bleed further (0.9568), and the annotation-derived confounder panel B7 reached 0.9916 on Probe A, gaining from 0.8081 to 0.9916 when localization keywords were restored. Second, co-occurrence with secretory pathways and dilution by span length both fit the glycosylation pattern: *N*-linked glycosylation co-occurs with SP (pure-cluster OR = 18.81) but covers only 0.73% of sequence length, scoring +0.1412 above sequon context against background and −0.1946 below context against unglycosylated secreted controls (while residue-level probing reached 0.9989). We treat that pathway interpretation as observational, not causal, and those comparisons are unadjusted. Third, pooling direction and causal reliance are separate quantities. The within-protein residue directions had near-zero cosine with the sequence-mean vectors (0.0206–0.0268); LEACE on that residue direction gave ΔΔlogp −0.01010 at α = 1.0 (17.19× random P95) and −0.06218 at α = 2.0, outside the ±0.03 band but possibly affected by extrapolation past P.
+        parts.append(f"""Two of our findings sit side by side: probes read single-feature presence from mean-pooled embeddings with near-ceiling background AUROC, yet those same probes fire on the opposing feature and fall below strong non-neural baselines on secretory controls. Mean-pooled erasure by LEACE remains untested in this study, so all erasure claims below concern only the layer-8 within-protein residue direction at the stated α dose. Three patterns help explain why background scores misled us. Signal-peptide h-regions and N-terminal TM helices share local hydropathy {citep(['kyte1982hydropathy', 'vonheijne1990signal'])}. A readout aligned with hydrophobic segments scores 0.98–0.99 on AB versus Neither and still triggers 41.0%–90.2% (>thr%) TM Probe A bleed on SP-only proteins (bleed AUROC 0.8908–0.9486). Error profiles point to a related mechanism on the other channel: among TM-only proteins, false positives of Probe B (the SP probe) carried explicit uncleaved Type II signal-anchor annotations at {or_ps['a_err_pos']}/{or_ps['n_err']} ({pct1(or_ps['a_err_pos']/or_ps['n_err'])}) versus {or_ps['c_ok_pos']}/{or_ps['n_ok']} ({pct1(or_ps['c_ok_pos']/or_ps['n_ok'])}) in non-errors (2×2 cells a={or_ps['a_err_pos']}, b={or_ps['b_err_neg']}, c={or_ps['c_ok_pos']}, d={or_ps['d_ok_neg']}; OR = {f2(or_ps['or'])}, Woolf 95% CI [{f2(or_ps['woolf_ci95'][0])}, {f2(or_ps['woolf_ci95'][1])}], Fisher p = {p_sa}, unadjusted over 142 comparisons; Tables S13 and S18). Residue top-k pooling raised bleed further (0.9568), and the annotation-derived confounder panel B7 reached 0.9916 on Probe A, gaining from 0.8081 to 0.9916 when localization keywords were restored. Co-occurrence with secretory pathways and dilution by span length also fit the glycosylation pattern: *N*-linked glycosylation co-occurs with SP (pure-cluster OR = 18.81) but covers only 0.73% of sequence length, scoring +0.1412 above sequon context against background and −0.1946 below context against unglycosylated secreted controls (while residue-level probing reached 0.9989). We treat that pathway interpretation as observational, not causal, and those comparisons are unadjusted. Pooling direction and causal reliance are separate quantities. The within-protein residue directions had near-zero cosine with the sequence-mean vectors (0.0206–0.0268); LEACE on that residue direction gave ΔΔlogp −0.01010 at α = 1.0 (17.19× random P95) and −0.06218 at α = 2.0, outside the ±0.03 band but possibly affected by extrapolation past P.
 
 These results do not say PLMs lack contextual information. They show where that information appears and what background accuracy cannot establish about it. Correlated features need not be geometrically orthogonal, and background training itself can align probes toward shared hydrophobicity. When negatives are matched on the opposing single feature in Act I, all three PLM families beat B8 and SmallCNN in point AUROC, and sequence-level cross-erasure linked SP removal to slightly higher opposing TM separation (+0.0242 at {a_er} = 1.0, probe {a_reg} = 100). On OPM C1, all four PLMs beat B8 by meaningful-advantage margins (+0.0318 to +0.0449), but against SmallCNN their Δ margins ({c1_delta_range}) cleared the registered Δ ≥ 0.02 and 95% CI lower > 0.005 rule only for expanded ESM-2 α = 1,000 (1 of 4); Ankh-base did not separate from SmallCNN after Holm adjustment (p = 0.203). PLM margins on C4_OPP_B stayed at 0.97–0.98 AUROC against 0.82 for SmallCNN. Residual imbalance on C1 and C2 (max |SMD| = 0.2110–0.2215, versus 0.0766 on C3_OPP) keeps those comparisons suggestive. SmallCNN itself is a global convolutional readout, not a single 19-aa window: it runs 8 kernel-19 channels and pools them across the sequence by mean and max, with 2.39× to 3.99× as many parameters as the linear probes and a smaller tuning search. Its comparison mixes pretraining with capacity and tuning budget. Whether the remaining PLM margin comes from cleavage-site flanking context, charge patterns, or multi-pass and beta-barrel topology is an open hypothesis, since we did not ablate those cues {citep(['park2024linear', 'belinkov2022probing', 'simon2025interplm'])}.
 """)
@@ -1880,11 +1881,13 @@ Finally, accessibility in pooled space and causal use inside a network answer di
 """)
 
         parts.append(sec(3, "Limitations and scope of inference"))
-        parts.append(f"""Several methodological boundaries constrain our conclusions and are catalogued in our 16-item deviation ledger with dated addenda (Additional file 1: Notes S1 and S4{dash}S6). First, regarding protocol provenance and multiplicity, the OSF v2 benchmark ({citep(['osfV2Prereg'])}) and OSF v1 registration ({citep(['osfV1Prereg'])}) are both publicly accessible (anonymous OSF API public=True, schema responses, and attachment downloads verified HTTP 200 on 2026-12-28, SHA-256 matching registered metadata), and both carry prospective public timestamps prior to their respective registered analyses {citep(['vandenakker2021prereg', 'holm1979'])}. By contrast, the initial TM {times} SP plan (including a manual override after validation-only SP excision CI-low {f4(sB_v1['delta_real_ci_low'])} fell below the internal 0.20 gate), ProtT5-XL, and Ankh-base rely on locally timestamped Git commits. Holm correction was executed for the four OSF v1 primary tests and for OSF v2 P1/P2 matched four-PLM contrasts. For OSF v2 P1/P2, OSF fields 72-49/72-55 did not unambiguously fix per-cohort (m = 4) versus file-pooled family boundaries; the frozen script adjusted pooled matched PLM rows per file (m = 12 in p1_opposing.csv and m = 44 in p2_background_tost.csv), separately for vs B8 and vs SmallCNN, retaining both raw and Holm columns which we report unaltered without re-selecting family boundaries. Regarding secondary BH-FDR, BOTH registrations specified BH-FDR (q = 0.05) and neither executed it (Deviation #14, expanded by a 2026-12-28 addendum that corrects earlier revision text which disclosed only OSF v2). For OSF v1, Q18 explicitly enumerated the five secondary categories (Floor/Motif/Skyline contrasts, conditional/opposing bleed tests, residue-level probes, 5-fold CV checks, and the ECO:0000269 subset), so the non-enumeration rationale used for OSF v2 does not apply to v1. For both versions we do not back-fill post-results q-values: OSF v2 secondary family boundaries were not unambiguously fixed, and OSF v1 frozen secondary CSVs did not persist raw bootstrap p-values for those non-primary contrasts (only AUROCs, CIs, and deltas), so exact q-values cannot be computed from frozen tables without new post-hoc resampling. Consequently all OSF v1 Q18 secondary contrasts and all OSF v2 secondary contrasts outside the frozen P1/P2 Holm columns and TOST gates (P3 bleed, P4 disagreements, B2 comparisons, and post-hoc TM {times} SP SmallCNN extensions) are strictly exploratory and unadjusted, with no confirmatory secondary claim. The four OSF v1 primary Holm tests are unaffected; the ECO:0000269 subset also lacks its pre-registered bleed-tier sub-endpoint (Deviation #6 addendum). Act I test_AB (1,658 AB vs 500 Neither) was evaluated approximately 70 times across post-hoc extensions (disclosed in OSF v2 field 72-46) and is a repeatedly reused held-out cohort rather than an unseen one-time test set, whereas the OSF v2 independent OPM/ECO cohorts were evaluated once. Post-hoc TM {times} SP diagnostics (B8, SmallCNN, residue readout, cross-LEACE, error analysis, extra pairs, expanded α grid) are unadjusted; internal val_holdout overlapped layer-selection training clusters by 78.9%{dash}81.2% (1,184{dash}1,218/1,500), whereas test_AB had zero cluster overlap (Table S3). Frozen bootstrap raw p-values equal 2 min(k_le0, k_ge0)/2000 (minimum non-zero increment 0.001, exact 0.0 when no resample falls on the smaller side, without plus-one correction), and Holm values reported as 0.0 denote zero tail exceedances before and after scaling, not an exact probability of zero; intervals are percentile CIs from the same 2,000 draws. Equivalence uses inclusive TOST bounds (lo ≥ −δ and hi ≤ δ). UniProtKB/Swiss-Prot also remained at release 2026_04 throughout execution, so our queued prospective blind validation on post-2026_04 Swiss-Prot entries (Track A in OSF v2, requiring AB ≥ 200) awaits a future UniProt release.
+        parts.append(f"""Several methodological boundaries constrain our conclusions and are catalogued in our 16-item deviation ledger with dated addenda (Additional file 1: Notes S1 and S4{dash}S6). On protocol provenance and multiplicity, the OSF v2 benchmark ({citep(['osfV2Prereg'])}) and OSF v1 registration ({citep(['osfV1Prereg'])}) are both publicly accessible (anonymous OSF API public=True, schema responses, and attachment downloads verified HTTP 200 on 2026-12-28, SHA-256 matching registered metadata), and both carry prospective public timestamps prior to their respective registered analyses {citep(['vandenakker2021prereg', 'holm1979'])}. By contrast, the initial TM {times} SP plan (including a manual override after validation-only SP excision CI-low {f4(sB_v1['delta_real_ci_low'])} fell below the internal 0.20 gate), ProtT5-XL, and Ankh-base rely on locally timestamped Git commits. Holm correction was executed for the four OSF v1 primary tests and for OSF v2 P1/P2 matched four-PLM contrasts. For OSF v2 P1/P2, OSF fields 72-49/72-55 did not unambiguously fix per-cohort (m = 4) versus file-pooled family boundaries; the frozen script adjusted pooled matched PLM rows per file (m = 12 in p1_opposing.csv and m = 44 in p2_background_tost.csv), separately for vs B8 and vs SmallCNN, retaining both raw and Holm columns which we report unaltered without re-selecting family boundaries.
 
-Second, dataset construction and reference truth carry inherent selection and coverage limits. Enforcing pure 30%-identity clusters excluded 21.6%{dash}45.2% of clean dual-positive proteins residing in mixed clusters (1,637/7,571 [21.6%] in TM {times} SP, alongside 4,276 [56.5%] deduplicated pure-cluster non-representatives) and cannot eliminate pretraining exposure in UniRef50 {citep(['suzek2015uniref', 'bushuiev2024leakage', 'krishnan2026ood'])} (100/100 sampled TM {times} SP proteins were present in UniRef50; Additional file 1: Table S4). The independent benchmark is anchored to OPM structures and ECO:0000269 signal peptides, but its sequences and negative pools still derive from UniProtKB/Swiss-Prot; OPM-negative status means not recorded in OPM rather than established non-transmembrane, and OPM coverage is bounded by membrane crystallization bias and partial-construct PDB entries. In addition, although OSF v2 named OPM/PDBTM, 0 labels in the independent benchmark derive from PDBTM and all TM structural positive pools are 100% OPM-derived (such as C1 OPM TM n = 866 matched pairs and the OPM TM pool behind C3_OPP with 928 matched pairs); the counterfactual effect of adding PDBTM on candidate counts, overlap with OPM, AUROC, or TOST outcomes was not computed and is unquantified because evaluating it would require building a new independent cohort outside this no-new-experiment revision (Deviation #15). The 1,830-protein OPM-vs-UniProt disagreement analysis is therefore a coverage and consistency diagnostic, not independent evidence of predictor circularity: zero-label B8 (93.2%) and SmallCNN (96.4%) show the same UniProt tracking, so inherited hydrophobicity heuristics and PDB domain coverage likely contribute alongside predictor-derived annotations. Residual covariate imbalance was above 0.10 in matched AB vs TM-only (max |SMD| = {f4(om_av['max_abs_smd_after'])}), and independent C1, C2, and C4 cohorts showed moderate residual imbalance (max |SMD| = 0.21{dash}0.23 in Table 2; 0.19{dash}0.23 across all C1/C2/C4 subcohorts in Additional file 1: Table S14), reflecting taxonomic-domain and post-caliper length skew despite the 0.15 log-length caliper (unlike well-balanced C3_OPP at 0.0766). No tighter-caliper, stratified, weighted, or covariate-adjusted AUROC sensitivity analysis was performed, and no full-length high-resolution soluble-structure subset was analyzed; the independent PLM margins should therefore be read as suggestive. Cohorts that did not meet the n≥400 precision rule, namely coiled-coil {times} TM (n = 409), C4 (n = 302), C4_NOVEL (n = 166), and C4b (n = 114), therefore withheld equivalence claims, and the independent benchmark extracted the exact 7,580-sequence union covering 100% of matched cohorts and disagreements rather than redundant un-matched negative pools.
+Regarding secondary BH-FDR, BOTH registrations specified BH-FDR (q = 0.05) and neither executed it (Deviation #14, expanded by a 2026-12-28 addendum that corrects earlier revision text which disclosed only OSF v2). For OSF v1, Q18 explicitly enumerated the five secondary categories (Floor/Motif/Skyline contrasts, conditional/opposing bleed tests, residue-level probes, 5-fold CV checks, and the ECO:0000269 subset), so the non-enumeration rationale used for OSF v2 does not apply to v1. For both versions we do not back-fill post-results q-values: OSF v2 secondary family boundaries were not unambiguously fixed, and OSF v1 frozen secondary CSVs did not persist raw bootstrap p-values for those non-primary contrasts (only AUROCs, CIs, and deltas), so exact q-values cannot be computed from frozen tables without new post-hoc resampling. Consequently all OSF v1 Q18 secondary contrasts and all OSF v2 secondary contrasts outside the frozen P1/P2 Holm columns and TOST gates (P3 bleed, P4 disagreements, B2 comparisons, and post-hoc TM {times} SP SmallCNN extensions) are strictly exploratory and unadjusted, with no confirmatory secondary claim. The four OSF v1 primary Holm tests are unaffected; the ECO:0000269 subset also lacks its pre-registered bleed-tier sub-endpoint (Deviation #6 addendum). Act I test_AB (1,658 AB vs 500 Neither) was evaluated about 70 times across post-hoc extensions (disclosed in OSF v2 field 72-46) and is a repeatedly reused held-out cohort rather than an unseen one-time test set, whereas the OSF v2 independent OPM/ECO cohorts were evaluated once. Post-hoc TM {times} SP diagnostics (B8, SmallCNN, residue readout, cross-LEACE, error analysis, extra pairs, expanded α grid) are unadjusted; internal val_holdout overlapped layer-selection training clusters by 78.9%{dash}81.2% (1,184{dash}1,218/1,500), whereas test_AB had zero cluster overlap (Table S3). Frozen bootstrap raw p-values equal 2 min(k_le0, k_ge0)/2000 (minimum non-zero increment 0.001, exact 0.0 when no resample falls on the smaller side, without plus-one correction), and Holm values reported as 0.0 denote zero tail exceedances before and after scaling, not an exact probability of zero; intervals are percentile CIs from the same 2,000 draws. Equivalence uses inclusive TOST bounds (lo ≥ −δ and hi ≤ δ). UniProtKB/Swiss-Prot also remained at release 2026_04 throughout execution, so our queued prospective blind validation on post-2026_04 Swiss-Prot entries (Track A in OSF v2, requiring AB ≥ 200) awaits a future UniProt release.
 
-Third, our probe-training, causal, and architectural scope covers specific frozen layers and encoder families. All linear probes followed the single-feature-versus-background protocol (A_only or B_only vs Neither) used in compositional probing benchmarks. Training directly with opposing-class negatives or multi-label objectives tests a distinct discriminative estimand and may reduce bleed (consistent with our sequence-level cross-LEACE gain of +0.0242 at {a_er} = 1.0, probe {a_reg} = 100), without altering the conclusion that background-trained probes overstate compositionality. Similarly, on C2 experimental signal peptides, formal TOST equivalence at additive δ = 0.01 reflects proximity to the 1.0 ceiling (SmallCNN 0.9902), so relative-error or logit-AUROC equivalence scales remain informative complements. Closed-form layer-8 LEACE removes all linear concept covariance at one early layer while leaving 25 downstream transformer blocks intact to reconstruct features nonlinearly or from context. Because the pre-specified direction-validation gate failed for w_mean (TM token AUROC 0.6371, SP 0.8640; cosine 0.0268/0.0206), erasure targeted w_res,within, not the mean-pooled probe direction; the ±0.03 nats/token band and −0.10 gate bound direct single-layer linear use of that residue direction (with a small reproducible SP effect, 17.19× random P95 at α = 1.0, exceeding ±0.03 at α = 2.0 where extrapolation beyond P may overshoot). Freezing ESM-2 at layer 8 for the locality gradient leaves deeper layers (where active-site, disulfide-bridge, and zinc-binding pairs peak at L16{dash}L33) untested for *N*-linked glycosylation. Finally, we audited three sequence-only PLM families (ESM-2, ProtT5-XL, and Ankh-base, noting float32 precision requirements for ProtT5-XL and Ankh-base, as well as Ankh-base's partial replication and GS-edit sensitivity; Additional file 1: Notes S4{dash}S5). B8 was introduced post-hoc after the primary test_AB evaluation; its 10 features and cutoffs were nevertheless frozen by the authors from textbook hydropathy and signal-peptide biochemistry before B8's own held-out evaluation rather than adopted from an existing benchmark, and no window-width or cutoff sensitivity scan (e.g., 15/19/23-aa windows or alternative 1.6 cutoffs) was performed. MSA-conditioned and structure-conditioned PLMs, fine-tuned encoders, oracle-span pooling, and extensively tuned nonlinear probes (our MLP-128 reference used default hyperparameters) remain open targets for future multi-layer causal and sparse-autoencoder audits {citep(['simon2025interplm'])}.\n""")
+Dataset construction and reference truth carry inherent selection and coverage limits. Enforcing pure 30%-identity clusters excluded 21.6%{dash}45.2% of clean dual-positive proteins residing in mixed clusters (1,637/7,571 [21.6%] in TM {times} SP, alongside 4,276 [56.5%] deduplicated pure-cluster non-representatives) and cannot eliminate pretraining exposure in UniRef50 {citep(['suzek2015uniref', 'bushuiev2024leakage', 'krishnan2026ood'])} (100/100 sampled TM {times} SP proteins were present in UniRef50; Additional file 1: Table S4). The independent benchmark is anchored to OPM structures and ECO:0000269 signal peptides, but its sequences and negative pools still derive from UniProtKB/Swiss-Prot; OPM-negative status means not recorded in OPM rather than established non-transmembrane, and OPM coverage is bounded by membrane crystallization bias and partial-construct PDB entries. In addition, although OSF v2 named OPM/PDBTM, 0 labels in the independent benchmark derive from PDBTM and all TM structural positive pools are 100% OPM-derived (such as C1 OPM TM n = 866 matched pairs and the OPM TM pool behind C3_OPP with 928 matched pairs); the counterfactual effect of adding PDBTM on candidate counts, overlap with OPM, AUROC, or TOST outcomes was not computed and is unquantified because evaluating it would require building a new independent cohort outside this no-new-experiment revision (Deviation #15). The 1,830-protein OPM-vs-UniProt disagreement analysis is therefore a coverage and consistency diagnostic, not independent evidence of predictor circularity: zero-label B8 (93.2%) and SmallCNN (96.4%) show the same UniProt tracking, so inherited hydrophobicity heuristics and PDB domain coverage likely contribute alongside predictor-derived annotations. Residual covariate imbalance was above 0.10 in matched AB vs TM-only (max |SMD| = {f4(om_av['max_abs_smd_after'])}), and independent C1, C2, and C4 cohorts showed moderate residual imbalance (max |SMD| = 0.21{dash}0.23 in Table 2; 0.19{dash}0.23 across all C1/C2/C4 subcohorts in Additional file 1: Table S14), reflecting taxonomic-domain and post-caliper length skew despite the 0.15 log-length caliper (unlike well-balanced C3_OPP at 0.0766). No tighter-caliper, stratified, weighted, or covariate-adjusted AUROC sensitivity analysis was performed, and no full-length high-resolution soluble-structure subset was analyzed; the independent PLM margins should therefore be read as suggestive. Cohorts that did not meet the n≥400 precision rule, namely coiled-coil {times} TM (n = 409), C4 (n = 302), C4_NOVEL (n = 166), and C4b (n = 114), therefore withheld equivalence claims, and the independent benchmark extracted the exact 7,580-sequence union covering 100% of matched cohorts and disagreements rather than redundant un-matched negative pools.
+
+Our probe-training, causal, and architectural scope covers specific frozen layers and encoder families. All linear probes followed the single-feature-versus-background protocol (A_only or B_only vs Neither) used in compositional probing benchmarks. Training directly with opposing-class negatives or multi-label objectives tests a distinct discriminative estimand and may reduce bleed (consistent with our sequence-level cross-LEACE gain of +0.0242 at {a_er} = 1.0, probe {a_reg} = 100), without altering the conclusion that background-trained probes overstate compositionality. Similarly, on C2 experimental signal peptides, formal TOST equivalence at additive δ = 0.01 reflects proximity to the 1.0 ceiling (SmallCNN 0.9902), so relative-error or logit-AUROC equivalence scales remain informative complements. Closed-form layer-8 LEACE removes all linear concept covariance at one early layer while leaving 25 downstream transformer blocks intact to reconstruct features nonlinearly or from context. Because the pre-specified direction-validation gate failed for w_mean (TM token AUROC 0.6371, SP 0.8640; cosine 0.0268/0.0206), erasure targeted w_res,within, not the mean-pooled probe direction; the ±0.03 nats/token band and −0.10 gate bound direct single-layer linear use of that residue direction (with a small reproducible SP effect, 17.19× random P95 at α = 1.0, exceeding ±0.03 at α = 2.0 where extrapolation beyond P may overshoot). Freezing ESM-2 at layer 8 for the locality gradient leaves deeper layers (where active-site, disulfide-bridge, and zinc-binding pairs peak at L16{dash}L33) untested for *N*-linked glycosylation. Finally, we audited three sequence-only PLM families (ESM-2, ProtT5-XL, and Ankh-base, noting float32 precision requirements for ProtT5-XL and Ankh-base, as well as Ankh-base's partial replication and GS-edit sensitivity; Additional file 1: Notes S4{dash}S5). B8 was introduced post-hoc after the primary test_AB evaluation; its 10 features and cutoffs were nevertheless frozen by the authors from textbook hydropathy and signal-peptide biochemistry before B8's own held-out evaluation rather than adopted from an existing benchmark, and no window-width or cutoff sensitivity scan (e.g., 15/19/23-aa windows or alternative 1.6 cutoffs) was performed. MSA-conditioned and structure-conditioned PLMs, fine-tuned encoders, oracle-span pooling, and extensively tuned nonlinear probes (our MLP-128 reference used default hyperparameters) remain open targets for future multi-layer causal and sparse-autoencoder audits {citep(['simon2025interplm'])}.\n""")
 
         _pos_conc = len(parts)
         # ==================== 4. CONCLUSIONS ====================
@@ -1918,7 +1921,7 @@ For OSF v2 ({citep(['osfV2Prereg'])}), we queried the OPM REST API {citep(['lomi
 - **Exploratory short-motif pairs (active-site {times} SP, disulfide {times} TM, zinc-binding {times} TM):** for each pair, layers {{0, 8, 16, 25, 33}} were selected on that pair's own `trainval` via 5-fold `StratifiedGroupKFold` CV (`data/stage7b_selected_layers.json`; selected TM layers L16, L33, and L25, respectively; SP probes L8) before held-out `test_AB` evaluation. No `test_AB` data were used for layer selection; however, these three pairs were introduced post-hoc after the primary `test_AB` evaluation (manifest committed at `54df6c4`, 2026-12-23 15:01 +0100), so they remain hypothesis-generating exploratory analyses rather than confirmatory tests.
 - **Fixed-layer post-hoc readouts:** residue-level probes and sequence-level cross-direction LEACE used the frozen ESM-2 L8; SmallCNN has no layer-selection step (hyperparameter selection used main.trainval 5-fold CV; five seeds were reserved for post-selection stability); B8, B2, and B1 use fixed feature definitions without trainable layers.
 
-All sequence-level probes followed the single-feature-versus-background protocol using L2-regularized `LogisticRegression` (`StandardScaler`, `class_weight="balanced"`, `C = 1/alpha` in scikit-learn {citep(['pedregosa2011sklearn'])}) with 5-fold `StratifiedGroupKFold` regularization selection (primary ESM-2 grid [0.01..100]; expanded grid [0.01..10000] for ProtT5-XL, Ankh-base, and matched ESM-2 comparison, the latter an exploratory sensitivity analysis) and validation MCC-optimal decision thresholds {citep(['chicco2020mcc'])}. Because those validation thresholds were calibrated on `val_holdout`, note that `val_holdout` overlapped layer-selection `main.trainval` clusters by 78.9%–81.2% (1,184–1,218 of 1,500 sequences); SmallCNN instead froze thresholds from 5-fold OOF `main.trainval` predictions. Exact commit hashes, cross-device float32 parity checks, and tokenization audits appear in Additional file 1: Notes S1 and S4{dash}S6.
+All sequence-level probes followed the single-feature-versus-background protocol using L2-regularized logistic regression (standard scaling, balanced class weights, C = 1/alpha in scikit-learn {citep(['pedregosa2011sklearn'])}) with 5-fold `StratifiedGroupKFold` regularization selection (primary ESM-2 grid [0.01..100]; expanded grid [0.01..10000] for ProtT5-XL, Ankh-base, and matched ESM-2 comparison, the latter an exploratory sensitivity analysis) and validation MCC-optimal decision thresholds {citep(['chicco2020mcc'])}. Because those validation thresholds were calibrated on `val_holdout`, note that `val_holdout` overlapped layer-selection `main.trainval` clusters by 78.9%–81.2% (1,184–1,218 of 1,500 sequences); SmallCNN instead froze thresholds from 5-fold OOF `main.trainval` predictions. Exact commit hashes, cross-device float32 parity checks, and tokenization audits appear in Additional file 1: Notes S1 and S4{dash}S6.
 
 Biophysical and supervised comparators comprised five tiers:
 
@@ -1937,20 +1940,42 @@ Biophysical and supervised comparators comprised five tiers:
 All AUROC point estimates, paired differences, and 95% or 90% confidence intervals used 2,000 paired cluster-bootstrap resamples with percentile intervals {citep(['field2007clusterboot'])}. For the OSF v2 bootstrap tests, raw two-sided p-values in the frozen CSVs follow the exact script formula `_boot_p_two_sided` = 2 × min(mean(diff ≤ 0), mean(diff ≥ 0)) with 2,000 draws: the smallest non-zero raw value is 1/1,000 = 0.001, and zero tail exceedances produce exact raw 0.0 with no `(b+1)/(B+1)` correction. Applying `_holm_adjust` multiplies positive p-values by step-down factors and maps 0.0 to 0.0; we therefore report frozen CSV values verbatim (including 0.0, which means 0/2,000 smaller-tail resamples and not a true probability of zero) and never replace a frozen zero count with an arbitrary nonzero threshold. We also avoid quoting a one-sided single-draw precision label for these doubled two-sided Holm quantities. For α=1.0 LEACE, `erasure_summary.csv` (Table S16 and Fig. 3b error bars) provides canonical 95% CIs and `erasure_dose_response.csv` (Table S8 and Fig. 3a error bars) provides sensitivity intervals from the same non-independent sequential `np.random.default_rng(742)` stream (seed 742 = MAIN_SEED 42 + 700, draw order SP then TM, LEACE then Rank-1, four dose draws followed by the summary α=1.0 draw). Input SHA-256 values (`checkpoint_TM.csv` `{ci_prov['checkpoint_TM_sha256']}`, `checkpoint_SP.csv` `{ci_prov['checkpoint_SP_sha256']}`, script `ext_step4_erasure.py` `{ci_prov['script_sha256']}`), git archive commit `{ci_prov['archive_git_commit']}`, and deterministic post-hoc locator `{ci_prov['run_locator']}` (not an original run_id) are archived in Note S3. AUROC differences were computed from unrounded values. Precision convention: Main Table 2 descriptive cohorts with n < 400 report AUROCs to three decimals; other tables report AUROCs and CIs to four decimals; CV mean AUROCs are reported to four decimals (never six); nats/token MLM log-probability shifts and random P95 noise scales are reported consistently to five decimal places. Multiplicity used Holm's step-down procedure {citep(['holm1979'])} for the 4 OSF v1 primary tests and for frozen file-pooled OSF v2 P1 (m = 12) and P2 (m = 44) matched four-PLM rows, separately for `p_vs_B8` and `p_vs_SmallCNN`; we report these frozen columns without post-hoc family re-specification. Secondary BH-FDR was not executed for either OSF v1 (Q18 explicitly enumerated five secondary categories; raw bootstrap p-values were not saved for those secondary contrasts in the frozen CSVs) or OSF v2 (72-49/72-55 did not unambiguously fix family boundaries; all frozen P3 raw p and non-Holm secondary contrasts retained unaltered). This omission is disclosed in Deviation #14 with its 2026-12-28 addendum covering OSF v1 and mapped in Tables S17 and S19, with all secondary results downgraded to unadjusted exploratory status and no back-filled q-values. Equivalence testing applied TOST on the 90% paired cluster-bootstrap CI at δ = 0.01 with δ = 0.005 and 0.02 sensitivities {citep(['lakens2017equivalence'])}, using inclusive bounds (lower 90% CI bound ≥ −δ and upper bound ≤ δ, matching `_tost_verdict` in the frozen script) and n≥400 precision gating. The registered meaningful-advantage rule (Δ ≥ 0.02 and 95% CI lower > 0.005, OSF v2 fields 72-49/72-51) is evaluated alongside TOST and Holm from the archived Δ and CI columns (see Results and Note S6). On C2, PLMs reduced 1 − AUROC by 37%–54% relative to SmallCNN. Single-shot OSF v2 inference ran in float32 with exact 0.000e+00 truncation parity and deterministic seed-42 point-estimate parity (0.9894 / 0.9899) for SmallCNN.\n""")
 
         parts.append(sec(3, "Use of Large Language Models and AI-Assisted Workflow Disclosure"))
-        parts.append(f"""In accordance with *BMC Bioinformatics* and Springer Nature policy, use of large language models (LLMs) and AI-assisted workflows is documented here in Methods (and cross-referenced from Declarations). The primary AI model family used in the project was Google Gemini (accessed through Google Antigravity coding and research agents, including Gemini model variants used for planning and execution as recorded in project logs; the principal research direction, experimental choices, and oversight remained with the human author). Four categories of AI tools were used during software, analysis verification, or manuscript preparation: (i) **Google Antigravity / Google Gemini** (Google): pipeline and analysis-script implementation, Colab and local embedding job orchestration, statistical consistency checks, programmatic matplotlib figure scripting, literature lookup assistance, and manuscript drafting/revision; (ii) **Anthropic Claude** (Anthropic): coding assistance, manuscript drafting and revision support, and bibliographic cross-checking; (iii) **OpenAI ChatGPT / Codex** (OpenAI): coding assistance and manuscript drafting/revision support; and (iv) **Tencent WorkBuddy AI** (Tencent): manuscript revision, consistency auditing, citation verification, and figure-production support. Specific model sub-version strings and exact per-call version dates were not systematically archived in run metadata for these conversational/agent sessions and are therefore stated honestly as not recorded rather than back-filled with guessed model identifiers. Informal early brainstorming tools that did not contribute to analysis code, results, or manuscript text are not listed as study tools. All AI-generated code and analytical outputs were run and verified by the human author against frozen result CSV/JSON files; every reported metric in this manuscript is programmatically injected from archived outputs by `paper/build_paper.py` with a zero-drift check against frozen baseline metrics. No LLM is credited with authorship; all scientific decisions (feature-pair selection and promotion, OSF registrations, deviation approvals, interpretation boundaries) and final responsibility for data, claims, and citations rest solely with Mamutijiang Saimaiti. All figures are deterministic programmatic data visualizations rendered via Python (matplotlib) from frozen CSV and JSON outputs, not generative-AI images.
+        parts.append(f"""In accordance with *BMC Bioinformatics* and Springer Nature policy, use of large language models (LLMs) and AI-assisted workflows is documented here in Methods (and cross-referenced from Declarations). The primary AI model family used in the project was Google Gemini (accessed through Google Antigravity coding and research agents, including Gemini model variants used for planning and execution as recorded in project logs; the principal research direction, experimental choices, and oversight remained with the human author). Four categories of AI tools were used during software, analysis verification, or manuscript preparation. Google Antigravity / Google Gemini (Google) assisted with pipeline and analysis-script implementation, Colab and local embedding job orchestration, statistical consistency checks, matplotlib figure scripting, literature lookup, and drafting. Anthropic Claude (Anthropic) supported coding, manuscript drafting and revision, and bibliographic cross-checking. OpenAI ChatGPT / Codex (OpenAI) supported coding and manuscript drafting. Tencent WorkBuddy AI (Tencent) supported manuscript revision, consistency auditing, citation checking, and figure-production support. Specific model sub-version strings and exact per-call version dates were not systematically archived in run metadata for these conversational/agent sessions and are therefore stated honestly as not recorded rather than back-filled with guessed model identifiers. Informal early brainstorming tools that did not contribute to analysis code, results, or manuscript text are not listed as study tools. All AI-generated code and analytical outputs were run and verified by the human author against frozen result CSV/JSON files; every reported metric in this manuscript is programmatically injected from archived outputs by `paper/build_paper.py` with a zero-drift check against frozen baseline metrics. No LLM is credited with authorship; all scientific decisions (feature-pair selection and promotion, OSF registrations, deviation approvals, interpretation boundaries) and final responsibility for data, claims, and citations rest solely with Mamutijiang Saimaiti. All figures are deterministic programmatic data visualizations rendered via Python (matplotlib) from frozen CSV and JSON outputs, not generative-AI images.
 
 """)
         _pos_abbr = len(parts)
         # ==================== LIST OF ABBREVIATIONS ====================
         parts.append(sec(2, "List of Abbreviations"))
-        parts.append(
-            "AA: Amino acid; AUPRC: Area under the precision–recall curve; AUROC: Area under the receiver operating characteristic curve; "
-            "CI: Confidence interval; CNN: Convolutional neural network; CV: Cross-validation; ECO: Evidence and Conclusion Ontology; "
-            "LEACE: Least-squares concept erasure; MCC: Matthews correlation coefficient; MDL: Minimum description length; "
-            "MLM: Masked language modeling; OPM: Orientations of Proteins in Membranes; OR: Odds ratio; OSF: Open Science Framework; "
-            "PDB: Protein Data Bank; PLM: Protein language model; SMD: Standardized mean difference; SP: Signal peptide; "
-            "TM: Transmembrane helix; TOST: Two one-sided tests.\n"
-        )
+        _abbrs = [
+            ("AA", "Amino acid"), ("MCC", "Matthews correlation coefficient"),
+            ("AUPRC", "Area under the precision-recall curve"), ("MDL", "Minimum description length"),
+            ("AUROC", "Area under the receiver operating characteristic curve"), ("MLM", "Masked language modeling"),
+            ("CI", "Confidence interval"), ("OPM", "Orientations of Proteins in Membranes"),
+            ("CNN", "Convolutional neural network"), ("OR", "Odds ratio"),
+            ("CV", "Cross-validation"), ("OSF", "Open Science Framework"),
+            ("ECO", "Evidence and Conclusion Ontology"), ("PDB", "Protein Data Bank"),
+            ("LEACE", "Least-squares concept erasure"), ("PLM", "Protein language model"),
+            ("SMD", "Standardized mean difference"), ("SP", "Signal peptide"),
+            ("TM", "Transmembrane helix"), ("TOST", "Two one-sided tests"),
+        ]
+        if mode == "md":
+            _md_a = ["| Abbr. | Meaning | Abbr. | Meaning |", "| --- | --- | --- | --- |"]
+            for _i in range(0, len(_abbrs), 2):
+                _l, _r = _abbrs[_i], _abbrs[_i + 1]
+                _md_a.append(f"| {_l[0]} | {_l[1]} | {_r[0]} | {_r[1]} |")
+            parts.append("\n".join(_md_a) + "\n")
+        else:
+            _tex_a = [
+                "\\vspace{4pt}", "{\\footnotesize", "\\begin{longtable}{p{1.5cm}p{5.6cm}p{1.5cm}p{5.6cm}}",
+                "\\toprule", "Abbr. & Meaning & Abbr. & Meaning \\\\", "\\midrule", "\\endfirsthead",
+                "\\toprule", "Abbr. & Meaning & Abbr. & Meaning \\\\", "\\midrule", "\\endhead",
+                "\\bottomrule", "\\endlastfoot",
+            ]
+            for _i in range(0, len(_abbrs), 2):
+                _l, _r = _abbrs[_i], _abbrs[_i + 1]
+                _tex_a.append(f"{_l[0]} & {_tex_escape_text(_l[1])} & {_r[0]} & {_tex_escape_text(_r[1])} \\\\")
+            _tex_a.extend(["\\end{longtable}", "}"])
+            parts.append("\n".join(_tex_a) + "\n")
 
         # ==================== SUPPLEMENTARY INFORMATION ====================
         parts.append(sec(2, "Supplementary Information"))
@@ -1964,7 +1989,7 @@ All AUROC point estimates, paired differences, and 95% or 90% confidence interva
         # ==================== DECLARATIONS ====================
         _gh_url = rel_info.get("github_url", "https://github.com/2488show/esm2-compositional-probe")
         _zen_doi = rel_info.get("zenodo_doi") or ""
-        _rel_tag = rel_info.get("release_tag") or "v1.0.2"
+        _rel_tag = rel_info.get("release_tag") or "v1.0.4"
         if _zen_doi:
             _avail_txt = (
                 f"Analysis code, frozen cluster splits, SHA-256 checksum manifests, result tables, and manuscript/figure scripts are available on GitHub in release {_rel_tag} and archived on Zenodo (DOI {_zen_doi}, which resolves to the latest version). "
@@ -2117,7 +2142,7 @@ csl: vancouver.csl
 
         parts.append(sec(2, "Note S4. ", "Cross-Family Replication: ProtT5-XL-U50 Protocol and Verification"))
         parts.append(f"""- **Temporal freeze & protocol (`stage9_prereg_t5.md`):** This ProtT5-XL-U50 replication uses **locally timestamped pre-specified endpoints** (no external OSF timestamp prior to analysis; any subsequent OSF upload is a post-analysis archive). Prior to downloading or extracting ProtT5-XL weights, `stage9_prereg_t5.md` was committed (`a7958dc`); pipeline code and T1–T5 tests were committed (`e5da533`); `main.trainval` layer selection froze **`A = L6/24` (`alpha = 1000`, CV `{f4(t5_cv_sel['A'])}`) and `B = L6/24` (`alpha = 100`, CV `{f4(t5_cv_sel['B'])}`)** and was committed (`6bce634`) strictly before `test_AB` evaluation.
-- **Tokenizer & T1–T5 verification (`results/stage9_t5/tests.txt`):** `T5Tokenizer(legacy=True)` with `[UZOB] -> X`, space-separated residues, trailing `</s>` only (`sentencepiece==0.2.3`, `protobuf==7.37.1`, Deviation #8). T1 (`100/100` exact IDs), T2 (`max_abs_err = 0.000e+00`), T3 (CPU vs MPS `fp32`: `max_abs_diff <= 1.221e-04`, `min_cos >= 0.99999988`; truncation `L6`/`L12`/`L24` exact `0.000e+00`), and T4 (zero NaN/all-zero, `1024`-D, `load_h5_aligned` exact) passed. T5 (ESM-2 20-seq local Apple M2 CPU fp32 vs Colab T4 CUDA fp32 reference cache) **failed** the strict `atol=1e-5` assertion on `L8`{dash}`L33` (`max_abs_diff = 1.192e-05` to `1.984e-04`; passing only at `L0 = 1.490e-08`) due to cross-device fp32 kernel rounding, and was **explicitly accepted (not passed)** after verifying `min_cos >= 0.99999964` (Deviation #9); future cross-device regression protocols should pre-specify `1e-3` or cosine tolerances.
+- **Tokenizer & T1–T5 verification (`results/stage9_t5/tests.txt`):** `T5Tokenizer` in legacy mode with `[UZOB] -> X`, space-separated residues, trailing `</s>` only (sentencepiece 0.2.3, protobuf 7.37.1, Deviation #8). T1 (`100/100` exact IDs), T2 (`max_abs_err = 0.000e+00`), T3 (CPU vs MPS `fp32`: `max_abs_diff <= 1.221e-04`, `min_cos >= 0.99999988`; truncation `L6`/`L12`/`L24` exact `0.000e+00`), and T4 (zero NaN/all-zero, `1024`-D, `load_h5_aligned` exact) passed. T5 (ESM-2 20-seq local Apple M2 CPU fp32 vs Colab T4 CUDA fp32 reference cache) **failed** the strict `atol=1e-5` assertion on `L8`{dash}`L33` (`max_abs_diff = 1.192e-05` to `1.984e-04`; passing only at `L0 = 1.490e-08`) due to cross-device fp32 kernel rounding, and was **explicitly accepted (not passed)** after verifying `min_cos >= 0.99999964` (Deviation #9); future cross-device regression protocols should pre-specify `1e-3` or cosine tolerances.
 - **Colab T4 `fp16 -> fp32` safety fallback (`parity_t4_vs_mps_fp32.json`):** Running `float16` on Tesla T4 triggered `NaN/Inf` overflow on unnormalized intermediate layers `L12` and `L18` (while `L24` post-norm stayed finite); our automated gate immediately fell back to `float32` (`max_abs_diff = 2.980e-08` `L0`, `7.629e-06` `L6`, `6.104e-05` `L12`, `1.221e-04` `L18`, `2.291e-07` `L24`; `min_cos >= 0.99999988` vs local M2 MPS `fp32`).
 - **Scope of `FULL_REPLICATION`, matched `alpha` grid & post-hoc 5-seed stability:** See Table S9 (`E1`{dash}`E4`, bleed, `cos(w_A, w_B) = 0.3283`, exploratory ESM-2 expanded `alpha` grid). The pre-specified `FULL_REPLICATION` rule checks only `E2` and `E4` (confirming the audit findings, including `{pct1(s9_e3_map[('A','E3_bleed_other_vs_Nval','val_50_50','MAIN_prott5')]['pos_gt_thr_pct']/100)}` Probe A bleed). Under the matched expanded `alpha` grid (`{{0.01..10000}}`), ESM-2 (`{f4(esm_exp_A['opposing_opt50_auroc'])}` TM, `{f4(esm_exp_B['opposing_opt50_auroc'])}` SP) outperforms ProtT5-XL (`{f4(t5_op_A['auroc'])}` TM, `{f4(t5_op_B['auroc'])}` SP). **Post-hoc** 5-seed `test_AB` stability (not part of the pre-specified §5 decision rule): Probe A `E3` `0.9867`{dash}`0.9873` (`SD = {f4(s9_sd_A_e3)}`) / `E1` `0.8687`{dash}`0.8897` (`SD = {f4(s9_sd_A_e1)}`); Probe B `E3` `0.9775`{dash}`0.9818` (`SD = {f4(s9_sd_B_e3)}`) / `E1` `0.9059`{dash}`0.9146` (`SD = {f4(s9_sd_B_e1)}`). Direct `GS`-edit artifact AUROC on `Neither` alone was `0.5362`/`0.4800` (A) and `0.3300`/`0.3817` (B), confirming no positive `GS`-artifact inflation.\n""")
 
@@ -2132,13 +2157,13 @@ csl: vancouver.csl
         parts.append(f"""- **Public registration:** OSF v2 {citep(['osfV2Prereg'])} (`2026-12-26T09:10:36Z`; anonymous registrations API `public=True` and schema responses HTTP 200, verified `2026-12-28`). `indep_sequences.tsv` SHA-256 = `{s11_man['indep_sequences_sha256']}`; `indep_cohorts.json` SHA-256 = `{s11_man['indep_cohorts_sha256']}`; raw UniProt-PDB TSV SHA-256 = `{s11_man['build_meta']['raw_tsv_sha256']}`.
 - **Deviations #8–#16 summary (mapping to 17 historical ledger rows):** numbered #8–#12 map to historical rows 8–12; #13 merges historical rows 13 and 14 (the 7,580-sequence extraction scope and local Apple M2 MPS platform rows from 2026-12-26); and #14–#16 are new rows 15–17 appended on `2026-12-28` (see Note S1 for the complete #1–#16 ↔ 17-row map). (#8) Added `sentencepiece==0.2.3` and `protobuf==7.37.1` for ProtT5-XL; (#9) ProtT5-XL moved to Colab T4 `float32` after `fp16` `L12`/`L18` overflow; (#10) ProtT5-XL `B1_length` aligned to 2-D `make_length_features` and SignalP 6.0 backbone erratum fixed (`ProtBERT`); (#11) Post-hoc TM {times} SP extensions (`SmallCNN`, error analysis, cross-direction LEACE, residue readout) and OSF v2 prep logged separately; (#12) Ankh-base `tokenizer.json`, mandatory `float32` (`L36 = 406,842`), and `rel_diff <= 2.78e-6` cross-device tolerance accepted; (#13) OSF v2 Track B extracted/evaluated the exact `7,580`-sequence union (100% of matched cohorts and `P4` disagreements, omitting redundant raw `4k`{dash}`6k` negative pools) on local Apple M2 MPS `float32` (after Colab T4 returned `HTTP 503` three times; truncation `max_abs_diff = 0.000e+00` on all three models).
 - **#14 (BH-FDR secondary non-execution and frozen Holm family boundaries; expanded by 2026-12-28 addendum to cover OSF v1 explicitly):** BOTH OSF v1 and OSF v2 specified BH-FDR for secondary analyses and neither executed it. Earlier revision text disclosed only OSF v2; the addendum dated `2026-12-28` corrects that incomplete disclosure without altering any frozen p-value or original registration. For **OSF v1**, Q18 and field `72-55` explicitly list five secondary categories under BH-FDR (`q = 0.05`): Floor/Motif/Skyline contrasts, conditional/opposing bleed tests, residue-level probes, `5-fold` CV sensitivity checks, and the `ECO:0000269` subset. Unlike v2, category membership WAS enumerated in v1 Q18, so non-enumeration cannot justify v1 non-execution. The reason exact `q` values are not back-filled post-results is that frozen v1 secondary CSVs (`gradient_controls_and_sensitivity.csv`, `gradient_bleed_and_conditional.csv`) do not persist raw bootstrap p-values for those contrasts (only AUROCs, CIs, and Δs; raw `p_two_sided_raw` was saved only for the 4 primary Holm tests in `gradient_primary_summary.csv`), so exact q-values cannot be reproduced from frozen files without new post-results resampling, and choosing retrospective test groupings within Q18 categories would be data-dependent. All v1 Q18 secondary contrasts (flagged in Tables S7 and S15, including the ECO:0000269 subset) are therefore downgraded to exploratory and unadjusted; the four primary Holm tests are unaffected. For **OSF v2**, fields `72-49` and `72-55` specify Holm for P1/P2 (vs B8 and SmallCNN) and BH-FDR for secondary analyses, but do not unambiguously enumerate BH-FDR family membership/m or per-cohort versus pooled Holm m. The frozen script pooled matched PLM rows per file: m = 12 in `p1_opposing.csv` and m = 44 in `p2_background_tost.csv` for `p_vs_B8_holm` and `p_vs_SmallCNN_holm`, with raw columns retained. Frozen bootstrap raw p = `2 min(k_le0, k_ge0)/2000` (non-zero increment 0.001, exact `0.0` when zero tail resamples, no plus-one correction), and Holm preserves `0.0`; reported `0.0` values are verbatim frozen entries. P3 bleed, P4, B2, post-hoc SmallCNN comparisons outside frozen columns, and other exploratory contrasts are unadjusted exploratory. Equivalence is governed solely by inclusive TOST 90% CI bounds on n≥400 cohorts.
-- **OSF v2 `meaningful advantage` evaluation (fields `72-49`/`72-51`: Δ ≥ 0.02 and 95% CI lower > 0.005) and H1c bleed-tier omission:** The Δ ≥ 0.02 and 95% CI lower > 0.005 rule was omitted from main-text reporting in earlier drafts and is now evaluated directly from frozen `p2_background_tost.csv` columns `delta_vs_SmallCNN`, `dCNN_ci95_lo`, and `dCNN_ci95_hi` (presentation-only evaluation of archived estimates, no new model runs). On C1 (OPM TM vs PDB Neither) versus SmallCNN, the four PLM results are: {('; ').join(c1_cnn_lines)}. Only {c1_n_mean_adv} of 4 PLMs (expanded ESM-2 α = 1,000) meets the rule against SmallCNN; versus B8 on C1 all four PLMs meet it (Δ 0.0318–0.0449 with 95% CI lower bounds 0.0209–0.0334). Also recorded with the #6 addendum (Note S1), OSF v1 H1c's subset bleed-tier endpoint was not executed by `ext_step3_gradient.py` and is reported as missing rather than inferred.
+- **OSF v2 `meaningful advantage` evaluation (fields `72-49`/`72-51`: Δ ≥ 0.02 and 95% CI lower > 0.005) and H1c bleed-tier omission:** The Δ ≥ 0.02 and 95% CI lower > 0.005 rule was omitted from main-text reporting in earlier drafts and is now evaluated directly from frozen `p2_background_tost.csv` columns `delta_vs_SmallCNN`, `dCNN_ci95_lo`, and `dCNN_ci95_hi` (presentation-only evaluation of archived estimates, no new model runs). On C1 against SmallCNN, the expanded ESM-2 α = 1,000 variant met both thresholds (Δ = {sf4(s11_p2_map[('C1_OPM_TM_vs_PDB_Neither','A','ESM2_L8_a1000')]['delta_vs_SmallCNN'])}, Holm p = {f_holm(s11_p2_map[('C1_OPM_TM_vs_PDB_Neither','A','ESM2_L8_a1000')]['p_vs_SmallCNN_holm'])}). The other three fell below Δ = 0.02: ESM-2 α≤100 at Δ = {sf4(s11_p2_map[('C1_OPM_TM_vs_PDB_Neither','A','ESM2_L8_a100')]['delta_vs_SmallCNN'])} (Holm p = {f_holm(s11_p2_map[('C1_OPM_TM_vs_PDB_Neither','A','ESM2_L8_a100')]['p_vs_SmallCNN_holm'])}), ProtT5-XL at Δ = {sf4(s11_p2_map[('C1_OPM_TM_vs_PDB_Neither','A','ProtT5_L6')]['delta_vs_SmallCNN'])} (Holm p = {f_holm(s11_p2_map[('C1_OPM_TM_vs_PDB_Neither','A','ProtT5_L6')]['p_vs_SmallCNN_holm'])}), and Ankh-base at Δ = {sf4(s11_p2_map[('C1_OPM_TM_vs_PDB_Neither','A','Ankh_L12_L24')]['delta_vs_SmallCNN'])} (Holm p = {f_holm(s11_p2_map[('C1_OPM_TM_vs_PDB_Neither','A','Ankh_L12_L24')]['p_vs_SmallCNN_holm'])}). Only {c1_n_mean_adv} of 4 PLMs (expanded ESM-2 α = 1,000) meets the rule against SmallCNN; versus B8 on C1 all four PLMs meet it (Δ 0.0318–0.0449 with 95% CI lower bounds 0.0209–0.0334). Also recorded with the #6 addendum (Note S1), OSF v1 H1c's subset bleed-tier endpoint was not executed by `ext_step3_gradient.py` and is reported as missing rather than inferred.
 - **#15 (OPM-only label sourcing; PDBTM unused):** `scripts/prep_pdbtm_opm.py` implemented OPM pagination and bulk classification in `execute_build` (`type_id` / `classtype_id` filtering excluding monotopic entries and PDB-to-UniProt mapping), whereas for PDBTM it implemented only a single-entry XML reachability check (PDBTM REST API endpoint for entry 1u19.xml) in `dry_run()` and did not implement validated bulk membrane-type filtering or UniProt cross-reference mapping in `execute_build`. Executing OPM-only avoided unvalidated PDBTM-to-UniProt mapping before the `2026-12-26` OSF v2 benchmark window. This discrepancy with OSF v2's `OPM/PDBTM` wording is a code-level scope limitation documented post-results on `2026-12-28` (no contemporaneous justification claimed). Label/sample impact: `0` labels in the independent benchmark derive from PDBTM and the TM structural positive pools are `100%` OPM-derived (e.g., C1 OPM TM `n = 866` matched pairs; C3_OPP OPM TM pool with `928` matched pairs from `1,037` raw positives). The counterfactual effect of adding PDBTM (additional TM candidates, overlap with OPM, or changes in AUROC/TOST outcomes) was **not computed** and is unquantified because it would require building and evaluating a new independent cohort, outside this no-new-experiment revision's scope. Raw p-values are unchanged.
 - **#16 (SmallCNN non-parameter-matching):** OSF v2 described a parameter-matched small 1D-CNN, whereas executed SmallCNN has `3,065` parameters versus `1,281` for the ESM-2 linear probe (`~2.39×`, `~2.4×`), and versus `1,025` ProtT5-XL (`~2.99×`) and `769` Ankh-base (`~3.99×`). SmallCNN was introduced post-hoc; `C` is the `Conv1d` output channel width (channels), not regularization, and hyperparameter selection maximized 5-fold `StratifiedGroupKFold` OOF AUROC on `main.trainval` (`4,000` sequences per probe) over `C ∈ {{4, 8}}` and `weight_decay ∈ {{1e-4, 1e-3, 1e-2}}` (fold seeds `42–46`, selection seed rule `42 + fold_index`, first in grid order on exact ties). `C = 4` (`1,533` parameters, closer to `1,281`) was in the grid, but `C = 8` (`3,065` parameters, `weight_decay = 1e-3`, OOF AUROC `{cnn_bc['A']['cv_oof_auroc']:.4f}` A / `{cnn_bc['B']['cv_oof_auroc']:.4f}` B) won on `trainval` OOF AUROC and was retained to avoid tuning on `test_AB`. MCC-optimal OOF thresholds were frozen before test evaluation and final models refit on full `main.trainval` with seed `42`; seeds `0–4` were used only for stability assessment under the frozen configuration, never for hyperparameter selection. Non-parameter-matching implication: SmallCNN comparisons cannot isolate pretraining from model capacity alone, and SmallCNN comparisons are confirmatory only within the pre-specified P2 TOST equivalence scope (gated on C2 by TOST δ = 0.01 and the n≥400 precision rule), appear in the frozen OSF v2 P1/P2 Holm columns `p_vs_SmallCNN_holm` (file-pooled `m = 12` in P1 and `m = 44` in P2, reported alongside raw `p_vs_SmallCNN` per Deviation #14), and are exploratory and unadjusted outside those scopes (e.g., P3 bleed, P4 contrasts, and post-hoc TM {times} SP SmallCNN comparisons). Archived `results/stage10_small_cnn/run_record.json` field `note` still contains the pre-execution plan label `Post-hoc parameter-matched supervised one-hot 1D-CNN baseline...`; this `note` string is legacy pre-run metadata retained unaltered in the frozen JSON and superseded by the Deviation #16 disclosure in this manuscript and Note S6 (so a reader inspecting the repository JSON finds the discrepancy explained). Table S19 maps #14–#16 to OSF v2 fields, manuscript statements, and executed scripts; Table S19 additionally maps the OSF v1 BH-FDR and H1c sub-endpoint omissions and the OSF v2 meaningful-advantage evaluation; complete cohort results appear in Table S14.\n""")
 
 
         if mode == "tex":
-            parts.append("\\clearpage\n\\FloatBarrier\n")
+            parts.append("\\FloatBarrier\n")
         for tb in (
             (ts1_md if mode == "md" else ts1_tex),
             (ts2_md if mode == "md" else ts2_tex),
@@ -2179,23 +2204,229 @@ csl: vancouver.csl
             chunks[k] = seg
         return "".join(chunks)
 
-    md_main = _clean_prose_backticks(_fix_prose_symbols(render_main("md")))
-    tex_main = _md_to_tex(_clean_prose_backticks(_fix_prose_symbols(render_main("tex"))))
-    md_si = _clean_prose_backticks(render_si("md"))
-    tex_si = _md_to_tex(_clean_prose_backticks(render_si("tex")))
+    def _split_semicolons_text(piece: str) -> str:
+        # Remove inline (1)(2) enumeration markers at clause starts and turn semicolon chains into clean sentences
+        piece = re.sub(r"(^|[.;]\s)\(\d+\)\s+", lambda m: m.group(1), piece)
+        piece = re.sub(r"\(#\d+\)\s+", "", piece)
+        out = []
+        depth = 0
+        i = 0
+        n = len(piece)
+        while i < n:
+            ch = piece[i]
+            if ch == "(":
+                depth += 1
+                out.append(ch)
+                i += 1
+            elif ch == ")":
+                depth = max(0, depth - 1)
+                out.append(ch)
+                i += 1
+            elif ch == ";":
+                j = i + 1
+                while j < n and piece[j] in " \t":
+                    j += 1
+                rest = piece[j:]
+                m_conj = re.match(r"(and|but|or|whereas|while)\b", rest)
+                if depth > 0:
+                    out.append(", ")
+                    i = j
+                elif m_conj:
+                    out.append(", ")
+                    i = j
+                else:
+                    out.append("@@SEMIDOT@@")
+                    i = j
+            else:
+                out.append(ch)
+                i += 1
+        s_out = "".join(out)
+
+        def _cap_marker(mobj):
+            tail = mobj.group(1) or ""
+            return ". " + (tail.upper() if tail else "")
+
+        s_out = re.sub(r"@@SEMIDOT@@\s*([a-z])?", _cap_marker, s_out)
+        s_out = s_out.replace("@@SEMIDOT@@", ". ")
+        return s_out
+
+    _PROT_RE = r"(`[^`]+`|\$[^$]+\$|\\cite[pt]?\*?\{[^}]*\}|\[[^\]]*@[^\]]*\])"
+
+    def _clean_prose_piece(piece: str, strip_bold: bool) -> str:
+        chunks = re.split(_PROT_RE, piece)
+        for k in range(0, len(chunks), 2):
+            seg = chunks[k]
+            if strip_bold:
+                seg = re.sub(r"\*\*([^*]+)\*\*", r"\1", seg)
+            seg = _split_semicolons_text(seg)
+            chunks[k] = seg
+        return "".join(chunks)
+
+    def _plain_head(title: str, is_tex: bool) -> str:
+        t = title.replace("`", "").replace("**", "").replace(":", " ").strip()
+        if t.startswith("#14"):
+            t = "Deviation #14 secondary BH-FDR and Holm family boundaries"
+        elif t.startswith("#15"):
+            t = "Deviation #15 OPM-only label sourcing"
+        elif t.startswith("#16"):
+            t = "Deviation #16 SmallCNN parameter matching"
+        elif len(t) > 78:
+            for sep in (" (", " (mapping", ";"):
+                pos = t.find(sep)
+                if pos >= 20:
+                    t = t[:pos]
+                    break
+            if len(t) > 90:
+                t = t[:88].rsplit(" ", 1)[0]
+        # ASCII-safe plain title
+        t = re.sub(r"[^A-Za-z0-9 #,/&()+\-']", " ", t)
+        t = re.sub(r"\s+", " ", t).strip(" .")
+        if is_tex:
+            t = t.replace("#", "\\#").replace("&", "\\&")
+        return t
+
+    def _main_list_leadin(label: str, body: str) -> str:
+        l_low = label.lower()
+        if "prott5-xl-u50" in l_low:
+            return "For ProtT5-XL-U50, " + body
+        if l_low.startswith("ankh-base"):
+            return "For Ankh-base, " + body
+        if "osf v2 independent validation" in l_low:
+            return "For OSF v2 independent validation, " + body
+        if "exploratory short-motif" in l_low:
+            return "For exploratory short-motif pairs, " + body
+        if "fixed-layer post-hoc readouts" in l_low:
+            return "For fixed-layer post-hoc readouts, " + body
+        if "8m, 35m" in l_low:
+            return "For ESM-2 8M, 35M, and 150M (exploratory scaling), " + body
+        if "osf v1 locality gradient" in l_low:
+            return "For ESM-2 650M in the OSF v1 locality gradient, " + body
+        if l_low.startswith("esm-2 650m"):
+            return "For primary ESM-2 650M (TM and SP, and OSF v2), " + body
+        return label.rstrip(":") + ". " + body
+
+    def _deai_style(raw: str, is_tex: bool, is_si: bool) -> str:
+        # Keep Abstract untouched (BMC labels and word-count checks stay exact)
+        head_part = ""
+        if not is_si:
+            anchor = "\\section{Background}" if is_tex else "## Background"
+            i = raw.index(anchor)
+            head_part = raw[:i]
+            raw = raw[i:]
+        lines = raw.splitlines()
+        out = []
+        in_tbl = False
+        cur_title = None
+        cur_body = []
+
+        def flush_item():
+            nonlocal cur_title, cur_body
+            if cur_title is not None:
+                title = _plain_head(cur_title, is_tex)
+                body = " ".join(s.strip() for s in cur_body if s.strip())
+                body = _clean_prose_piece(body, strip_bold=True)
+                body = re.sub(r"\s+([,.;:])", r"\1", body)
+                if is_tex:
+                    out.append("")
+                    out.append(f"\\subsection*{{{title}}}")
+                    out.append("")
+                    out.append(body)
+                    out.append("")
+                else:
+                    out.append("")
+                    out.append(f"### {title}")
+                    out.append("")
+                    out.append(body)
+                    out.append("")
+            cur_title = None
+            cur_body = []
+
+        for ln in lines:
+            st = ln.strip()
+            if st.startswith(("\\begin{table}", "\\begin{longtable}", "\\begin{tabular")):
+                flush_item()
+                in_tbl = True
+                out.append(ln)
+                continue
+            if st.startswith(("\\end{table}", "\\end{longtable}", "\\end{tabular")):
+                flush_item()
+                out.append(ln)
+                in_tbl = False
+                continue
+            if in_tbl or st.startswith("|"):
+                flush_item() if cur_title is not None and st.startswith("\\section") else None
+                out.append(ln)
+                continue
+            if is_si:
+                mb = re.match(r"^\s*-\s+\*\*(.+?)\*\*:?\s*(.*)$", ln)
+                is_structural = st.startswith(("\\", "#", "![", "**Table", "\\begin", "\\end", "Table ")) or st == ""
+                if mb:
+                    flush_item()
+                    cur_title = mb.group(1)
+                    cur_body = [mb.group(2)] if mb.group(2) else []
+                    continue
+                if cur_title is not None:
+                    if is_structural:
+                        flush_item()
+                        # fall through to handle structural line normally below
+                    else:
+                        cur_body.append(st)
+                        continue
+            # Non-bullet prose line
+            cleaned = _clean_prose_piece(ln, strip_bold=(is_si))
+            if not is_si:
+                # Convert main Methods numbered items into plain paragraphs without numbers
+                mnum = re.match(r"^\s*\d+\.\s+(.*)$", cleaned)
+                if mnum:
+                    out.append("")
+                    out.append(mnum.group(1))
+                    out.append("")
+                    continue
+                if cleaned.lstrip().startswith("- **"):
+                    mbl = re.match(r"^\s*-\s+\*\*(.+?)\*\*:?\s*(.*)$", cleaned)
+                    if mbl:
+                        out.append("")
+                        out.append(_clean_prose_piece(_main_list_leadin(mbl.group(1), mbl.group(2)), strip_bold=True))
+                        out.append("")
+                        continue
+            out.append(cleaned)
+        flush_item()
+        joined = "\n".join(out)
+        joined = re.sub(r"\n{3,}", "\n\n", joined)
+        joined = joined.replace("Biophysical and supervised comparators comprised five tiers:",
+                                "The biophysical and supervised comparators fell into five groups.")
+        # Apply compact spacing after subsection headings (avoid double blank lines after LaTeX heading commands)
+        joined = joined.replace("\\subsection", "\n\\subsection")
+        joined = re.sub(r"\n{3,}", "\n\n", joined)
+        return head_part + joined
+
+    _fix = _fix_prose_symbols
+    _st_md_main = _deai_style(render_main("md"), is_tex=False, is_si=False)
+    _st_tex_main = _deai_style(render_main("tex"), is_tex=True, is_si=False)
+    _st_md_si = _deai_style(render_si("md"), is_tex=False, is_si=True)
+    _st_tex_si = _deai_style(render_si("tex"), is_tex=True, is_si=True)
+    # Re-apply vector mathification in case new subheading text contained plain tokens
+    md_main = _clean_prose_backticks(_fix(_st_md_main))
+    tex_main = _md_to_tex(_clean_prose_backticks(_fix(_st_tex_main)))
+    md_si = _clean_prose_backticks(_fix(_st_md_si))
+    tex_si = _md_to_tex(_clean_prose_backticks(_fix(_st_tex_si)))
 
     _tex_head, _tex_rest = tex_main.split('\\section{Background}', 1)
     _tex_body, _tex_tail = _tex_rest.split('\\section{List of Abbreviations}', 1)
     _tex_body = re.sub(r'\\textbf\\{([^{}]*)\\}', r'\\1', _tex_body)
     tex_main = _tex_head + '\\section{Background}' + _tex_body + '\\section{List of Abbreviations}' + _tex_tail
 
-    for _tok, _key in (("@@CITE_OSF1@@", "osfV1Prereg"), ("@@CITE_OSF2@@", "osfV2Prereg")):
-        _md_rep = f"[@{_key}]"
-        _tex_rep = "\\citep{" + _key + "}"
-        md_main = md_main.replace(_tok, _md_rep)
-        md_si = md_si.replace(_tok, _md_rep)
-        tex_main = tex_main.replace(_tok, _tex_rep)
-        tex_si = tex_si.replace(_tok, _tex_rep)
+    _tok_pat = re.compile(r"@@CITE(?:_\s*|_\\allowbreak\{\}|\\_\s*|\\_\\allowbreak\{\})?OSF([12])@@")
+    def _rep_tok_tex(mobj):
+        k = "osfV1Prereg" if mobj.group(1) == "1" else "osfV2Prereg"
+        return "\\citep{" + k + "}"
+    def _rep_tok_md(mobj):
+        k = "osfV1Prereg" if mobj.group(1) == "1" else "osfV2Prereg"
+        return "[@" + k + "]"
+    tex_main = _tok_pat.sub(_rep_tok_tex, tex_main)
+    tex_si = _tok_pat.sub(_rep_tok_tex, tex_si)
+    md_main = _tok_pat.sub(_rep_tok_md, md_main)
+    md_si = _tok_pat.sub(_rep_tok_md, md_si)
 
     (PAPER_DIR / "manuscript.md").write_text(md_main, encoding="utf-8")
     (PAPER_DIR / "main.tex").write_text(tex_main, encoding="utf-8")

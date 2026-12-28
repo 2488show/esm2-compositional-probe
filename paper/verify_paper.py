@@ -114,6 +114,7 @@ def _check_pdf_text_hygiene(pdf_path: Path) -> None:
         return
     res = subprocess.run(["/opt/homebrew/bin/pdftotext", str(pdf_path), "-"], capture_output=True, text=True, check=True)
     txt = res.stdout
+    assert "@@" not in txt, f"Literal @@ placeholder remained in rendered {pdf_path.name}!"
     assert "??" not in txt, f"Unresolved '??' cross-reference in {pdf_path.name}!"
     assert "[nan" not in txt.lower(), f"Literal '[nan' rendered in {pdf_path.name}!"
     assert "/Users/" not in txt, f"Local '/Users/' path rendered in {pdf_path.name}!"
@@ -328,6 +329,9 @@ def main() -> None:
             dpi = im.info.get("dpi", (0, 0))
             assert min(dpi) >= 299.0, f"Figure {png_p.name} DPI {dpi} < 300!"
     print("[OK] 4. Structural, Title/Date sync, and 300-DPI figure audit passed.")
+
+    for _nm, _ct in (("md", md), ("tex", tex), ("si_md", si_md), ("si_tex", si_tex)):
+        assert "@@" not in _ct, f"Literal @@ placeholder token remained in {_nm}"
 
     # 5. LaTeX cleanliness + PDF text hygiene
     _check_tex_clean(tex, "main.tex")
