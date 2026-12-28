@@ -1,10 +1,11 @@
 {
   "github_url": "https://github.com/2488show/esm2-compositional-probe",
-  "zenodo_doi": null,
+  "zenodo_doi": "10.5281/zenodo.25717751",
   "zenodo_version_doi": null,
-  "release_tag": null,
+  "release_tag": "v1.0.1",
   "commit_sha": null,
   "verified_date": "2026-12-28",
-  "status": "github_public_verified_pending_zenodo_doi",
-  "github_public_verified": true
+  "status": "zenodo_doi_prereserved",
+  "github_public_verified": true,
+  "zenodo_recid": 25717751
 }

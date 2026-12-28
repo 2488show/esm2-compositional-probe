@@ -217,7 +217,7 @@ Additional file 1 (.pdf): Supplementary Notes S1–S6 (protocol provenance, comp
 
 **Consent for publication:** Not applicable.
 
-**Availability of data and materials:** All primary sequences and annotations derive from UniProtKB/Swiss-Prot release 2026_04 (CC BY 4.0 [@uniprot2025]) and the OPM database [@lomize2012opm]. Both preregistrations are publicly accessible on OSF without login: OSF v1 ([@osfV1Prereg], timestamp 2026-12-25T14:24:20Z) and OSF v2 ([@osfV2Prereg], timestamp 2026-12-26T09:10:36Z), with public reachability and registered-file SHA-256 checksums verified on 2026-12-28. Analysis code, frozen cluster splits, SHA-256 checksum manifests, result tables, and manuscript/figure generation scripts are publicly available on GitHub (public visibility verified anonymously on 2026-12-28) [@githubRepo]. Tagged releases are archived via Zenodo.
+**Availability of data and materials:** All primary sequences and annotations derive from UniProtKB/Swiss-Prot release 2026_04 (CC BY 4.0 [@uniprot2025]) and the OPM database [@lomize2012opm]. Both preregistrations are publicly accessible on OSF without login: OSF v1 ([@osfV1Prereg], timestamp 2026-12-25T14:24:20Z) and OSF v2 ([@osfV2Prereg], timestamp 2026-12-26T09:10:36Z), with public reachability and registered-file SHA-256 checksums verified on 2026-12-28. Analysis code, frozen cluster splits, SHA-256 checksum manifests, result tables, and manuscript/figure generation scripts are publicly available on GitHub in release v1.0.1 (archived permanently in Zenodo under DOI 10.5281/zenodo.25717751; both archives were anonymously verified accessible on 2026-12-28) [@githubRepo; @zenodoArchive].
 
 **Competing interests:** The author declares no competing financial or non-financial interests.
 

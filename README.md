@@ -21,7 +21,7 @@ A leakage-controlled, four-quadrant linear probing audit of frozen **ESM-2** rep
 | `stage8_wave5_specificity.py` | Wave 5A: cross-feature specificity, `1:1` matched `50/50` metrics, full `B3` cosine check |
 | `stage8_wave5_ab_ablation.py` | Wave 5B: dual-feature `GS` excision directly on `AB` proteins (`excise_SP`, `excise_TM`, `excise_BOTH`, `sham`) |
 | `check_integrity.py` | Automated integrity & `test_AB` isolation checker |
-| `paper/` | `build_paper.py`, `make_figures.py`, `verify_paper.py`, `refs.bib`, `figures/`, `manuscript.{md,docx}`, `main.tex` |
+| `paper/` | `build_paper.py` (single source of truth), `make_figures_v2.py`, `make_fig_error_cases.py`, `verify_paper.py`, `refs.bib`, `vancouver.csl`, `figures/`, `main.pdf`, `Additional_file_1.pdf`, `manuscript.docx` |
 | `results/final/run_20261223_104715/` | Immutable Stage 6 outputs (tag `final-eval-2026-12-23`) |
 | `results/stage7_robustness/` | Stage 7A/7B outputs + `SHA256SUMS.txt` |
 | `results/stage8_revision/` | All Wave 1, Wave 2, and Wave 5 revision CSV/JSON outputs |
@@ -48,8 +48,11 @@ Raw Swiss-Prot dumps (`*.tsv.gz`, `*.fasta`, `groups.tsv`) and HDF5 embedding ca
 3. **Run checks & regenerate paper:**
    ```bash
    .venv/bin/python check_integrity.py
-   .venv/bin/python paper/make_figures.py
+   .venv/bin/python scripts/revision_p1p2_presentation_stats.py
+   .venv/bin/python paper/make_figures_v2.py fig1 fig2 fig3 fig4 s1 s2 s3
+   .venv/bin/python paper/make_fig_error_cases.py
    .venv/bin/python paper/build_paper.py
+   (cd paper && tectonic main.tex && tectonic supplementary.tex)
    .venv/bin/python paper/verify_paper.py
    ```
 4. **Full Wave 5 analyses:**
@@ -61,4 +64,7 @@ Raw Swiss-Prot dumps (`*.tsv.gz`, `*.fasta`, `groups.tsv`) and HDF5 embedding ca
 ## License & Status
 
 - Uses public UniProtKB/Swiss-Prot data (CC BY 4.0).
-- Repository is currently **private** pending author completion of submission `[TODO]` fields (names, affiliations, ORCID, funding, conflicts of interest, public archive/DOI). All mutable files have been sanitized of local paths; only the immutable Stage 6 record `results/final/run_20261223_104715/run_record.json` retains its original `output_dir` path.
+- Repository status: **public**.
+- **Archived release (code, frozen results, manuscript PDFs):** Zenodo DOI [10.5281/zenodo.25717751](https://doi.org/10.5281/zenodo.25717751) Preregistrations are publicly accessible on OSF: [OSF v1](https://osf.io/kxhsp/overview) (feature-locality gradient and layer-8 LEACE erasure) and [OSF v2](https://osf.io/8tbes/overview) (independent OPM / experimental signal-peptide validation).
+- Frozen original OSF preregistration markdown files (`osf_preregistration_*.md`) are retained byte-for-byte so their SHA-256 matches OSF registered metadata; registration-time draft status lines in their headers are historical provenance.
+- Legacy `paper/make_figures.py` is retained for historical provenance and is **not** the generator of the current PDFs; use `make_figures_v2.py` and `make_fig_error_cases.py` as shown above.
